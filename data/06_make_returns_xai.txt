@@ -1,0 +1,51 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Monthly S&P 500 log-returns (exogenous driver for the multivariate reservoir)
+script : 06_make_returns.py
+run at : 2026-06-09 22:44 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Derive monthly log-returns from the cached daily closes, aligned to the RV month index, as the exogenous input for 08_multivariate.py.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  daily closes          : C:\Users\milan\code\neuroagent_qrc\data\raw\spx_daily.csv
+  align to              : C:\Users\milan\code\neuroagent_qrc\data\sp500_logRV.npz
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - daily log-returns r_t=log(C_t/C_{t-1}); monthly return = sum of r_t within each calendar month (same grouping as monthly RV); reindex to logRV months.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\sp500_returns.npz: months + ret (row-aligned to RV/angles)
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  months=816  missing=0  mean monthly ret=+0.0062
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Monthly return is the leverage-effect driver: negative returns tend to precede higher volatility. HAR-RV cannot use it (univariate); the multivariate reservoir can, via cross-correlators <Z_rv . Z_ret>.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - log-return r=log(C_t/C_{t-1}); monthly return = sum of daily r in the month.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Return for month m is known at month-end m, so it is a valid predictor for month m+1; ensure 08 uses it without look-ahead (lag handled by lag_window).

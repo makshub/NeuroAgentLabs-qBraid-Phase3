@@ -1,0 +1,75 @@
+================================================================================
+HOW TO RUN — TRACK A (FINANCE): S&P 500 Realised-Volatility Forecast
+NeuroAgent QRC pipeline   |   replicates Li et al. (2025), arXiv:2505.13933
+================================================================================
+Run every command from the repo root:  C:\Users\milan\code\neuroagent_qrc
+Activate the env first:  conda activate qnn_env
+
+WHAT THIS TRACK DOES
+  Forecasts next-month S&P 500 log realised volatility (816 months, 1950-2017)
+  using a quantum reservoir (fully-connected transverse-field Ising) + a ridge
+  readout, and benchmarks it against persistence and the classical HAR-RV model.
+
+--------------------------------------------------------------------------------
+PIPELINE (run in this order)
+--------------------------------------------------------------------------------
+1. FETCH                data\raw\spx_daily.csv must exist (manual one-time CSV)
+   python data\01_fetch_sp500.py
+   -> data\sp500_logRV.npz            (monthly log-RV, train/test indices)
+
+2. PREPROCESS           z-score(train) + clip + forward-shift target
+   python data\05_preprocess_ts.py
+   -> data\processed\sp500_processed.npz
+
+3. VALIDATE (gate)      shapes / ranges / leakage checks
+   python data\07_validate_data.py
+   -> data\validation_report.json     (must PASS before continuing)
+
+4. ENCODE               Ry(f*pi) angles in [0,pi], MinMax fit on train
+   python encoding\01_angle_encode.py
+   -> data\processed\encoded_circuits.npz
+
+5. RESERVOIR            density-matrix Ising reservoir (<Z_i> features)
+   python reservoir\01_ising_reservoir.py --dataset sp500
+   -> data\processed\reservoir_features_sp500.npz                 (816 x 6)
+   python reservoir\05_multiscale.py --dataset sp500
+   -> data\processed\reservoir_features_sp500_multiscale.npz      (816 x 24)
+
+6. POLY EXPAND          linear <Z_i> + pairwise products (Eq 2.2 feature map)
+   python reservoir\06_poly_expand.py --in reservoir_features_sp500.npz
+   -> ..._sp500_poly.npz                          (21 features)
+   python reservoir\06_poly_expand.py --in reservoir_features_sp500_multiscale.npz
+   -> ..._sp500_multiscale_poly.npz               (300 features)
+
+7. READOUT (forecast)   ridge, leak-free, alpha chosen on validation tail
+   python training\01_ridge_readout.py --in reservoir_features_sp500_multiscale_poly.npz
+   -> data\processed\readout_*.npz + .json
+   -> training\01_ridge_readout_xai.txt           (auto explanation + metrics)
+
+8. CLASSICAL BENCHMARK  HAR-RV (the Li et al. comparison)
+   python training\02_har_baseline.py
+   -> data\processed\har_baseline_sp500.json
+   -> training\02_har_baseline_xai.txt            (headline QRC vs HAR table)
+
+--------------------------------------------------------------------------------
+HOW TO READ THE RESULTS  (every readout/baseline prints these + writes an XAI file)
+--------------------------------------------------------------------------------
+  R2     fraction of test variance explained. >0 beats predicting the mean;
+         higher is better; <0 means worse than the mean.
+  RMSE   error size in normalised log-RV units (lower better).
+  corr   forecast-vs-truth correlation (higher better).
+  QLIKE  volatility-specific loss on realised volatility (LOWER better). This is
+         the headline metric Li et al. use against HAR-RV.
+
+  The bar to clear, in order of difficulty:
+     train-mean   (trivial)  ->  persistence  ->  HAR-RV  (strong classical)
+  Beating HAR-RV on QLIKE is the real Phase-2/3 result. Li et al. report ~8%.
+
+REFERENCE RESULT (your real run, multiscale 300-feature reservoir):
+  persistence     R2=0.441  RMSE=0.9223  QLIKE=0.3750
+  QRC-ridge       R2=0.511  RMSE=0.8623  QLIKE=0.3456   <- beats persistence
+  => QRC improves QLIKE ~7.8% and RMSE ~6.5% over persistence. Run step 8 to see
+     the QRC-vs-HAR head-to-head (the number that matters for the writeup).
+
+TIP: run step 7 on BOTH the single (..._sp500_poly.npz) and multiscale
+     (..._sp500_multiscale_poly.npz) files to see whether multiscale earns its keep.

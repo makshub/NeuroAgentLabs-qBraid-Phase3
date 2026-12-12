@@ -1,0 +1,304 @@
+================================================================================
+SCALING STUDY DESIGN — INPUT MEMORY, RESERVOIR SIZE, AND QUANTUM READOUT
+IN A DENSITY-MATRIX QUANTUM RESERVOIR FOR REALISED-VOLATILITY FORECASTING
+NeuroAgent QRC  |  Phase-2 prototyping protocol  |  pre-registered design v1
+================================================================================
+
+This is a pre-analysis (pre-registration) document: it fixes the questions,
+design, controls, metrics, and success criteria BEFORE the runs, so the results
+cannot be retrofitted to a story. Implementation (sweep harness + figures) follows
+this spec; every run auto-emits its companion *_xai.txt.
+
+--------------------------------------------------------------------------------
+0. ABSTRACT
+--------------------------------------------------------------------------------
+We study how forecasting skill on S&P 500 monthly realised volatility (RV) depends
+on three design axes of a Fujii-Nakajima density-matrix quantum reservoir: (i) the
+number of input lags L fed each step, (ii) the number of memory qubits M, and
+(iii) the readout observable set (single-qubit vs two-qubit quantum correlators).
+We separate these effects with a factorial grid rather than a coupled diagonal, and
+we characterise each reservoir configuration intrinsically using information-
+processing-capacity probes (linear memory capacity and degree-2 nonlinear
+capacity) in addition to task error. The central hypothesis, following the
+memory-nonlinearity trade-off literature, is that forecasting skill is governed not
+by raw size but by the balance between memory retention and nonlinear response,
+and that the configuration optimising this balance will beat the classical HAR-RV
+benchmark by >=10% on QLIKE.
+
+--------------------------------------------------------------------------------
+1. BACKGROUND & MOTIVATION
+--------------------------------------------------------------------------------
+The classical HAR-RV model is the state of the art for RV forecasting and is the
+benchmark Li et al. (2025, arXiv:2505.13933; Phys. Rev. Research 8, 023028, 2026)
+beat by ~8% on QLIKE using a 10-qubit transverse-field Ising reservoir with a
+3-lag input window and an ensemble readout. Our current 6-qubit, single-lag
+prototype trails HAR by 7.7% on QLIKE. The gap is consistent with our reservoir
+being smaller and fed less input information than the published configuration.
+
+Two principles guide this study:
+  (a) Memory-nonlinearity trade-off. Cindrak et al. (2026, arXiv:2603.21371 -
+      reference [7] of the challenge brief) show that disparate QRC mechanisms
+      (memory restriction, weak measurement, edge-of-chaos, dissipation) all
+      reduce to one tunable balance between MEMORY (reconstructing past inputs)
+      and NONLINEAR RESPONSE, measured by the information processing capacity
+      (IPC). Inubushi & Yoshimura (2017, Sci. Rep. 7:10199) established the
+      original trade-off and showed mixtures of linear+nonlinear dynamics help.
+  (b) Capacity is bounded by readout dimension. The linear memory capacity obeys
+      MC <= N (number of linearly independent readout features); the quantum
+      Hilbert space is exponentially large but practically limited by the
+      observables we measure and by mixing.
+
+PRELIMINARY FINDING (already measured; promotes the readout to a primary factor).
+On the baseline reservoir, single-qubit <Z_i> readout has strong linear memory
+(MC~1.6) but ESSENTIALLY ZERO pure degree-2 nonlinear capacity (C2~0): those
+features are dominated by their monotonic response and are effectively linear,
+which structurally limits them against a LINEAR benchmark (HAR). Adding true
+two-qubit quantum correlators <Zi Zj> raises C2 from ~0 to ~2.2 with linear
+memory unchanged. Classical products <Zi><Zj> (a polynomial readout) recover only
+~0.42 of that; the genuine two-body quantum correlation carries ~4.6x more. The
+nonlinearity a quantum reservoir needs to beat HAR therefore lives in its
+correlators -- so the readout observable set is treated here as a PRIMARY factor,
+not an afterthought.
+
+ESP-FEASIBILITY FRONTIER + RESET-ANCILLA ABLATION (measured).
+The echo-state property (init-independence after washout) is a PRECONDITION for a
+valid reservoir, so the study is run only over ESP-valid cells. We mapped where ESP
+holds and tested a natural fix for the rest:
+  * ESP quality is governed by the ratio of DRIVEN input/lag qubits to MEMORY qubits
+    (plus tau), not by raw size. Measured best-tau ESP max-diff (lower=better):
+        L2M4 0.058  L3M4 0.056  L1M4 0.079   (reset ratio >= 1/3 -> clean)
+        L2M5 0.179  L2M6 0.262               (reset ratio < 1/3 -> no tau rescues)
+  * NEGATIVE RESULT: adding dedicated reset-ancilla qubits (wiped each step) to fix
+    ESP at fixed (L,M) does NOT work. Passive |0> ancillas make ESP much worse
+    (L2M4: 0.058 -> 0.48 at R=2); active ancillas (fixed or varying drive) are only
+    ESP-NEUTRAL (~0.08), never beating the no-ancilla baseline. Mechanism: any qubit
+    that is not driven by the varying input merely enlarges the Hilbert space and
+    DILUTES contraction at fixed tau; only input-driven qubits contract effectively.
+    Consequence: memory cannot be scaled independently of input via ancillas; the
+    (input:memory) balance is the real knob. (Engine retains n_reset only as the
+    apparatus for this documented ablation.)
+  * RESOLUTION (no confound): because at fixed M the small-L cells are ALL ESP-valid,
+    study 1A varies L entirely within the feasible region, so QLIKE differences are
+    attributable to input information, not to ESP. ESP is verified per cell as a
+    precondition, not used as a hidden variable.
+
+Implication for design: increasing L (lags) injects more input information but, in
+the reset-and-write scheme, each input qubit is erased every step, so larger L at
+fixed total size STEALS memory qubits and shortens memory. Size (M) and input (L)
+therefore pull on the same trade-off from opposite ends. This is precisely why
+they must be varied independently, and why an intrinsic capacity measurement -
+not just task error - is required to explain the results.
+
+--------------------------------------------------------------------------------
+2. RESEARCH QUESTIONS & HYPOTHESES (falsifiable)
+--------------------------------------------------------------------------------
+RQ1  How does forecasting QLIKE depend on the number of input lags L?
+  H1  QLIKE improves from L=1 to L≈3 then plateaus or worsens for L=4,5, because
+      added lags steal memory qubits (memory-nonlinearity trade-off). Predicted
+      optimum L* ≈ 3, matching Li et al.
+
+RQ2  How does QLIKE depend on memory-qubit count M at fixed L?
+  H2  QLIKE improves with M with diminishing returns; linear memory capacity MC
+      rises monotonically with M (toward the MC<=N bound).
+
+RQ3  Does forecasting skill track the memory-nonlinearity BALANCE rather than raw
+     capacity?
+  H3  The configuration with the best balance (not the maximum MC) yields the
+      lowest QLIKE; cells with high MC but low nonlinear capacity underperform on
+      this nonlinear task.
+
+RQ4  Do genuine two-qubit quantum correlators <Zi Zj> beat classical products
+     <Zi><Zj> in the readout?  [PRIMARY factor -- see preliminary finding above]
+  H4  Correlator features lower QLIKE relative to the polynomial-product readout at
+      equal reservoir, evidencing a quantum-specific advantage. PRELIMINARY EVIDENCE
+      (capacity probe): <Z> C2~0, <Z>+products C2~0.42, <Z>+correlators C2~2.2 -- so
+      the correlator readout is expected to be necessary (not merely helpful) for
+      beating the linear HAR model.
+
+PRIMARY SUCCESS CRITERION
+  At least one feasible configuration achieves test QLIKE <= 0.289, i.e. >=10%
+  better than HAR-RV (QLIKE 0.3209). Secondary: beat HAR on RMSE and R2 as well.
+
+--------------------------------------------------------------------------------
+3. RESERVOIR MODEL (fixed across the study unless named as a factor)
+--------------------------------------------------------------------------------
+  - Fully-connected transverse-field Ising: H = J sum_{i<j} Zi Zj + h sum_i Xi.
+  - Density-matrix Fujii-Nakajima reset-and-write: each step reset the L input
+    qubits, encode lags by Ry(theta), evolve rho -> U rho U^dag with U=exp(-iH tau),
+    measure <Zi> (and, in 1C, <Zi Zj>).
+  - Fixed: J=1.0, h=1.0, exact propagator, |0> initialisation.
+  - tau is NOT fixed globally; it is selected PER CELL to satisfy the echo-state
+    property (Section 5.4), because changing L and M shifts the ESP-valid window.
+
+--------------------------------------------------------------------------------
+4. DATA & TASK
+--------------------------------------------------------------------------------
+  - S&P 500 monthly log realised volatility, 816 months (Li et al. replication).
+  - Split: train 609 / test 207 months, time-ordered, FROZEN for the whole study.
+  - Target: next-month log-RV (1-step). Leak-free normalisation fit on train only.
+  - Reference benchmark line on every figure: HAR-RV, QLIKE = 0.3209 (our run).
+
+--------------------------------------------------------------------------------
+5. EXPERIMENTAL DESIGN
+--------------------------------------------------------------------------------
+5.1 FACTORS
+    Factor A  L = input lags (= input qubits)         in {1, 2, 3}
+    Factor B  M = memory qubits                        in {4, 5}   (ESP-limited; see below)
+    Factor C  readout (PRIMARY)                         in {<Zi>+poly products,
+                                                            <Zi>+<Zi Zj> correlators}
+              -- evaluated in EVERY cell: measuring <Zi Zj> is nearly free (same
+                 density matrix, extra observable), so each cell reports BOTH readouts.
+    Constraints: (i) total qubits N = L + M <= 12 (density-matrix RAM, Sec 8);
+                 (ii) ESP-FEASIBLE only -- per cell a tau must exist with ESP max-diff
+                 below threshold (the (input:memory) balance limits M; see Sec 1). Cells
+                 outside the ESP frontier are reported as infeasible, not forced.
+
+5.2 SUB-STUDIES (one factor varied at a time -- no confounding)
+    1A  LAG SWEEP (isolates input information)
+        L in {1,2,3}, M = 4 fixed  -> N = 5,6,7.  All ESP-feasible (verified), so the
+        comparison is clean. Tests RQ1/H1.
+    1B  SIZE SWEEP (isolates reservoir size)
+        M in {4,5}, L = 3 fixed    -> N = 7,8 (L3M5 is ESP-marginal; reported with its
+        ESP value). Larger M is outside the ESP frontier at L<=3. Tests RQ2/H2.
+    1pre  ESP-FEASIBILITY MAP: tabulate best-tau ESP over the (L,M) grid; the frontier
+        is itself a reported result (a figure).
+    1C  QUANTUM READOUT (isolates the observable set) -- now a WITHIN-CELL factor
+        Every cell in 1A/1B is scored with BOTH readouts (poly products vs <Zi Zj>
+        correlators), since the correlators are free to measure. The paired
+        difference per cell tests RQ4/H4 and yields the quantum-advantage curve as a
+        function of reservoir size -- a stronger result than a single best-cell point.
+
+5.3 CONTROLS & CONFOUND MANAGEMENT
+    - One factor varied per sub-study; all else held fixed.
+    - Frozen train/test split; the test period is scored once per cell, never used
+      for any selection.
+    - Ridge alpha chosen on a time-ordered validation tail of train (no shuffling).
+    - Fixed random seed for reservoir construction and capacity-probe inputs.
+    - Identical encoding/preprocessing across cells.
+    - HAR-RV reference identical across all comparisons.
+
+5.4 PER-CELL OPERATING POINT (ESP-validated tau)  [methodological core]
+    Because L and M change the contraction rate, tau must be re-validated per cell:
+      1. For each cell, sweep tau over a grid (e.g. 0.15..0.60 step 0.05).
+      2. Run the ESP probe: drive two initial states (|0> and maximally mixed) with
+         the same random input; keep only taus with post-washout max feature
+         divergence < 0.05 (our ESP-valid threshold).
+      3. Among ESP-valid taus, select the one minimising validation QLIKE.
+      4. Record the chosen tau and its ESP value in the cell's XAI file.
+    This makes the operating point principled and reproducible rather than inherited.
+
+--------------------------------------------------------------------------------
+6. CAPACITY PROBES (the research instrument -- run once per unique cell)
+--------------------------------------------------------------------------------
+Capacity is measured INTRINSICALLY: the reservoir is driven by i.i.d. random input
+u_t ~ Uniform[0,1] (encoded identically to RV, angle = u*pi), run for T_cap = 3000
+steps, washout discarded. Let X be the (T x F) feature matrix.
+
+6.1 LINEAR MEMORY CAPACITY (MC) AND MEMORY PROFILE
+    For each delay k = 1..K (K ~ 30), fit a linear map X -> u_{t-k} on a train
+    portion and evaluate on a held-out portion:
+        C_k = max(0, 1 - MSE_k / var(u))        (clamped coefficient of determination)
+    Memory profile = {C_k}.  Linear memory capacity MC = sum_k C_k  (bound MC <= F).
+    Interpretation: how far back, and how faithfully, the reservoir remembers inputs.
+
+6.2 NONLINEAR (DEGREE-2) CAPACITY  C2
+    Following Dambre et al. (2012) IPC, targets are orthonormal (Legendre) degree-2
+    functions of past inputs: squares P2(u_{t-k}) and pairwise products
+    P1(u_{t-k1}) P1(u_{t-k2}) for small delays. Fit linear readout per target;
+    C2 = sum of clamped R2 over the degree-2 target set.
+    Interpretation: the reservoir's capacity for NONLINEAR transforms of history -
+    the property a linear model (HAR) cannot supply.
+
+6.3 OPTIONAL NONLINEAR BENCHMARK (NARMA10)
+    Standard NARMA10 reconstruction NMSE as a single-number nonlinear-memory score,
+    for cross-paper comparability.
+
+6.4 LINKING CAPACITY TO TASK (tests H3)
+    Plot task QLIKE against MC, against C2, and against the balance ratio C2/(MC+C2).
+    H3 predicts QLIKE is lowest at an intermediate balance, not at max MC.
+
+--------------------------------------------------------------------------------
+7. METRICS & REPORTING
+--------------------------------------------------------------------------------
+  Task     : QLIKE (primary), RMSE, R2, correlation -- on the frozen test set.
+  Capacity : MC, memory profile {C_k}, C2, (optional) NARMA10 NMSE.
+  Operating: chosen tau, ESP max-diff, #features F, train/test sizes per cell.
+  Every cell writes a *_xai.txt; the harness aggregates a results table + figures.
+
+--------------------------------------------------------------------------------
+8. COMPUTE BUDGET & FEASIBILITY FRONTIER
+--------------------------------------------------------------------------------
+Density-matrix cost: storage 2^N x 2^N complex; per-step two 2^N x 2^N matmuls.
+    N    RAM (density matrix)   816-month run     3000-step capacity run
+    7    2 MB                   seconds           ~10 s
+    9    34 MB                  ~10-30 s          ~1-2 min
+   11    537 MB                 ~1-3 min          ~5-10 min
+   12    2.1 GB                 ~5-10 min         ~20-40 min
+   14    34 GB                  hours             impractical
+   16    549 GB                 INFEASIBLE        INFEASIBLE
+HARD CEILING for this engine: N <= 12 (14 only with patience/RAM). Reaching 16-20
+qubits requires a separate quantum-TRAJECTORY engine (Monte-Carlo unravelling of
+the reset channel into pure-state runs), which is a Phase-3 build and doubles as
+the shot-noise / hardware-faithful simulator. It is OUT OF SCOPE here.
+Estimated total for this study (~7 unique cells + ESP/tau sweeps + capacity probes):
+roughly 1-3 hours wall-clock on a laptop. All cells satisfy N <= 11.
+
+--------------------------------------------------------------------------------
+9. PREDICTED OUTCOMES (stated in advance)
+--------------------------------------------------------------------------------
+  - 1A: U-shaped or plateauing QLIKE in L, optimum near L=3; MC falls as L grows
+        (memory qubits stolen) while C2 may rise then fall.
+  - 1B: QLIKE falls with M (diminishing); MC rises with M.
+  - 1C: correlator readout lowers QLIKE vs poly products in EVERY cell (paired),
+        with the gap widening as more qubits create more correlators to exploit
+        (preliminary capacity evidence: C2 0 -> 0.42 products -> 2.2 correlators).
+  - H3: best QLIKE coincides with best memory-nonlinearity BALANCE, not max MC.
+  - Overall: at least one cell reaches QLIKE <= 0.289 (>=10% over HAR). If none
+        does, that is itself a reportable result bounding the density-matrix
+        prototype and motivating the trajectory engine / ensemble / QLIKE readout.
+
+--------------------------------------------------------------------------------
+10. THREATS TO VALIDITY / LIMITATIONS
+--------------------------------------------------------------------------------
+  - Single fixed split (no rolling-origin CV). Mitigation: report; add rolling
+    windows in a follow-up for robustness.
+  - Small test set (~206 months): wide confidence intervals. Mitigation: report
+    effect sizes, not just point estimates; consider Diebold-Mariano significance.
+  - QLIKE convention (variance vs volatility) affects ABSOLUTE comparison to Li et
+    al.; internal QRC-vs-HAR comparison uses one consistent convention and is fair.
+  - Residual ESP (~0.03-0.05) means a small initial-state dependence remains.
+  - Density-matrix ceiling caps N<=12; conclusions about 16-20Q are extrapolation.
+  - Feature selection (if added later) must use nested validation to avoid leakage.
+
+--------------------------------------------------------------------------------
+11. DELIVERABLES
+--------------------------------------------------------------------------------
+  - Sweep harness (reservoir/ + training/) producing per-cell feature files,
+    capacity reports, and readout metrics; each run emits *_xai.txt.
+  - Aggregate results table (CSV/JSON) over all cells.
+  - Figures: (i) QLIKE heatmap over (L, M) with feasibility frontier + HAR line;
+    (ii) memory-profile curves {C_k} per cell; (iii) QLIKE-vs-capacity scatter
+    testing H3; (iv) 1C bar chart poly vs correlator readout.
+  - A written results section interpreting each RQ/hypothesis.
+
+--------------------------------------------------------------------------------
+12. REFERENCES
+--------------------------------------------------------------------------------
+  [1] Li, Mukhopadhyay, Bayat, Habibnia. Quantum Reservoir Computing for Realised
+      Volatility Forecasting. arXiv:2505.13933 (2025); Phys. Rev. Research 8,
+      023028 (2026).
+  [2] Cindrak, Giebeler, Goetting, Gies, Luedge. Memory-Nonlinearity Trade-off
+      across Quantum Reservoir Computing Frameworks. arXiv:2603.21371 (2026).
+      [challenge brief reference 7]
+  [3] Inubushi, Yoshimura. Reservoir Computing Beyond Memory-Nonlinearity
+      Trade-off. Sci. Rep. 7, 10199 (2017).
+  [4] Dambre, Verstraeten, Schrauwen, Massar. Information Processing Capacity of
+      Dynamical Systems. Sci. Rep. 2, 514 (2012).
+  [5] Nakajima, Fujii, Negoro, Mitarai, Kitagawa. Boosting Computational Power
+      through Spatial Multiplexing in Quantum Reservoir Computing. Phys. Rev.
+      Applied 11, 034021 (2019).
+  [6] Fujii, Nakajima. Harnessing Disordered-Ensemble Quantum Dynamics for
+      Machine Learning. Phys. Rev. Applied 8, 024030 (2017).
+  [7] Corsi. A Simple Approximate Long-Memory Model of Realized Volatility.
+      J. Financial Econometrics 7, 174 (2009).  [HAR-RV]
+================================================================================

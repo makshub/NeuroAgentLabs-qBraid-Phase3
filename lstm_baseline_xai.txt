@@ -1,0 +1,54 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  LSTM baseline -- Li et al. (2026) replication
+script : lstm_baseline.py
+run at : 2026-06-29 02:06 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Faithful Li et al. LSTM (fixed split): QLIKE mean=0.3694 +/- 0.0144, median=0.3705, -15.1% vs HAR, well below HAR. corr=0.64, MZ 2.59 (biased (mis-scaled)).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Strongest trained classical baseline (LSTM); the QRC must beat it. Rolling mode validates faithfulness vs Li et al.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+scaling_lib.load_task(); lags=3; mode=fixed
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+2-layer LSTM hidden 60, ADAM lr 0.001, batch 64, 100 epochs (Li et al. 2026, FIXED); RV-only 3-lag input; variance-QLIKE; ladder from config/baselines.py.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+lstm_baseline_xai.txt
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+LSTM fixed v1.2.1 (lags=3)
+  our QLIKE = 0.3694   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +59.1%   BETTER
+  persistence              0.3750        +1.5%   BETTER
+  HAR-RV                   0.3209       -15.1%   WORSE
+  Li et al. target         0.2198       -68.0%   WORSE
+  median 0.3705 (IQR 0.3600-0.3794) corr 0.643 MZ 2.588
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+Faithful Li et al. LSTM (fixed split): QLIKE mean=0.3694 +/- 0.0144, median=0.3705, -15.1% vs HAR, well below HAR. corr=0.64, MZ 2.59 (biased (mis-scaled)).

@@ -1,0 +1,65 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Noise + error-mitigation study, depth x noise (Track C)
+script : f_noise_mitigation.py
+run at : 2026-07-03 01:00 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: degradation vs circuit depth and noise, with M3/ZNE recovery.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Fill the Phase 3 noise-study + error-mitigation requirement; quantify the depth/noise regime where mitigation works and where it cannot.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  d                     : 2
+  Q                     : 6
+  depths_L              : [2, 6, 22]
+  scales                : [0.1, 0.5, 1.0]
+  zne_scales            : [1, 3, 5]
+  K                     : 2000
+  base_rates            : {'p1': 0.001, 'p2': 0.01, 'gamma': 0.005, 'p_ro': 0.02}
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Noisy aer sim: depolarizing + amplitude damping + readout error, scaled.
+  - Depth knob = injection window L (CX count scales with L).
+  - M3 readout mitigation (Nation 2021) + ZNE folding (Temme 2017; Mitiq).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  logs/f_noise_mitigation.jsonl: depth x noise rel-err curve raw/M3/ZNE
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  L    ~CX   scale  raw     M3      ZNE     best
+  2    120   0.1    0.1516  0.1458  0.0756  ZNE
+  2    120   0.5    0.6057  0.5920  0.5221  ZNE
+  2    120   1.0    0.8216  0.8094  0.8116  M3
+  6    360   0.1    0.4083  0.4043  0.3199  ZNE
+  6    360   0.5    0.9220  0.9195  0.9161  ZNE
+  6    360   1.0    0.9892  0.9888  0.9848  ZNE
+  22   1320  0.1    0.8612  0.8602  0.8651  M3
+  22   1320  0.5    0.9952  0.9952  0.9956  M3
+  22   1320  1.0    0.9898  0.9894  0.9881  ZNE
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Shallow L + low noise: mitigation recovers fidelity.
+  - L=22 (~1300 CX): full decoherence -> the NISQ wall (Emerald ~1.0).
+  - Supports simulator-first design + shallow hardware cross-check.

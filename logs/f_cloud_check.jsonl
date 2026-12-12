@@ -1,0 +1,3 @@
+{"timestamp": "2026-06-28T12:27:42+00:00", "device": "qbraidqir", "d": 4, "Q": 4, "inj_scale": 0.44, "mean_rel_err_by_K": {"500": 0.1606, "2000": 0.1661}}
+{"timestamp": "2026-06-28T13:13:00+00:00", "device": "ionqsim", "d": 4, "Q": 4, "inj_scale": 0.44, "mean_rel_err_by_K": {"500": 0.0221, "2000": 0.0038, "8000": 0.0017}}
+{"timestamp": "2026-06-29T00:26:55+00:00", "device": "qbraidqir", "d": 4, "Q": 4, "inj_scale": 0.44, "bit_order": "string-reversed", "mean_rel_err_by_K": {"500": 0.0738, "2000": 0.0249, "8000": 0.0172}}

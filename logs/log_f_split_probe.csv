@@ -1,0 +1,13 @@
+timestamp,run_id,script,device,device_id,item,job_id,event,attempt,wall_s,shots,error
+2026-07-04T08:03:17+00:00,20260704T080303_40e4Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,submitted,1,,2000,
+2026-07-04T08:04:31+00:00,20260704T080303_40e4Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,returned,1,73.6,2000,
+2026-07-04T08:04:33+00:00,20260704T080303_40e4Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,submitted,1,,2000,
+2026-07-04T08:05:57+00:00,20260704T080539_e4d6Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,submitted,1,,2000,
+2026-07-04T08:06:00+00:00,20260704T080303_40e4Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,returned,1,87.0,2000,
+2026-07-04T08:08:07+00:00,20260704T080539_e4d6Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,returned,1,129.8,2000,
+2026-07-04T08:08:08+00:00,20260704T080738_53cbZ,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,submitted,1,,2000,
+2026-07-04T08:08:10+00:00,20260704T080539_e4d6Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,submitted,1,,2000,
+2026-07-04T08:10:51+00:00,20260704T080539_e4d6Z,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,returned,1,160.9,2000,
+2026-07-04T08:11:16+00:00,20260704T080738_53cbZ,f_split_probe,simsv1,aws:aws:sim:sv1,split_A_simsv1,,returned,1,187.7,2000,
+2026-07-04T08:11:18+00:00,20260704T080738_53cbZ,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,submitted,1,,2000,
+2026-07-04T08:13:10+00:00,20260704T080738_53cbZ,f_split_probe,simsv1,aws:aws:sim:sv1,split_B_simsv1,,returned,1,112.2,2000,

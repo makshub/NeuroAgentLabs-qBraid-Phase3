@@ -1,0 +1,161 @@
+================================================================================
+PLAN TO WIN + PUBLISH  --  NeuroAgent QRC (GIC 2026)
+how to turn a strong base into a winning submission and a good research paper
+================================================================================
+date: 2026-06-11   |   based on: criteria_plan.csv, end_of_day_06_11.txt, full log
+
+--------------------------------------------------------------------------------
+PART 0 -- HONEST STATUS (what you have, what's missing)
+--------------------------------------------------------------------------------
+STRENGTHS (already winning-grade):
+  - Rigor judges reward: ESP measured (not assumed); validation-only selection
+    (no p-hacking); negative results reported honestly. This maps straight to the
+    HIGHER-WEIGHTED "conceptual feasibility" score.
+  - The signature method: paired quantum-correlator vs classical-surrogate readout
+    on the SAME reservoir -> isolates the quantum effect cleanly.
+  - Track 1 finance: regime detection + early warning + continuous forecast, all vs
+    real baselines (HAR-RV, persistence, logistic). Honest "edge is structural" finding.
+  - MNIST: real quantum-correlator advantage (+2.5-8.8%, McNemar p up to 1e-14).
+  - NEW today: statevector engine to 15-20q; noise models; ON-HARDWARE execution on
+    qBraid (reservoir + real forecast match simulator); qBraid Skill; real-data device task.
+
+THE FOUR REAL GAPS (this is what to close):
+  G1  TRACK 2 WEATHER -- not started. A whole chosen track is missing. BIGGEST gap.
+  G2  Qubit-count study (X1) -- only timing/ESP so far; need TASK METRICS at 5/10/15.
+  G3  Noise study (X2) -- engine built today; need to RUN it per task + report
+      metric-vs-noise, and add in-situ-readout robustness (Ahmed et al. polynomial).
+  G4  Research paper -- the science exists but isn't consolidated into a paper.
+
+Everything else (Skill, MNIST cleanup, repo) is polish.
+
+--------------------------------------------------------------------------------
+PART 1 -- CODE TO CLOSE THE GAPS (priority order)
+--------------------------------------------------------------------------------
+P1  TRACK 2 WEATHER  [highest impact -- a missing track]
+    Build (mirror the T1 pipeline, reuse the shared engine):
+      T2_00_data.py      fetch NOAA GSOD daily mean temp, 3 stations (Singapore Changi,
+                         London Heathrow, Chicago O'Hare); train 2000-2018 / test 2019-2023.
+      T2_01_baselines.py persistence, climatology (day-of-year mean), ARIMA(2,1,2).
+      T2_02_features.py  angle-encode temp (+ optional pressure/humidity channels);
+                         multi-timescale reservoir features.
+      T2_03_forecast.py  7-day-ahead forecast; ridge readout; RMSE/MAE + skill score
+                         vs persistence per regime (tropical/temperate/continental).
+      T2_04_report.py    consolidate + figures + _xai.
+    Optional (T2c): extreme-event (heatwave/cold-snap) detection reusing the T1
+                    quantum-vs-surrogate regime method.
+    WHY FIRST: completes track coverage; lets you claim QRC generalizes across two
+    very different industry domains -- a core feasibility argument.
+
+P2  QUBIT-COUNT STUDY (X1)  [required cross-cut; quick; a key paper figure]
+    qubit_scaling_study.py (KICKSTART -- built alongside this plan): one consistent
+    task at N=5,10 (density engine) and N=15 (B2 statevector), each at an ESP-valid
+    operating point; report metric + runtime + ESP vs qubit count. Then repeat the
+    table for the actual T1 (and T2) tasks at 5/10/15 for the writeup.
+
+P3  NOISE STUDY AT SCALE (X2)  [required; engine done]
+    - Run experiments/noise_robustness.py at N=10 for the final table.
+    - Extend: run the SAME noise sweep on the T1 volatility task (metric-vs-noise),
+      not just the synthetic benchmark.
+    - Add the in-situ-readout robustness angle (Ahmed et al.): show graceful
+      (polynomial) degradation of QLIKE/accuracy vs noise strength -> a figure.
+
+P4  15-QUBIT TASK DEMONSTRATION (X1/A2)
+    - python lock_n15.py  -> confirm the N=15 ESP-valid (g,tau).
+    - Run ONE real task at N=15 via B2 (forecast or memory benchmark) so "15 qubits"
+      is a RESULT, not just a reachable size.
+
+P5  MNIST CLEANUP (M2)  [small, makes the claim unassailable]
+    - Re-state the quantum-vs-surrogate MNIST lift at an ESP-valid field ratio (g=1.5)
+      so no reviewer can dismiss it as run outside the valid regime.
+
+P6  qBRAID SKILL (D1)  [built; verify]
+    - Confirm skill/ matches qBraid's current Skill packaging spec; wire the
+      --device-check and the per-track how_to_run guides into it.
+
+--------------------------------------------------------------------------------
+PART 2 -- CODE-QUALITY IMPROVEMENTS (make it robust + reproducible)
+--------------------------------------------------------------------------------
+Q1  Unify the engines behind one interface + a factory:
+      make_reservoir(kind in {density, statevector, noisy}, params) -> object with the
+      same run()/correlators API. You already have qrc_engine / sv_engine / noise_engine;
+      a thin reservoir/factory.py removes per-script branching and documents the choice.
+Q2  Master reproduce driver + results aggregation:
+      reproduce_all.py runs each pipeline stage and writes results/master_results.json
+      (one row per task/qubit/noise/baseline). Single source of truth for the paper tables.
+Q3  Figure generation:
+      make_figures.py reads master_results.json and emits the paper figures (PNG/SVG):
+      ESP frontier, quantum-vs-surrogate lift, qubit scaling, noise degradation,
+      device-vs-sim, regime timeline. One script -> every figure -> reproducible.
+Q4  Smoke tests:
+      tests/smoke.py runs every engine selftest + a tiny end-to-end per task so a
+      refactor can't silently break things. (Lightweight CI.)
+Q5  Repo hygiene:
+      top-level README (what/why/how-to-run, results table, honest findings), the
+      per-track *_how_to_run.txt kept current, the numbered pipeline documented.
+Q6  Keep the XAI discipline (already strong): every script -> _xai.txt + SO WHAT.
+
+--------------------------------------------------------------------------------
+PART 3 -- THE RESEARCH PAPER
+--------------------------------------------------------------------------------
+THESIS (honest + nuanced = the winning angle; most teams overclaim):
+  "A rigorously-validated, simulation-friendly quantum reservoir computer that MAPS
+   WHERE quantum correlations help. Via a paired correlator-vs-surrogate readout on a
+   shared reservoir, quantum correlators give significant gains on nonlinear
+   classification (MNIST) but NOT on near-linear financial volatility, where the
+   reservoir's value is structural (multi-channel fading memory). We validate the
+   echo-state property by direct measurement, benchmark two industry domains against
+   strong classical baselines, characterize qubit scaling and noise robustness, and
+   execute the volatility reservoir on real qBraid hardware."
+  This honesty IS the contribution and the feasibility score.
+
+OUTLINE:
+  1. Introduction -- QRC promise; the overclaiming problem; our question: WHERE does
+     quantum help? Contributions list.
+  2. Methods
+     2.1 Reservoir: transverse-field Ising, reset-and-write, angle encoding.
+     2.2 Echo-state property: definition + DIRECT measurement (esp_maxdiff); the g/tau
+         frontier; why it degrades with qubit count.
+     2.3 Readout: ridge/logistic; correlator vs surrogate (the isolation method).
+     2.4 Engines: density (exact, N<=13) + B2 statevector trajectories (15-20).
+  3. Track 1 -- Financial volatility: regime detection, early warning, continuous
+     forecast vs HAR-RV; the honest "structural not correlator" finding.
+  4. Track 2 -- Weather: 7-day forecast vs persistence/climatology/ARIMA across regimes.
+  5. MNIST -- where quantum correlators DO win (the nonlinear contrast).
+  6. Scaling + noise -- metric vs qubit count (5/10/15); depolarizing + amplitude-damping
+     robustness (graceful degradation).
+  7. Hardware -- execution on qBraid qir-sv: reservoir + real forecast match simulator.
+  8. Discussion -- when quantum correlations help (nonlinear yes / near-linear no);
+     limitations (shot noise, entanglement vs sparse sim, no gradient-trained quantum
+     layer); future (Heisenberg/Grover variants, real QPU).
+  9. Reproducibility -- repo, XAI explainers, pre-registered specs.
+
+KEY FIGURES (each from make_figures.py):
+  F1 ESP frontier (g/tau, qubit count)         <- 13_param_sweep / sv_engine probe
+  F2 Quantum lift: MNIST vs finance            <- paired correlator-vs-surrogate
+  F3 Qubit scaling: metric + runtime vs N       <- qubit_scaling_study.py (P2)
+  F4 Noise degradation curves                   <- noise_robustness.py (P3)
+  F5 Device vs simulator features/forecast      <- qir_t1_task.py
+  F6 Regime-detection timeline (2008/2011/2015) <- t1_financial/T1_05
+
+INDUSTRY IMPACT (state explicitly -- feasibility score):
+  Finance: earlier turbulence warning -> risk/VaR, de-risking before drawdowns.
+  Weather: skill over persistence -> agriculture, energy load, logistics.
+  Hardware: runs today on available quantum simulators/devices (not a far-future claim).
+
+--------------------------------------------------------------------------------
+PART 4 -- SUGGESTED ONE-WEEK EXECUTION ORDER
+--------------------------------------------------------------------------------
+  Day 1  P4 lock_n15 + P2 qubit_scaling_study (run) ; P5 MNIST g=1.5 cleanup.
+  Day 2  P3 noise: run at N=10 + on the T1 task ; start F4 figure.
+  Day 3  P1 T2 weather: T2_00 data + T2_01 baselines (the data gap).
+  Day 4  P1 T2: features + forecast + report (T2_02..T2_04).
+  Day 5  Q2 reproduce_all + Q3 make_figures (F1-F6) ; master_results.json.
+  Day 6  Paper draft: methods + both tracks + MNIST + scaling/noise + hardware.
+  Day 7  Q5 repo README + Skill verify ; paper discussion/limitations ; final pass.
+
+BIGGEST LEVERS, RANKED:
+  1) Track 2 weather (completes the submission).
+  2) Qubit-count + noise TASK RESULTS (turns "in progress" cross-cuts into "done").
+  3) The paper's honest "where quantum helps" thesis + figures.
+  4) reproduce_all + make_figures (turns scattered results into a clean story).
+================================================================================

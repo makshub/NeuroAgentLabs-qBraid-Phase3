@@ -1,0 +1,65 @@
+nohup: ignoring input
+[09:20:16] ============================================================================================
+[09:20:16] F QIR LADDER  v1.1.5   qubit ladder  K=2000  inj=0.44
+[09:20:16] ============================================================================================
+[09:20:16]     device=localaer  cells=[(2, 25)]  eval_window=60  max_inflight=2
+[09:20:16]     XAI> reset-free reservoir scaled on the free qir-sv sim; colDSB (QLIKE) vs Q. Each rung appends to the one registry -> stages combine automatically.
+[09:20:16]     prep ready: T=816 months, 7 classical features selected
+[09:20:16]     FULL-CLOUD refit: window 160tr+60te, K=2000, inflight=2, budget 12 h. Anchor Q=6 pins the bit-order.
+[09:20:16]     ANCHOR Q=6 (exact feasible): get valid months + PIN bit-order for high-Q rungs.
+[09:20:17]       [26/816] forecasts  elapsed 0s  eta estimating...
+[09:20:17]       [52/816] forecasts  elapsed 0s  eta 7s
+[09:20:17]       [78/816] forecasts  elapsed 0s  eta 5s
+[09:20:17]       [104/816] forecasts  elapsed 0s  eta 3s
+[09:20:17]       [130/816] forecasts  elapsed 0s  eta 3s
+[09:20:17]       [156/816] forecasts  elapsed 0s  eta 2s
+[09:20:17]       [182/816] forecasts  elapsed 1s  eta 2s
+[09:20:17]       [208/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [234/816] forecasts  elapsed 1s  eta 2s
+[09:20:17]       [260/816] forecasts  elapsed 1s  eta 2s
+[09:20:17]       [286/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [312/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [338/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [364/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [390/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [416/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [441/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [466/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [491/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [516/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [541/816] forecasts  elapsed 1s  eta 1s
+[09:20:17]       [566/816] forecasts  elapsed 1s  eta 0s
+[09:20:17]       [591/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [616/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [641/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [666/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [691/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [716/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [741/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [766/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [791/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]       [816/816] forecasts  elapsed 1s  eta 0s
+[09:20:18]     resume: loaded 220 month(s) from partials [anchor_simstatevector_d2Q6K2000]
+[09:20:18]     anchor refit colDSB = 0.1088   bit-order PINNED = native  (reused for every higher rung)
+[09:20:18] Q=25 (25 qubits at d=2) FULL-CLOUD refit (no exact base):
+[09:20:18]     resume: loaded 1 month(s) from partials [fullcloud_simstatevector_d2Q25K2000]
+[11:38:54]     batch 1: 25 months on simstatevector in 8089.8s
+[13:58:45]     batch 2: 25 months on simstatevector in 8391.5s
+[15:07:51]     batch 3: 25 months on simstatevector in 4145.4s
+[16:16:06]     batch 4: 25 months on simstatevector in 4095.5s
+[17:24:24]     batch 5: 25 months on simstatevector in 4097.9s
+[18:32:56]     batch 6: 25 months on simstatevector in 4112.0s
+[19:41:26]     batch 7: 25 months on simstatevector in 4110.3s
+[20:50:06]     batch 8: 25 months on simstatevector in 4120.0s
+[21:39:22]     batch 9: 18 months on simstatevector in 2956.0s
+[21:39:23]     refit colDSB (QLIKE) = 0.1144   vs HAR -64.3%   vs ESN -62.9%   (beats both HAR+ESN)
+[21:39:23]     window 220 mo (n_test=60, F=325), 219 submits, order native, wall 739.1 min -> logs/scaling_ladder.csv
+[21:39:23] ============================================================================================
+[21:39:23] LADDER so far (registry logs/scaling_ladder.csv, cloud rows):
+[21:39:23]       d   Q qubits     K    QLIKE  vsHAR%         status
+[21:39:23]       2   5      5  2000   0.1721   -46.4            ran
+[21:39:23]       2  10     10  2000   0.1901   -40.8            ran
+[21:39:23]       2  10     10  2000   0.1903   -40.7            ran
+[21:39:23]       2  15     15  2000   0.2114   -34.1            ran
+[21:39:23]       2   5      5  2000   0.1717   -46.5            ran
+[21:39:23]       2   6      6  2000   0.1778   -44.6            ran

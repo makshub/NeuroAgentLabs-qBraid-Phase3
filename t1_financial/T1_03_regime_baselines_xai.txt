@@ -1,0 +1,79 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  T1 regime baselines (classical)
+script : T1_03_regime_baselines.py
+run at : 2026-06-11 06:22 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Classical bars for the regime task: persistence is accurate but catches no transitions; logistic on HAR features is the tuned classical model to beat.
+
+  PRACTICAL USE (why this matters in the real world):
+    These baselines define what 'good' means before we add the quantum reservoir. The QRC must beat them on transition recall and early-warning lead time, not just raw accuracy (which persistence already inflates on persistent regimes).
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : No quantum here -- classical baselines only.
+    EVIDENCE : Persistence/majority/logistic on HAR features.
+    VERDICT  : Next step (T1_04) adds the QRC and the paired quantum-vs-classical test.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Establish M0/M1/M2 baselines for Task A (next-month regime) and Task B (early warning).
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  labels                : T1_regime_labels.npz (primary 70th-pct)
+  features              : causal HAR-style: logRV, trailing 3m, trailing 12m
+  split                 : train/test by target month; logistic CV-tuned, class_weight balanced
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Task A: predict regime[t+1] from features[t]; report accuracy/balanced/F1 plus transition recall and false-alarm rate.
+  - Task B: at calm months, predict a calm->turbulent onset within H months; report hit rate, false-alarm rate, mean lead time, PR-AUC.
+  - Logistic regularisation C chosen by 4-fold CV on train (balanced accuracy).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\T1_regime_baselines.json: all baseline metrics
+  T1_03_regime_baselines_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+TASK A (next-month regime):
+  M0_persistence   acc 0.752 bal 0.752 F1 0.752 trec 0.000 far 0.000
+  M1_majority      acc 0.510 bal 0.500 F1 0.338 trec 0.510 far 0.745
+  M2_logistic      acc 0.757 bal 0.758 F1 0.757 trec 0.157 far 0.467
+
+TASK B (early warning):
+  H=3 onsets=25 caught=19 hit=0.5660377358490566 far=0.34782608695652173 lead=1.8421052631578947 PR-AUC=0.6816163888035427
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Persistence (M0) will show high accuracy but transition_recall ~0 -- it never predicts a change, so it is useless for the actual goal. This is why we report transition metrics.
+  - Logistic (M2) is the fair classical model; the QRC's job is to beat M2 on balanced accuracy / transition recall (Task A) and on lead time at matched false alarms (Task B).
+  - Class imbalance is handled by balanced accuracy and class_weight; raw accuracy alone is misleading here.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - transition_recall = of real regime changes, fraction the model predicted correctly.
+  - false_alarm_rate = of predicted changes, fraction that were not real changes.
+  - lead time = months between the earliest correct early-warning flag and the onset.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Baselines use logRV-derived features only (HAR analogue); the QRC additionally uses exogenous channels via the reservoir -- the clean quantum test is M4 vs M3 in T1_04.
+  - Lead-time/hit-rate depend on the decision threshold, chosen on train (not test).

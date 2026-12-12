@@ -1,0 +1,8 @@
+{
+  "device_id": "aws:iqm:qpu:emerald",
+  "saved": "2026-07-13T13:06:41+00:00",
+  "reset_support": "unknown",
+  "num_qubits": 54,
+  "native_gates": "None",
+  "source": "D0 metadata"
+}

@@ -1,0 +1,49 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Design 2 -- qudit finance efficiency (S&P-500 QLIKE)
+script : d2_qudit.py
+run at : 2026-06-18 10:58 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: d=4 (6 nodes) QLIKE 0.319 vs HAR 0.321.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Does the d=4 sweet spot match d=2 with fewer nodes on QLIKE?
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  cells                 : {4: {'Q': 6, 'g': 4.0, 'tau': 0.6}}
+  K                     : 160
+  lags                  : 3
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Drive reservoir with sp500 lag-window; ridge readout; QLIKE on test.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+per-cell QLIKE table + node-count verdict
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  d   Q nodes    g  tau    F   QLIKE     r2   corr
+  4   6     6  4.0  0.6   33   0.319  0.561  0.751
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - d=4 (6 nodes) QLIKE 0.319 vs HAR 0.321.
+  - baselines: persistence 0.375, train_mean 0.903, HAR 0.321, Li 0.295.

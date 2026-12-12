@@ -1,0 +1,34 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  qbraid_inventory.py (decision-ready cloud device inventory)
+run at : 2026-06-24 04:06 UTC
+source : live qBraid query (22 devices)
+============================================================================================
+
+0. WHAT THIS IS
+   An annotated list of qBraid-reachable devices, scored for the QRC project. Each device
+   gets a backend kind, qubit headroom over the local ~12q wall, cost basis, and a
+   QRC-fit verdict, so the cloud plan is in the file.
+
+1. COUNTS
+   devices total     : 22
+   HEADLINE sims     : 0  (free: 0)
+   DEMO QPUs         : 6
+   AVOID             : 5
+   OFFLINE now       : 0
+
+2. HOW TO READ qrc_fit
+   HEADLINE-SIM : exact simulator above the local wall -> run the d=2-vs-d=4 efficiency
+                  study at qubit counts local cannot reach. '(free)' = zero credit cost.
+   DEMO-QPU     : real hardware cheap enough for one small faithful demonstration.
+   local-equiv  : density sim, same paradigm as local, little headroom.
+   AVOID        : analog (paradigm mismatch) or prohibitively expensive.
+
+3. RECOMMENDED USE OF CREDITS
+   Spend nothing on the free HEADLINE sims (run the scaling study there first). Use a few
+   credits only for (a) a higher-qubit statevector sim if you exceed the free ceiling, and
+   (b) ONE cheap DEMO-QPU run. Do NOT run QRC on cloud until the readout is fixed -- a broken
+   readout returns persistence-level QLIKE on every device, wasting credits.
+
+4. CAVEAT
+   `refresh` reads live qBraid metadata; pricing/fields can vary by SDK version. If a column
+   looks off, re-run `annotate` on your own raw export -- the annotation logic is the same.

@@ -1,0 +1,63 @@
+================================================================================
+QUDIT RESERVOIR ON qBRAID QIR DEVICE  ::  HOW TO RUN
+================================================================================
+File: qir_qudit_device.py   (mirrors the validated qubit runner qir_t1_device.py)
+
+WHAT IT DOES
+  Emulates each d-level qudit as m=log2(d) qubits, so the whole iso-D=4096 ladder
+  is 12-qubit circuits and the headline (Q=10,d=8) is a 30-qubit circuit = the
+  full free qBraid QIR device. Encode/mixer become m-qubit UnitaryGates, the
+  Sz-Sz coupling a 2m-qubit Diagonal gate, reset is qc.reset. It builds one
+  circuit per readout step, batch-submits, persists job ids (resume-proof), and
+  checks that DEVICE features equal the local qudit-engine features.
+
+VALIDATED (local qiskit, free): d=4 Q=2 and d=8 Q=2 both match the engine at
+corr 0.9999, max-err within combined shot+trajectory noise. The qudit->qubit
+circuit is correct.
+
+--------------------------------------------------------------------------------
+RUN ORDER
+--------------------------------------------------------------------------------
+1) Free local sanity (qiskit DensityMatrix; no credits). Small cells only --
+   local density sim is heavy past ~8 qubits:
+   python qir_qudit_device.py --local --d 4 --Q 2 --L 16 --W 3 --shots 8000 --Kref 4000
+   python qir_qudit_device.py --local --d 8 --Q 2 --L 14 --W 2 --shots 8000 --Kref 4000
+   EXPECT: "features MATCH the qudit engine ... corr ~0.9999".
+
+2) Real device, a ladder cell (12 qubits) -- the sparse SV device handles this
+   where local density sim cannot:
+   python qir_qudit_device.py --qbraidapi --d 8 --Q 4 --L 24 --W 4 --shots 2000
+   If a session drops, collect later by id:
+   python qir_qudit_device.py --qbraidapi --resume --d 8 --Q 4 --L 24 --W 4 --shots 2000
+
+3) Headline cell -- Q=10, d=8 = 30 qubits = the whole free device:
+   python qir_qudit_device.py --qbraidapi --d 8 --Q 10 --L 24 --W 3 --shots 2000
+
+--------------------------------------------------------------------------------
+WHAT YOU MEASURE
+--------------------------------------------------------------------------------
+Per readout step: max|device - engine| feature error and corr(device, engine).
+corr ~1 and error within a few x (shot+trajectory) noise => the device reproduces
+the qudit reservoir. That is the "executed on qBraid" + "device == simulator"
+evidence. Writes qir_qudit_device_xai.txt.
+
+KNOBS: --g --tau set the operating point (use the values Design 1 selected for
+that cell). --shots <=2000 on qir-sv; use --reps to merge jobs past the cap.
+--Kref sets engine ground-truth trajectories. --L is the washout window that
+stands in for full history via fading memory (raise it if features drift).
+
+--------------------------------------------------------------------------------
+NOTE ON ENTANGLEMENT (important as N grows to 30)
+--------------------------------------------------------------------------------
+qir-sv is a SPARSE statevector: it is fast only when the state stays low-rank.
+All-to-all qudit coupling entangles heavily and can strain it past ~12-15 qubits
+(the same wall we hit with qubits). For the 30-qubit headline run, prefer fewer
+or local (ring) qudit couplings so the circuit stays sparse -- this is a Design-4
+item; do not assume the all-to-all 30-qubit run is free until tested.
+
+WHY A DEVICE RUN AND A LOCAL ENGINE BOTH EXIST
+  The local numpy engine (qudit_engine.py) is exact and fast -- the right tool for
+  the Design-1 parameter SWEEP. The device runner is for (a) proving the reservoir
+  runs on the competition platform, and (b) the 30-qubit headline demo. Different
+  jobs; both needed.
+================================================================================

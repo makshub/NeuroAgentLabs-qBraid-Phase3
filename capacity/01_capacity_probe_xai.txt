@@ -1,0 +1,71 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Information-processing-capacity probe (L=1, M=4, N=5)
+script : 01_capacity_probe.py
+run at : 2026-06-09 02:25 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Characterise this reservoir intrinsically -- its linear memory and its pure nonlinear-processing capacity -- by driving it with random input and reconstructing functions of past inputs. Reported for two readouts: single-qubit <Z_i>, and <Z_i> plus true two-qubit quantum correlators <Zi Zj>. This explains WHY a configuration forecasts well (memory-nonlinearity trade-off) and isolates the quantum contribution.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  reservoir             : Ising, L=1 input qubits, M=4 memory, N=5, J=1.0, h=1.0, tau=0.35
+  drive                 : 2000 i.i.d. Uniform[0,1] samples, washout=40
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Drive with i.i.d. random input through the L-lag window; record <Z_i> and <Zi Zj>.
+  - Linear memory MC: per delay k, held-out R^2 reconstructing u_{t-k}; MC=sum_k C_k.
+  - Nonlinear C2 (Dambre IPC): held-out R^2 on orthonormal Legendre squares P2(u_{t-k}) (incl. k=0) and products; sum them. Legendre orthogonality removes the linear trend so C2 is the PURE nonlinear capacity.
+  - ESP check: drive two initial states; report post-washout divergence.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/capacity_L1_M4.json: capacity numbers (both readouts) + profile
+  01_capacity_probe_xai.txt: this explanation file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  readout            F     MC      C2     balance
+  <Z_i> only         5    0.715   0.002   0.003
+  <Z_i> + <Zi Zj>   15    0.712   1.264   0.640
+  MC beyond fed window (<Z>, k>=L): 0.715
+  ESP max-diff: 0.125  [WARNING: ESP not satisfied -- retune tau per Sec 5.4]
+  <Z> memory profile C_k: k1:0.53  k2:0.03  k3:0.03  k4:0.00  k5:0.04  k6:0.04  k7:0.00  k8:0.00  k9:0.00  k10:0.01 ...
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - LINEAR MEMORY: <Z_i> retains MC=0.715 of a possible 5; of this, 0.715 comes from delays beyond the directly-fed 1-lag window (the memory the qubits add).
+  - PURE NONLINEAR CAPACITY: <Z_i> alone gives C2=0.002. Single-qubit Z expectations are dominated by their linear (monotonic) response, so their pure degree-2 capacity is small -- a linear-like feature set.
+  - QUANTUM CONTRIBUTION: adding true correlators <Zi Zj> raises C2 to 1.264 (x633.5) while linear memory stays ~0.71. The nonlinearity lives in the two-body QUANTUM correlations, which <Zi><Zj> products cannot fully reproduce (the covariance <ZiZj>-<Zi><Zj> is the quantum part).
+  - DESIGN IMPLICATION: this is the mechanistic case for lever #3 (correlator readout). A reservoir that must beat the linear HAR model needs nonlinear capacity; correlators supply it. Hypothesis H3: lowest task QLIKE coincides with the best memory-nonlinearity BALANCE, not the largest MC.
+  - ESP=0.125: WARNING: ESP not satisfied -- retune tau per Sec 5.4. Capacity is only a clean reservoir property when ESP holds.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - C_k    : fraction of u_{t-k} a linear readout reconstructs (0..1).
+  - MC     : linear memory capacity = sum_k C_k.
+  - C2     : PURE degree-2 nonlinear capacity (linear trend removed via Legendre).
+  - balance: C2/(MC+C2); 0=pure memory, 1=pure nonlinearity.
+  - <ZiZj> : true two-qubit quantum correlator (!= <Zi><Zj>; differs by quantum covariance).
+  - ESP    : echo-state property; init-independence after washout (must be < 0.05).
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Delays k<L are partly directly fed via input qubits; MC_beyond isolates qubit memory.
+  - Held-out R^2 with finite drive length slightly underestimates true capacity.
+  - If ESP is INVALID here, retune tau for this (L,M) cell before trusting the numbers.

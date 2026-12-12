@@ -1,0 +1,61 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  qBraid Skill: QRC Volatility Forecaster
+script : qrc_skill.py
+run at : 2026-06-12 03:12 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Quantum reservoir volatility forecaster: test QLIKE 0.3583 vs persistence 0.3732 on real S&P-500 data at N=9. device-vs-sim feature corr at month 609: 0.978
+
+  PRACTICAL USE (why this matters in the real world):
+    Agent-executable capability packaging the Track-1 QRC forecaster end to end.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : reservoir features forecast volatility
+    EVIDENCE : QLIKE 0.3583 vs persistence 0.3732
+    VERDICT  : QRC competitive on real data
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+One-command QRC volatility forecast + baseline + optional device check.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  data                  : sp500_logRV + exog
+  N                     : 9
+  g                     : 1.4
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - angle-encode -> reservoir features -> ridge readout -> next-month logRV
+  - benchmark QLIKE vs persistence; optional qBraid device feature check
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  qrc_skill_xai.txt     : this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  QRC QLIKE 0.3583 | persistence 0.3732
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Quantum reservoir volatility forecaster: test QLIKE 0.3583 vs persistence 0.3732 on real S&P-500 data at N=9. device-vs-sim feature corr at month 609: 0.978
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Demo readout; full T1 study in t1_financial/.

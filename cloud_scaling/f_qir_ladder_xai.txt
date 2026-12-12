@@ -1,0 +1,53 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Reset-free qubit ladder on qBraid qir-sv (Track C, Exp 2)
+script : f_qir_ladder.py
+run at : 2026-07-08 13:34 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: 1 cloud rung(s) recorded; 0 flagged full-cloud.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Demonstrate the reservoir scales in qubit count on the free cloud sim.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  cells                 : [(2, 10)]
+  K                     : 2000
+  eval_window           : 60
+  device                : localaer
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Per rung: exact train features + cloud-sampled eval-window test features (4-way bit-order auto-detect), score colDSB.
+  - Append each rung to logs/scaling_ladder.csv (skip-if-duplicate).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  logs/scaling_ladder.csv: authoritative QLIKE-vs-Q table
+  logs/f_qir_ladder.jsonl: per-run rungs
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  d  Q  qubits  QLIKE    vsHAR%
+  2  10 10     0.1071   -66.6
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Each rung's QLIKE vs HAR/ESN read from DEFAULT_WALL.
+  - Stages combine automatically via the registry.

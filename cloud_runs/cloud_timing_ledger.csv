@@ -1,0 +1,5 @@
+date,device_id,free,reset_ok,measured,per_circuit_wall_s,per_task,per_shot,reset_note
+2026-06-25,qbraid:qbraid:sim:qir-sv,True,True,True,20.1,0.0,0.0,sparse sim runs our mid-circuit reset (we verified this)
+2026-06-25,ionq:ionq:sim:simulator,True,True,True,620.8,0.0,0.0,IonQ honours mid-circuit reset (auto-measures at end)
+2026-06-25,aws:aws:sim:sv1,False,False,False,,0.0,0.0,"dense statevector; mid-circuit reset = dynamic circuits, not on on-demand sims"
+2026-06-25,aws:iqm:qpu:garnet,False,True,False,,30.0,0.145,dynamic-circuit active reset documented on IQM Garnet; reset FIDELITY to be measured

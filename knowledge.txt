@@ -1,0 +1,114 @@
+================================================================================
+KNOWLEDGE.TXT  --  cross-project transferable learnings (Neuro Agent Labs)
+================================================================================
+Purpose: capture the best architecture, decisions, code patterns, and findings so
+they transfer to OTHER projects, not just this one. Keep entries general where
+possible (the METHOD), with a concrete example from this project in brackets.
+Newest sections can be appended at the bottom. RAG-indexed (.txt).
+
+--------------------------------------------------------------------------------
+A. HOW WE WORK (the team model)
+--------------------------------------------------------------------------------
+- Hilmax decides architecture, parameters, and direction; the code follows his
+  decisions and TRACKS everything. Execution and bookkeeping follow the decisions;
+  they do not make the scientific calls. State assumptions, don't
+  decide unilaterally.
+- WORKSHOP -> APPROVAL -> CODE. Never write code during a workshop. Present
+  options with numbers/tradeoffs; build only after explicit approval.
+- DISCOVERY-FIRST, always. Probe cheaply before committing compute. One seed /
+  small window / a few values FIRST; project wall-time; then commit.
+  [example: probe K with a 64-month window (~13 min) before any 8-seed campaign.]
+- Deliver every file with its exact one-line run command. Present the file (don't
+  just describe it).
+
+--------------------------------------------------------------------------------
+B. SEARCH PROTOCOL: BREADTH -> DEPTH -> REFINE  (the core method)
+--------------------------------------------------------------------------------
+- BREADTH (sweep): wide + cheap. Scan the grid (e.g. g x tau x lags x memory) on a
+  cheap window, choose on VALIDATION (not test), track every cell against the
+  baseline ladder. Goal = find the promising REGION, not a winner.
+- DEPTH (swoop): take the best 1-2 cells and go deep -- finer grid, ensemble,
+  raise K, push the frontier. Spend cost only where breadth earned it.
+- REFINE: only the single survivor -> multi-seed (8x) + confidence intervals
+  before ANY absolute claim vs the benchmark.
+- HARD RULE: treat sub-percent gaps as ties until the refine phase. Do NOT run
+  REFINE (long multi-seed jobs) on a cell that hasn't passed breadth+depth.
+  [lesson: we ran 8 seeds at K=600 before converging K -> 12 h spent averaging
+   noise. Out of protocol order. Never again.]
+
+--------------------------------------------------------------------------------
+C. STATISTICS & SEEDS
+--------------------------------------------------------------------------------
+- Single-seed numbers are LUCKY DRAWS; never claim from one seed.
+  [example: single-seed 0.3189 vs honest 5-seed mean ~0.375 at the same point.]
+- Seed convention: fixed contiguous block from 42 (42-49 main; 42-57 high-variance).
+  Never random seeds. Report mean +/- 95% CI (Student-t).
+- For cloud/hardware where shots are the randomness: device-seed if honored, else
+  shot-batches = batched bootstrap (split N*K shots into N batches). Refs:
+  Efron & Tibshirani 1994; cross-platform = Elben et al. 2020.
+- Converge the noise knob (K = #trajectories) BEFORE committing: if the QLIKE-vs-K
+  curve bounces and never plateaus, K is too low and the readout is fitting noise.
+  Watch per-forecast COST too -- if it creeps up at fixed K, features are
+  noise-dominated.
+
+--------------------------------------------------------------------------------
+D. ARCHITECTURE FINDINGS (QRC-specific, but the principles generalise)
+--------------------------------------------------------------------------------
+- g = h/J (transverse-field ratio) is a FIRST-CLASS hyperparameter, not a constant.
+  It sets the dynamical phase (many-body-localized <-> ergodic) = the quantum
+  "edge of chaos" (Ye & Lai 2026). Sweet spot near/just past the ergodic
+  transition; finite-shot noise pushes the OPERATIONAL optimum deeper into the
+  ergodic regime. g~1.5-2 beat g=1 in early sweeps (still to be confirmed under
+  the full protocol).
+- Efficiency headline: at FIXED Hilbert dim D, qubit (d=2, more nodes) vs ququart
+  (d=4, fewer nodes) cost the same -> any QLIKE gap is a pure SHAPE effect. This is
+  a clean scientific result regardless of whether absolute QLIKE beats the wall.
+- Use small, exactly-simulated ENTANGLED registers; mean-field/product-state
+  approximations kill reservoir expressivity.
+- Readout overfit risk: when feature count F approaches train size, ridge can chase
+  noise. Always use validation-chosen alpha/k; inspect val-vs-test gap.
+  [open: F=33, k=24 on ~600 train points -- inspect before trusting.]
+
+--------------------------------------------------------------------------------
+E. CODE & ENGINEERING STANDARDS
+--------------------------------------------------------------------------------
+- Per-file internal version from 1.1.1 + in-file changelog. Patch by default;
+  minor on approval; major on Hilmax approval.
+- Live console echo: [HH:MM:SS] timestamp + wave-aware ETA + plain-language XAI
+  (what this step does, what the number means vs persistence/HAR/ESN/Li).
+- Every pipeline script auto-writes a companion _xai.txt (plain-language report:
+  what/inputs/method/results/interpretation vs baselines).
+- CHECKPOINTING (so a crash never costs the whole run):
+  * per-unit file (e.g. one npz per seed); "done" = file present AND in ledger.
+  * jsonl ledger appended per finished unit; --resume skips done, --force redoes,
+    --redo-seeds redoes only named units.
+  * atomic writes (tmp -> os.replace, with retry on Windows lock); version INSIDE
+    the file, never in the name; loader returns {} on corruption (degrade, no crash).
+  * always do a kill-and-resume test before a long run.
+- Do less files, higher quality: edit existing files; don't spawn redundant scripts
+  when a flag already does the job.
+- NEVER benchmark heavy/quantum code in the 1-core sandbox (misleads timing). Verify
+  correctness logic in sandbox; time on the real machine.
+
+--------------------------------------------------------------------------------
+F. DATA STORES (what to use, what to skip)
+--------------------------------------------------------------------------------
+- Vector store (FAISS, local/flat) + inline metadata + embedding cache = the right
+  RAG stack for a single-user offline corpus. A vector DB service is overhead until
+  >100k chunks or multi-user.
+- SQLite as a DERIVED, rebuildable view over result ledgers -> query runs with SQL.
+  Ledgers stay the source of truth.
+- Feature store: NOT needed for a single offline forecaster. Its point-in-time
+  principle matters ONLY for a future exogenous-feature (RCX-style) track, to stop
+  look-ahead leakage. Principle yes, tool no.
+
+--------------------------------------------------------------------------------
+G. LITERATURE-ANCHOR STANDARD
+--------------------------------------------------------------------------------
+- Replicate baselines faithfully with citations; aim for PARITY with published
+  numbers; never tune a baseline to win or lose.
+- The novel model must beat both the replicated benchmark AND the literature's
+  published result. If your baseline can't reach literature level, fall back to the
+  literature's design before building on top.
+- A baseline that loses to persistence is BROKEN, not a result -- sanity-check every
+  number against persistence/train-mean/HAR before shipping.

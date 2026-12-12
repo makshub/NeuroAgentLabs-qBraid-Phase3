@@ -1,0 +1,210 @@
+===============================================================================
+NEUROAGENT QRC  —  RESULTS & PLAN  (v2, REFOCUSED)
+Date: 2026-06-11
+Team: Neuro Agent Labs
+Competition: qBraid / MITRE / JonesTrading Global Industry Challenge 2026
+Official Phase-2 tracks chosen: FINANCIAL VOLATILITY + WEATHER TIME-SERIES
+===============================================================================
+
+###############################################################################
+##  THE ANCHOR (read this every time we start a session)                     ##
+##                                                                           ##
+##  Our job is TWO industry tracks:                                          ##
+##     T1 = FINANCIAL VOLATILITY PREDICTION   (highest priority)             ##
+##     T2 = WEATHER TIME-SERIES FORECASTING   (highest priority)             ##
+##  MNIST is a REQUIRED BENCHMARK, not a track. It is DONE-ENOUGH. We do     ##
+##  not keep polishing it.                                                   ##
+##  Everything else (Heisenberg/Grover variants, multi-timescale, qudit/     ##
+##  EEG, molecular SS-VQE) is LOWER PRIORITY / Phase-3 differentiator.       ##
+##                                                                           ##
+##  Rule: before any new work, ask "does this advance T1 or T2?" If no,      ##
+##  it waits. We do not disappear into a benchmark for days again.           ##
+###############################################################################
+
+-------------------------------------------------------------------------------
+PART 1 — DATA REALITY CHECK (what actually exists on disk)
+-------------------------------------------------------------------------------
+  T1 — S&P 500 financial data:  DOWNLOADED AND REAL. [DONE]
+       - Daily closes cached; monthly log realized volatility built; 816 months
+         (Jan 1950 - Dec 2017), train 609 / test ~207, matching the Phase-2
+         proposal and Li et al. exactly.
+       - Exogenous channels built: returns (ret), downside semivariance (dsemi),
+         realized skewness (rskew).
+       - Every volatility number we have quoted (HAR-RV 0.3174, QRC 0.3111, etc.)
+         is computed on THIS real data. The volatility track has been running on
+         real financial data the whole time.
+
+  T2 — Weather (NOAA GSOD):  NOT DOWNLOADED. [GAP — top of the T2 plan]
+       - Proposal target: daily mean temperature from 3 stations — Singapore
+         Changi (tropical), London Heathrow (temperate), Chicago O'Hare
+         (continental); train 2000-2018, test 2019-2023; 7-day-ahead forecast.
+       - This is the first thing to build for T2.
+
+  MNIST — downloaded and used (raw IDX cached). Benchmark result exists. [DONE]
+
+-------------------------------------------------------------------------------
+PART 2 — WHAT WE REUSE (so we are NOT starting over)
+-------------------------------------------------------------------------------
+The MNIST time was not all wasted: it built and proved the shared machinery that
+both tracks now stand on. Carry ALL of this forward unchanged:
+
+  - Reservoir engine: transverse-field Ising (Variant A in the proposal), the
+    architecture we have validated. (Heisenberg/Grover are later.)
+  - Angle encoding Ry(x*pi) on input qubits; memory qubits for temporal feedback.
+  - Echo-state-property (ESP) measurement + the parameter-sweep workshop tool,
+    with the corrected design rules (low g, few memory qubits, high input share).
+  - Readout + evaluation: ridge (forecasting), logistic (classification),
+    QLIKE / MSE / MAE, McNemar, rolling-origin one-sided CIs, 4-fold CV selection.
+  - The entire T1 volatility data + model pipeline.
+  - The quantum-advantage METHOD from MNIST (paired quantum-correlator vs
+    classical-surrogate readout) — this is exactly what we reuse to look for a
+    quantum advantage in T1 REGIME DETECTION and T2 EXTREME-EVENT detection.
+
+-------------------------------------------------------------------------------
+PART 3 — RESULTS WE LOCK IN (frozen; do not re-open without reason)
+-------------------------------------------------------------------------------
+  R1. MNIST benchmark (DONE): quantum correlators beat the classical surrogate,
+      significant (McNemar p ~1e-6 to ~1e-14), robust across size/encoding,
+      ESP-independent (paired comparison). One small cleanup remains: re-state it
+      at an ESP-valid field ratio g=1.5. Then we STOP touching MNIST.
+
+  R2. T1 continuous volatility forecast (DONE, honest): ESP-valid operating point
+      ret+dsemi, L_rv=3, L_ex=1, M=4, g=1.4 (9 qubits, ESP 0.085). QRC QLIKE
+      0.3111 vs HAR 0.3174 = 2.0% better (frozen); rolling 4/6 windows, pooled
+      ~7%, one-sided CI upper +0.0072 — DIRECTIONAL, near-significant, NOT yet
+      significant. Edge comes from exogenous channels HAR cannot use; correlators
+      do not help (volatility is near-linear).
+
+  HONESTY NOTE (important): the Phase-2 proposal cites Li et al.'s ~8% QLIKE
+  reduction as motivation. That is Li's number, not ours. OUR honest, ESP-valid,
+  significance-tested result is ~2% directional on monthly data. We report OUR
+  number and do not inherit Li's 8% as a claim.
+
+-------------------------------------------------------------------------------
+PART 4 — TRACK 1: FINANCIAL VOLATILITY  (HIGHEST PRIORITY)
+-------------------------------------------------------------------------------
+WHERE WE ARE: real data + a locked continuous-forecast result vs HAR (R2).
+
+WHAT THE BRIEF ACTUALLY ASKS (and the proposal's stakeholder section echoes):
+  "Detect volatility REGIME CHANGES and forecast TRANSITIONS before they happen."
+  Regime detection is a NONLINEAR problem -> this is where our quantum-correlator
+  advantage (proven on MNIST) can show up on FINANCE. This is the main T1 prize.
+
+T1 PLAN (step by step — we do these one at a time, on approval):
+
+  T1-1. PIN THE REGIME-CHANGE TASK ON PAPER (no code).
+        Define, in writing and BEFORE modelling:
+          - the regime label (e.g. "turbulent" if monthly RV is in the top tercile
+            of a trailing window, else "calm"; or a 2-3 state rule),
+          - the prediction target ("next-period regime" and/or "a transition
+            occurs within horizon H"),
+          - success metrics: accuracy / F1, plus LEAD TIME (how early we flag a
+            transition) and FALSE-ALARM rate — these are what a risk desk cares
+            about (Basel III/IV VaR context in the proposal).
+        Output: a short written task spec we both sign off.
+
+  T1-2. BASELINES for regime detection: persistence (next regime = current),
+        a logistic classifier on HAR-style features, and (if time) a
+        Markov-switching baseline. Every QRC number reports against these.
+
+  T1-3. QRC REGIME DETECTOR: paired quantum (correlator) vs classical (surrogate)
+        readout on the SAME ESP-valid reservoir. Measure ESP first; select by
+        4-fold CV. THIS is the experiment that can demonstrate quantum advantage
+        on finance. Report accuracy/F1/lead-time vs baselines + McNemar on the
+        paired quantum-vs-classical comparison.
+
+  T1-4. (Secondary, optional) push the CONTINUOUS forecast toward significance,
+        IF we choose to: move to daily/weekly RV (far more test points -> tighter
+        CI) and/or add the rskew channel (already ESP-cleared). One bounded shot,
+        not open-ended sweeping.
+
+  T1-5. Cross-cutting (Part 6): qubit-count + noise demos on the T1 pipeline.
+
+-------------------------------------------------------------------------------
+PART 5 — TRACK 2: WEATHER TIME-SERIES  (HIGHEST PRIORITY, NOT STARTED)
+-------------------------------------------------------------------------------
+WHERE WE ARE: nothing built. Mirror the T1 pipeline; reuse all shared machinery.
+
+T2 PLAN (step by step):
+
+  T2-1. DOWNLOAD DATA (the gap): NOAA GSOD daily mean temperature for the three
+        proposal stations (Singapore Changi, London Heathrow, Chicago O'Hare).
+        Train 2000-2018, test 2019-2023. Start with ONE station (e.g. London) to
+        get the pipeline working, then add the other two.
+
+  T2-2. PREPROCESS: interpolate the few missing days, remove the annual cycle
+        (seasonal decomposition), z-score normalise. Write the data-quality note.
+
+  T2-3. BASELINES: persistence, climatology (day-of-year mean), and ARIMA(2,1,2)
+        (the proposal's stated baseline). Metric: RMSE/MAE + skill score vs
+        persistence, for 7-day-ahead forecasting.
+
+  T2-4. QRC FORECASTER: angle-encode the series, ESP-valid reservoir, all-timestep
+        readout, ridge regression; report RMSE/skill vs baselines across the three
+        climate regimes (tropical/temperate/continental).
+
+  T2-5. (Optional nonlinear angle) EXTREME-EVENT detection (heatwave / cold snap)
+        as a regime-style classification — another place the quantum correlators
+        could win, reusing the T1-3 method.
+
+  T2-6. Cross-cutting (Part 6): qubit-count + noise demos on the T2 pipeline.
+
+-------------------------------------------------------------------------------
+PART 6 — CROSS-CUTTING REQUIREMENTS (required by brief; AFTER tracks work)
+-------------------------------------------------------------------------------
+  C1. QUBIT COUNTS 5 / 10 / 15 / 20:
+      - 5 and ~9-10: local density-matrix engine.
+      - 15 / 20: REQUIRE qBraid statevector (credits pending — hard dependency).
+      - Deliverable: metric-vs-qubit-count table/figure per track.
+
+  C2. NOISE MODELS (proposal-specified rates):
+      - Depolarizing p in {0.001, 0.01}; amplitude damping gamma in {0.01, 0.05};
+        combined ~ IBM Eagle.
+      - Deliverable: metric-vs-noise per track + the in-situ-readout robustness
+        argument (Ahmed et al. polynomial degradation).
+
+  C3. qBRAID SKILL DELIVERABLE (Jones Trading): an agent-callable interface that
+      returns a volatility (or regime) forecast from fresh data in milliseconds.
+      Note it now; build after T1 model is final.
+
+-------------------------------------------------------------------------------
+PART 7 — LOWER-PRIORITY BACKLOG (only after T1 + T2 are solid)
+-------------------------------------------------------------------------------
+  These are real differentiators from the proposal/research vision, but they are
+  NOT what wins T1/T2 and they must not pull us off-anchor:
+    - Heisenberg (XXX) reservoir variant (expressivity claim).
+    - Grover ground-state initialization (faster synchronisation claim).
+    - Multi-timescale parallel reservoirs (tau = 0.05/0.10/0.20/0.40).
+    - Qudit (quhexadit d=16) reservoir + EEG dementia track + SS-VQE molecular
+      bridge.  (Entire separate research line — Phase 3 / stretch.)
+  Decision: parked until T1 and T2 each have a complete, honest, baseline-beating
+  (or baseline-matching) result with the required qubit/noise demos.
+
+-------------------------------------------------------------------------------
+PART 8 — FILE NAMING GOING FORWARD
+-------------------------------------------------------------------------------
+  T1_*  = Track 1 (financial volatility / regime) files, two-digit ordered:
+          T1_00_data.py, T1_01_baselines.py, T1_02_regime_labels.py, ...
+  T2_*  = Track 2 (weather) files: T2_00_data.py, T2_01_baselines.py, ...
+  SHARED (no prefix): reservoir engine, ESP/sweep tool, encoding, readout,
+          evaluation libs, config, noise harness — serve both tracks.
+  MNIST  = existing benchmark files, left as-is.
+  Keep the companion *_xai.txt explainer on every script.
+  Per-track guides: T1_how_to_run.txt, T2_how_to_run.txt.
+
+-------------------------------------------------------------------------------
+PART 9 — IMMEDIATE NEXT STEPS (one at a time, on your approval)
+-------------------------------------------------------------------------------
+  Step 1. Approve this v2 plan / adjust priorities.
+  Step 2. T1-1: write the regime-change task spec on paper (label rule, target,
+          metrics). NO code — we pin the target first.
+  Step 3. T2-1: download NOAA GSOD for one station and verify it loads (closes
+          the data gap that matters most for T2).
+  Step 4. From there: T1-2/T1-3 (regime baselines + QRC detector) and
+          T2-2/T2-3 (weather preprocess + baselines), in whichever order you set.
+  Step 5. MNIST: the single ESP-valid restate (R1), then we leave MNIST alone.
+
+  Nothing is built until you say go. T1 and T2 are the anchor.
+===============================================================================
+END
+===============================================================================

@@ -1,0 +1,68 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Device scaling on qBraid qir-sv (5/10/15/20 + estimate 25/30)
+script : qir_scaling_device.py
+run at : 2026-06-17 11:45 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Reservoir on qir-sv timed at N=[5, 10, 15, 20]: N5=15s, N10=61s, N15=3081s. Extrapolated (wall~overhead+c*2^N): N=25~52765.9 min, N=30~28141.92 h. Sparse SV degrades to dense for our entangling reservoir, so cost grows ~2^N; plan API budget accordingly.
+
+  PRACTICAL USE (why this matters in the real world):
+    Plans qBraid API budget: how long a reservoir circuit takes on the real device as qubits grow, and what 25/30 would cost.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : characterizes on-device cost vs qubit count.
+    EVIDENCE : Reservoir on qir-sv timed at N=[5, 10, 15, 20]: N5=15s, N10=61s, N15=3081s. Extrapolated (wall~overhead+c*2^N): N=25~52765.9 min, N=30~28141.92 h. Sparse SV degrades to dense for our entangling reservoir, so cost grows ~2^N; plan API budget accordingly.
+    VERDICT  : scaling measured + extrapolated
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Time the reservoir circuit on qir-sv at several N; fit and extrapolate to 25/30.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  device                : qbraid:qbraid:sim:qir-sv
+  Ns                    : [5, 10, 15, 20]
+  depth L               : 12
+  shots                 : 1000
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Build one fixed-depth reservoir circuit per N; submit sequentially for clean per-N wall time; fit wall = overhead + c*2^N; extrapolate to 25/30.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  qir_scaling_device_jobids.json: job ids (resume)
+  qir_scaling_device_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  N    gates    wall_s
+  5    233      14.9
+  10   742      61.1
+  15   1575     3081.0
+  20   2684     n/a
+  ESTIMATE N=25 3165955s | N=30 101310922s
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Reservoir on qir-sv timed at N=[5, 10, 15, 20]: N5=15s, N10=61s, N15=3081s. Extrapolated (wall~overhead+c*2^N): N=25~52765.9 min, N=30~28141.92 h. Sparse SV degrades to dense for our entangling reservoir, so cost grows ~2^N; plan API budget accordingly.
+  - ~14s of each wall is fixed job overhead; the 2^N term dominates at large N because our all-to-all reservoir is highly entangling.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Extrapolation assumes dense-like 2^N growth; the sparse simulator may do better or hit memory limits first. Treat 25/30 as an order-of-magnitude plan.

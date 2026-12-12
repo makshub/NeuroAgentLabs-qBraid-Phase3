@@ -1,0 +1,4 @@
+timestamp,run_id,script,device,device_id,item,job_id,event,attempt,wall_s,shots,error
+2026-07-03T13:12:40+00:00,20260703T131223_e814Z,f_api_probe,qbraidqir,qbraid:qbraid:sim:qir-sv,apiprobe_qbraidqir_d2Q20K256m17197,,submitted,1,,256,
+2026-07-04T04:42:32+00:00,20260704T044130_f2a0Z,f_api_probe,qbraidqir,qbraid:qbraid:sim:qir-sv,apiprobe_qbraidqir_d2Q20K256m17197,,submitted,1,,256,
+2026-07-04T05:17:57+00:00,20260704T044130_f2a0Z,f_api_probe,qbraidqir,qbraid:qbraid:sim:qir-sv,apiprobe_qbraidqir_d2Q20K256m17197,,failed,1,2124.5,256,counts unavailable after 6 fetches on a COMPLETED job (Counts data is not available.)

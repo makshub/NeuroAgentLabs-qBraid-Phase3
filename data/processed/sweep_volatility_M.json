@@ -1,0 +1,45 @@
+{
+  "task": "volatility",
+  "mode": "1d",
+  "param": "M",
+  "param2": null,
+  "base": {
+    "g": 1.4,
+    "tau": 0.25,
+    "L_rv": 3,
+    "L_ex": 1,
+    "M": 5,
+    "B": 2
+  },
+  "channels": [
+    "ret",
+    "dsemi",
+    "rskew"
+  ],
+  "exog_npz": "data/processed/sp500_exog.npz",
+  "lower_better": true,
+  "rows": [
+    {
+      "metric_test": NaN,
+      "metric_val": NaN,
+      "har": NaN,
+      "esp": 0.06664826950814112,
+      "esp_valid": true,
+      "N": 9,
+      "L": 6,
+      "M": 3,
+      "seconds": 82.8
+    },
+    {
+      "metric_test": NaN,
+      "metric_val": NaN,
+      "har": NaN,
+      "esp": 0.0792792900662976,
+      "esp_valid": true,
+      "N": 10,
+      "L": 6,
+      "M": 4,
+      "seconds": 575.3
+    }
+  ]
+}

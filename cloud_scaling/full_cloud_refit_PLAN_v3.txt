@@ -1,0 +1,309 @@
+================================================================================================
+FULL-CLOUD-REFIT — DETAILED DESIGN DOCUMENT  v3   (for approval; NO code built yet)
+Serves Cloud Objective 1: qubit ladder 5 / 10 / 15 / 20 / 25 / 30
+NeuroAgent QRC — qBraid x MITRE x JonesTrading GIC 2026, Phase 3
+Owner: Hilmax — Neuro Agent Labs.   Date: 2026-06-30.   Status: PROPOSAL — awaiting approval.
+Supersedes: full_cloud_refit_PLAN_v2.txt. v3 folds in the two-phase PREP->COMPUTE pattern, the
+probe-with-abort wall gate, worker/concurrency sizing, heartbeat logging, and the detached progress
+inspector seen in the sister project (FQSC2026 / qGBnn: T2_C_gpc_phase1_inspect.py + the NQ16/NQ128
+smoke ladder).
+================================================================================================
+
+--------------------------------------------------------------------------------
+0. WHAT CHANGED FROM v2 (and why)
+--------------------------------------------------------------------------------
+v2 added the orchestration + verification spine (probe->smoke->scale, sigma verdicts, coverage-verified
+partials, lockstep, wall baseline). v3 hardens the WALL + MONITORING discipline using the newly shared
+phase-1 inspector and the small-scale smoke. New in v3:
+
+  D1  Two-phase PREP -> COMPUTE split, with the expensive prep CACHED once (skip-if-exists).
+  D2  PROBE-WITH-ABORT wall gate: probe a few months at the target Q, project the window wall, and ABORT
+      (refuse to launch) with a recommended smaller N_WINDOW if it will not fit the budget — instead of
+      burning hours (their [ABORT-BY-PROBE]).
+  D3  CONCURRENCY SIZING: the probe prints a wall table over max_inflight in {1,4,8,16,...} vs a budget,
+      with OK / TOO-LONG flags and a recommended concurrency (their N_workers recommender).
+  D4  HEARTBEAT [hb] logging + a DETACHED INSPECTOR (f_refit_inspect.py) to monitor the overnight
+      Q25/Q30 run without attaching to it (their gpc_phase1_inspect on the login node).
+  D5  SMALL-THEN-LARGE smoke ladder (Q6 then Q10), each against its RECORDED exact-QLIKE baseline
+      (their NQ16 baseline -0.9848 then NQ128 baseline -1.0026).
+  D6  CACHE the expensive prep (prep_once + window features) for clean resumes.
+
+--------------------------------------------------------------------------------
+0.1 PURPOSE & SCOPE (unchanged)
+--------------------------------------------------------------------------------
+Produce a clean QLIKE-vs-qubits curve for Q = 5,10,15,20,25,30 on the FREE noiseless cloud simulator
+(qir-sv), with CIs, registry-cited, verified against the exact path where both are feasible. Design only;
+per memory #7 the sequence is written plan -> approve -> build small -> verify -> scale. No code until OK.
+
+--------------------------------------------------------------------------------
+1. THE PROBLEM (precise) — why the current ladder dies at Q>=20  (unchanged)
+--------------------------------------------------------------------------------
+The exact-base path materializes 2^Q objects locally and hits TWO walls:
+  WALL A — statevector memory: 2^Q amplitudes per month (Q20 ~1.05e6; Q30 ~1.07e9 -> ~16 GB).
+  WALL B — feature decode: FV @ probs uses FV of shape (F, 2^Q). At Q20 ~ (105, 1,048,576) ~ 1.64 GiB
+           (the overnight MemoryError); at Q30 ~ 840 GB. Infeasible.
+The full-cloud-refit removes both: the cloud sim holds the state; features are decoded from bitstrings
+without enumerating 2^Q.
+
+--------------------------------------------------------------------------------
+2. WHAT WE BORROW FROM THE SISTER PROJECT — AND WHAT WE DO NOT  (expanded)
+--------------------------------------------------------------------------------
+BORROW (orchestration, verification, WALL + MONITORING — all physics-agnostic):
+  * PROBE-before-build + PROBE-WITH-ABORT wall gate (T2_C_qpd_inspect full-vs-half ratio test;
+    gpc_phase1 [PROBE]/[ABORT-BY-PROBE]).
+  * Two-phase PREP -> COMPUTE with the expensive prep cached once (gpc_phase1 meta.json/per_exp.json +
+    cache pickle).
+  * SMOKE ladder small-then-large, each rung vs a RECORDED baseline (NQ16 -0.9848 -> NQ128 -1.0026).
+  * Per-unit PARTIAL FILES + an AGGREGATOR that verifies coverage is complete and each unit appears
+    exactly once (water_scale_agg slice-coverage asserts).
+  * sigma-based PASS / MARGINAL / REVIEW verdicts against a reference (water_scale_agg 3/5 sigma).
+  * Lockstep slicing of coupled arrays, asserted (experiments AND coefficients).
+  * CONCURRENCY/worker sizing from measured per-unit time + a budget (gpc_phase1 N-workers table).
+  * HEARTBEAT logging + a DETACHED inspector that reads logs/checkpoints on a non-compute node.
+  * Wall baseline in the run header + safety margin; re-smoke after every fix.
+
+DO NOT BORROW (physics-specific to low-entanglement chemistry; wrong for our reservoir):
+  * Circuit cutting (QPD / EAPartitioning) + the 6^n_cuts expansion. Cutting is cheap only when
+    cross-cut entanglement is LOW. Our QRC reservoir is DELIBERATELY highly entangling — that
+    entanglement IS the feature mechanism (memory #8D: product/mean-field state destroys reservoir
+    power). Cutting it -> many cuts -> 6^n_cuts and its variance blow up.
+  * The MPS (matrix_product_state) backend — efficient only at low bond dimension; our high entanglement
+    explodes the bond dimension.
+  OUR ANALOG of "never materialize the giant object" is the SHOT-BASED CORRELATOR DECODER (Section 3):
+  read low-order observables straight from bitstrings, never touch 2^Q. Same spirit, correct lever.
+
+--------------------------------------------------------------------------------
+3. CORE IDEA #1 — SHOT-BASED CORRELATOR DECODER (unchanged core)
+--------------------------------------------------------------------------------
+Reservoir readout features are LOW-ORDER observables computed directly from K bitstrings, no 2^Q:
+  <Z_i>     = (1/K) sum_s (1 - 2 b_{s,i})
+  <Z_i Z_j> = (1/K) sum_s (1 - 2 b_{s,i})(1 - 2 b_{s,j})
+Cost O(K*nq^2)/month (Q30,K2000 ~ 1.8e6 ops). Literature-standard high-N readout: Kornjaca 2024 reads
+<n_i>+<n_i n_j> correlators at 108 atoms. d=4 qudits: group the 2 physical qubits per qudit, form
+qudit-level occupations/correlations from the bitstring; still no 2^Q.
+NON-NEGOTIABLE: the shot decoder must reproduce the FV decoder's feature vector EXACTLY at small Q
+(observables, ordering, normalisation) — verified bit-for-bit in CHECK 1.
+
+--------------------------------------------------------------------------------
+4. CORE IDEA #2 — FIT *AND* SCORE ON CLOUD FEATURES (unchanged)
+--------------------------------------------------------------------------------
+At high Q there is no exact base, so train AND test features both come from qir-sv sampling. Readout =
+scaling_lib.fit_score_readout (memory #9 — never hand-roll ridge): standardise + ridge with alpha (and
+any top-k) chosen by VALIDATION QLIKE. Cloud window splits train/val/test; alpha picked on val, colDSB
+scored on test. RC basis: Lukosevicius & Jaeger 2009; Jaeger & Haas 2004. Ridge: Hoerl & Kennard 1970.
+
+--------------------------------------------------------------------------------
+5. CORE IDEA #3 — REDUCED CLOUD WINDOW (unchanged; cost/wall management)
+--------------------------------------------------------------------------------
+qir-sv is FREE but each month is one async submission and grows heavier with Q. Fit/score on the most
+recent N_WINDOW months (train/val/test). N_WINDOW and splits live in config (memory #17). The PROBE
+(Section 7) sets/limits N_WINDOW from measured wall before any heavy run.
+
+--------------------------------------------------------------------------------
+6. VERIFICATION — PROBE -> SMOKE -> SCALE with sigma verdicts and recorded baselines (D5)
+--------------------------------------------------------------------------------
+STAGE A — PROBE (sub-minute):
+  CHECK 1  decoder equivalence: same qir-sv counts decoded by FV@probs and shot_correlators ->
+           max|f_FV - f_shot| < 1e-9.
+  CHECK 1b shot-linearity: K shots vs two K/2 halves averaged -> equal within 1/sqrt(K)
+           (their full-vs-half ratio test, our analogue; catches accidental renormalisation).
+
+STAGE B — SMOKE LADDER (small-then-large, each vs a RECORDED exact baseline):
+  B1 Q=6  on the real reduced window: refit colDSB vs the EXACT colDSB at Q6 (recorded as the baseline).
+  B2 Q=10 same. sigma is EMPIRICAL: draw cloud features under SEEDS 42..49 (memory #6) -> QLIKE_refit
+     spread = sigma_QLIKE. VERDICT per rung:
+        |QLIKE_refit_mean - QLIKE_exact| < 3 sigma -> PASS ;  < 5 sigma -> MARGINAL ;  else REVIEW.
+  Both B1 and B2 must PASS before scaling. (Mirrors NQ16->NQ128 with single-node baselines; sigma uses
+  our seed-resampling, not the QPD 6^(n_cuts/2) formula, which does not apply to an uncut circuit.)
+
+STAGE C — SCALE: only after STAGE A + B PASS do we run Q15/20/25/30. Any decoder/fit change re-triggers
+  A+B before re-scaling (the re-smoke rule).
+
+Standing SANITY GATE (memory #9): every rung checked vs persistence 0.3750 / train-mean 0.9034 /
+HAR 0.3209 / ESN 0.3080; a rung that loses to persistence is a BUG, not a result.
+
+--------------------------------------------------------------------------------
+7. TWO-PHASE EXECUTION + PROBE-WITH-ABORT + CONCURRENCY SIZING — NEW in v3 (D1,D2,D3,D6)
+--------------------------------------------------------------------------------
+PHASE 1 — PREP (cheap, cached once; skip-if-exists, memory #8):
+  prep_once(v3) -> flat_std/month_end/T + classical features; select the reduced window (train/val/test).
+  Write prep cache + a meta.json (n_window, splits, Q-set, bit-order-plan) so PHASE 2 / re-runs skip it.
+  Then a TIMING PROBE at the target Q: sample a few months, measure per_month_s.
+
+PROBE-WITH-ABORT (D2): from per_month_s, project the window wall and decide GO / ABORT:
+    projected_wall(Q, max_inflight) = per_month_s(Q) * N_WINDOW / max_inflight
+  If projected_wall(target Q, max_inflight_cap) > BUDGET -> emit [ABORT-BY-PROBE] and RECOMMEND a smaller
+  N_WINDOW (the largest N_WINDOW that fits) or a capped Q. Do NOT launch PHASE 2. (Refuses doomed runs.)
+
+CONCURRENCY SIZING (D3): the probe prints a table (their N-workers recommender, adapted to qir-sv's
+  async max_inflight; the cap is a qBraid/config limit, respected):
+      max_inflight   projected window wall      fit vs BUDGET
+            1              ...                      OK / TOO-LONG
+            4              ...                      ...
+            8              ...                      ...
+           16              ...                      ...
+  and recommends the minimum max_inflight that fits BUDGET.
+
+PHASE 2 — COMPUTE (heavy; only after PROBE says GO and Hilmax approves the projected wall):
+  Per window month (threaded at the chosen max_inflight, resume-safe): encode -> qir-sv K shots ->
+  counts -> shot_correlators -> WRITE per-month partial (atomic tmp->os.replace). Emits [hb] heartbeats
+  (months done / total, running ETA) parseable by the detached inspector (D4).
+
+--------------------------------------------------------------------------------
+8. ROBUST AGGREGATION (coverage-verified partials) — from v2 (C3,C4)
+--------------------------------------------------------------------------------
+  WRITE  per-month PARTIAL (atomic): { ts, schema_version, tag, d, Q, qubits, K, month_index, month_end,
+         bit_order, feat (F-vector), n_features, status, wall_s, script, script_version }.
+  RESUME a month whose partial exists is skipped (gather-is-resume); --force recomputes.
+  ASSEMBLE assemble_window_features(tag, window_months) reads all partials and VERIFIES before returning
+         the (N_WINDOW, F) matrix:
+            (i)   every requested month present EXACTLY once (no gaps, no dupes)   [coverage gate]
+            (ii)  identical (d, Q, K, bit_order, n_features) across partials       [consistency gate]
+            (iii) month-index <-> feat row <-> target in lockstep (assert + index map)  [lockstep gate]
+         Any failure RAISES with the missing/duplicate month list — never fit on a partial window.
+         (Structural fix for the "few months failed, QLIKE silently wrong" bug class — the key upgrade.)
+  Only a fully-covered, consistency-checked matrix is handed to fit_score_readout.
+
+--------------------------------------------------------------------------------
+9. DATA FLOW (end to end, per Q rung) — two-phase
+--------------------------------------------------------------------------------
+ PHASE 1: prep_once -> window indices -> cache + meta.json -> TIMING PROBE at Q -> PROBE-WITH-ABORT
+          (GO/ABORT + concurrency recommendation).
+ PHASE 2 (on GO): for each window month (threaded @ max_inflight): encode -> reset-free circuit ->
+          qir-sv K shots -> counts -> shot_correlators -> per-month partial (atomic). Bit-order detected
+          ONCE then reused (shipped); counts-error retry/skip (shipped); [hb] heartbeats.
+ ASSEMBLE: coverage + consistency + lockstep gates -> (N_WINDOW, F) matrix.
+ FIT/SCORE: fit_score_readout -> standardise -> ridge fit on train -> alpha on val -> colDSB on test.
+ RECORD: rung -> logs/scaling_ladder.csv (qir-sv, d, Q, qubits, K, N_train/N_val/N_test, F, colDSB, CI if
+          multi-seed, wall_s, provenance="full_cloud_refit"); log_run_summary + log_job per month; code
+          inventory via CB.register.
+ SANITY vs persistence/train-mean/HAR/ESN; live XAI echo ([HH:MM:SS] + wave-ETA + plain meaning).
+
+--------------------------------------------------------------------------------
+10. BACKEND CHOICE & WHY (ties to Cloud Objective 2; unchanged)
+--------------------------------------------------------------------------------
+QLIKE-vs-Q runs on qir-sv (FREE, noiseless, 30-qubit cap). Real gate QPUs are NOT used for the ladder —
+both decohere our circuit (Emerald deep ~1.0, Rigetti shallow ~1.02), so a hardware QLIKE is meaningless.
+Simulator-first is the competition's encouraged posture; Antoncich 2026 documents real-hardware
+perturbation of QRC, reinforcing the noiseless sim as the design point and hardware as a separate
+Objective-2 characterisation.
+
+--------------------------------------------------------------------------------
+11. RISKS & FALLBACKS (honest; expanded)
+--------------------------------------------------------------------------------
+ R1 qir-sv wall too long at Q30 -> the PROBE-WITH-ABORT (Section 7) catches this BEFORE launch and
+    recommends a smaller N_WINDOW or capping at Q25; Q30 presented as a stretch rung if it fits.
+ R2 shot decoder != FV decoder -> caught by CHECK 1 (1e-9) before any run; fix first.
+ R3 refit noisier than exact -> K=2000 gives ~2% gap; the seed-resampled sigma band quantifies it; raise
+    train K if MARGINAL.
+ R4 readout overfit when F approaches N_train at high Q (memory #8D: F_rich ~ F_base^2/2) ->
+    validation-selected alpha + standardisation regularise; report F vs N_train per rung.
+ R5 qir-sv "Counts data not available" at high Q -> retry/skip shipped (track_c_common v1.1.4); a
+    systematically-failing month is BLOCKED by the coverage gate (named, not silently dropped) — never a
+    partial QLIKE; investigate, do not fake.
+ R6 bit-order misdetection -> detect once, reuse (shipped); CHECK 1/2 confirm stability.
+ R7 crash mid-run -> resume reads existing partials; coverage gate ensures only a complete window scores;
+    the detached inspector (D4) reports how many months remain.
+
+--------------------------------------------------------------------------------
+12. FILES TO BUILD / EDIT  (DO-LESS-FILES; v3 deltas marked [v3])
+--------------------------------------------------------------------------------
+ EDIT  cloud_scaling/track_c_common.py
+        + shot_correlators(counts, d, Q)            -> O(K*nq^2) decoder, == FV decoder at small Q.
+        + per-month PARTIAL write (atomic) inside build_cloud_rows.
+        + assemble_window_features(tag, window_months) -> coverage + consistency + lockstep gates.
+        + cloud_refit_qlike(prep, d, Q, ..., window_cfg, ...) -> build -> assemble -> fit_score.
+        + build_cloud_rows decoder switch (FV small Q / shot-based Q>=threshold; auto).
+        + [v3] PHASE-1 prep cache (skip-if-exists) + meta.json writer.
+        + [v3] [hb] heartbeat emit during PHASE 2.
+
+ EDIT  cloud_scaling/f_qir_ladder.py
+        + --full-cloud mode (high-Q rungs -> cloud_refit_qlike; provenance "full_cloud_refit"; low-Q ->
+          exact-base). One ladder entry point.
+        + [v3] --calibrate = PROBE-WITH-ABORT: measure per-month wall, project window wall, print the
+          concurrency table, emit GO or [ABORT-BY-PROBE] + recommended N_WINDOW. No heavy run on ABORT.
+
+ NEW   cloud_scaling/f_cloud_refit_check.py
+        STAGE A (CHECK 1 + 1b) and STAGE B (smoke ladder Q6 then Q10, seed-resampled sigma,
+        PASS/MARGINAL/REVIEW vs recorded exact baselines). Exit code reflects the verdict.
+
+ NEW   cloud_scaling/f_refit_inspect.py            [v3]
+        Detached progress inspector (no heavy compute): reads the partial dir + meta.json + ledger + log,
+        prints months-done/total, running ETA, last [hb], and a next-Q concurrency recommendation.
+        Analogue of the sister project's gpc_phase1_inspect; safe to run any time during a long run.
+
+ EDIT  config/config_baseline_db.py
+        + REFIT_WINDOW block: N_WINDOW, train/val/test split, high-Q threshold (Q>=18 -> shot decoder),
+          K default, sigma multipliers (3/5), BUDGET_S, max_inflight cap. Single source of truth. Version+changelog.
+
+ NEW   cloud_scaling/cloud_refit_how_to.txt
+        Ordered run guide: probe -> smoke -> calibrate(abort-gate) -> scale -> inspect -> report; expected
+        outputs; how to read each QLIKE rung vs persistence/HAR/ESN (memory #2).
+
+ AUTO  config/code_inventory.csv — self-updates via CB.register at runtime (memory #22).
+
+--------------------------------------------------------------------------------
+13. RUN SEQUENCE (one-line each; all qir-sv = FREE) — two-phase
+--------------------------------------------------------------------------------
+ (a) PROBE (STAGE A, sub-minute):
+       python cloud_scaling/f_cloud_refit_check.py --stage probe --q 6 --K 2000
+ (b) SMOKE ladder (STAGE B, Q6 then Q10 vs recorded exact baselines, seed-resampled sigma):
+       python cloud_scaling/f_cloud_refit_check.py --stage smoke --q 6,10 --K 2000 --seeds 8
+ (c) CALIBRATE with the abort-gate at the top Q (prints concurrency table; GO or [ABORT-BY-PROBE]):
+       python cloud_scaling/f_qir_ladder.py --full-cloud --q 30 --calibrate
+ (d) SCALE (only on GO + Hilmax approval of the projected wall):
+       python cloud_scaling/f_qir_ladder.py --full-cloud --q 15,20 --K 2000
+       python cloud_scaling/f_qir_ladder.py --full-cloud --q 25,30 --K 2000
+ (e) INSPECT progress any time during (d), without interrupting it:
+       python cloud_scaling/f_refit_inspect.py
+ (f) REPORT:
+       python cloud_scaling/f_ladder_report.py
+
+--------------------------------------------------------------------------------
+14. WHAT "DONE" LOOKS LIKE (deliverable for the paper / Objective 1)
+--------------------------------------------------------------------------------
+ - logs/scaling_ladder.csv with Q = 5,10,15,20,25,30 (full_cloud_refit high rungs, exact low rungs),
+   each with colDSB, N_train/N_test, F, provenance, wall.
+ - A QLIKE-vs-qubits figure (f_ladder_report) with HAR (0.3209) + ESN (0.3080) bars, numbers read from
+   the registry, CIs where multi-seed.
+ - The STAGE-A/B verification log (PROBE + Q6/Q10 SMOKE = PASS) recorded for third-party reproducibility.
+ - Sanity vs persistence/train-mean/HAR/ESN in the echo and the XAI file for every rung.
+
+--------------------------------------------------------------------------------
+15. OPEN ITEMS FOR HILMAX
+--------------------------------------------------------------------------------
+ (1) The reduced-window size + train/val/test split (e.g. 220 months as 120/40/60, or your numbers) —
+     the one knob trading statistical strength against qir-sv wall-time. Needed before STAGE B. The
+     PROBE-WITH-ABORT will refine the largest feasible N_WINDOW, but I need your starting target.
+ (2) The wall BUDGET_S for the abort-gate (e.g. an 8 h overnight cap) and the qir-sv max_inflight cap.
+ (3) (still open from prior turns, optional) the sister project's resume/retry-missing-units script + any
+     shared atomic-write/ledger helper, and the gpc PHASE-1/PHASE-2 production scripts
+     (T2_C_gpc_phase1_overnight.py) that implement [PROBE]/[ABORT-BY-PROBE]/[hb] + meta.json/per_exp.json,
+     so I match your proven implementation rather than reimplementing from the inspector alone.
+
+--------------------------------------------------------------------------------
+16. CITATIONS (numbers AND design — memory #11; unchanged)
+--------------------------------------------------------------------------------
+ [1] Kornjaca, M. et al. arXiv:2407.02553 (2024) — 108-qubit QRC; low-order correlator readout at scale.
+ [2] Li, Q. et al. arXiv:2505.13933 (2025) — RV-forecasting task, baselines, QR2 target.
+ [3] Cindrak, S. et al. arXiv:2603.21371 (2026) — memory-nonlinearity trade-off across QRC frameworks.
+ [4] Antoncich, L. et al. arXiv:2602.14641 (2026) — hardware-induced regularisation vs noiseless emulation.
+ [5] Lukosevicius, M., Jaeger, H. Computer Science Review (2009) — frozen reservoir + linear readout.
+ [6] Jaeger, H., Haas, H. Science 304, 78 (2004) — echo-state / reservoir foundations.
+ [7] Hoerl, A. E., Kennard, R. W. Technometrics 12, 55 (1970) — ridge regression.
+ [8] Patton, A. J. J. Econometrics 160, 246 (2011); Hansen & Lunde (2005) — QLIKE on realized variance.
+ [9] Corsi, F. J. Financial Econometrics 7, 174 (2009) — HAR-RV benchmark.
+
+--------------------------------------------------------------------------------
+17. APPROVAL GATE
+--------------------------------------------------------------------------------
+No code written yet. On approval, build order (one file at a time, verify each before next, memory #10):
+ (1) shot_correlators in track_c_common + STAGE-A PROBE (CHECK 1 + 1b) passing in f_cloud_refit_check.
+ (2) per-month partials + assemble_window_features (coverage/consistency/lockstep) + a synthetic
+     coverage unit-test (inject a missing month -> assert it RAISES).
+ (3) cloud_refit_qlike + STAGE-B SMOKE ladder Q6/Q10 = PASS (seed-resampled sigma).
+ (4) --full-cloud + --calibrate PROBE-WITH-ABORT (concurrency table + GO/ABORT) in f_qir_ladder.
+ (5) f_refit_inspect (detached monitor) + config REFIT_WINDOW + how-to.
+Each step shipped only after its verification passes. Hilmax launches the heavy Q25/Q30 run himself after
+the abort-gate says GO and the projected wall is approved.
+================================================================================================

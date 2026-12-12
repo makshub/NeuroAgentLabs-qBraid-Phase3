@@ -1,0 +1,44 @@
+{
+  "engine": "qudit",
+  "d": 4,
+  "Q": 6,
+  "g": 1.5,
+  "tau": 0.3,
+  "K": 600,
+  "scheme": "qr1",
+  "window": 64,
+  "qlike_vs_k": [
+    {
+      "k": "all",
+      "val": 0.4599230756708334,
+      "test": 0.4193747889147998
+    },
+    {
+      "k": "8",
+      "val": 0.4544366765803458,
+      "test": 0.4590735498669015
+    },
+    {
+      "k": "16",
+      "val": 0.4570932074827366,
+      "test": 0.44031417841632187
+    },
+    {
+      "k": "24",
+      "val": 0.4597902681203246,
+      "test": 0.4302209319432723
+    },
+    {
+      "k": "all",
+      "val": 0.4599230756708334,
+      "test": 0.4193747889147998
+    }
+  ],
+  "c_star": 3.3681205372043577,
+  "qlike_raw": 0.4590735498669015,
+  "qlike_recal_val": 1.3849545674981962,
+  "qlike_recal_oracle": 0.15789163631815184,
+  "loglog_slope": 0.7113440208353607,
+  "loglog_intercept": -2.9880882626856007,
+  "verdict": "UNSTABLE scale bias: oracle helps (0.4591->0.1579) but the leak-free recal doesn't transfer -- the bias drifts across the window; not a clean fix."
+}

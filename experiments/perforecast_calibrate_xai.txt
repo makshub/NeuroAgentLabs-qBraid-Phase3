@@ -1,0 +1,88 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Per-forecast 3-lag QRC -- calibration (density wall + qudit d=2-vs-d=4 grid)
+script : perforecast_calibrate.py
+run at : 2026-06-24 07:01 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Measured the per-forecast 3-lag cost on this machine for engines ['qudit'] (cells Q=6, d=4). Density gets a Q=12 wall projection (1 deterministic pass); the trajectory engines (B2/qudit) run D<=4096 directly (8-seed campaigns). The sweep itself took 23.2 min.
+
+  PRACTICAL USE (why this matters in the real world):
+    De-risks the QRC campaign and powers the d=2-vs-d=4 efficiency headline: the qudit engine runs qubit (d=2, Q=12) and ququart (d=4, Q=6) at the same Hilbert dimension D=4096, so any QLIKE gap is a pure shape effect. cost-vs-K shows the smallest K that holds QLIKE. Calibrate before launch -- wall-time has been under-estimated 3x before.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Implement the per-forecast 3-lag driver (Li et al. QR1) on the density, B2, and qudit engines via one engine-agnostic driver; measure per-cell cost, project the density Q=12 wall, time the trajectory target cells directly, sweep cost-vs-K, and QLIKE-sanity one cell on the locked footing.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  engines               : ['qudit']
+  d (qudit)             : 4
+  cells (Q)             : 6
+  project to Q (density): 12
+  forecasts/campaign    : 816
+  n_probe/cell          : 24
+  operating point       : g=1.5, tau=0.3
+  lags                  : 12
+  K                     : 600
+  seeds                 : 42,43,44,45,46,47,48,49
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Driver: each forecast = engine.run([x_t-3, x_t-2, x_t-1], init='zero')[-1] -- a fresh 3-step encode->evolve pass; reuses the engine's public run(), no hand-rolled primitives. An angle_scale carries the encode convention (qubit/B2 use the raw [0,pi] angle; the qudit engine encodes Ry(x*pi) so the driver feeds angle/pi).
+  - Timing: build each cell (timed), warm up, median seconds-per-forecast over n_probe forecasts on a synthetic drive (data-independent).
+  - Density: fit per-forecast ~ a*dim^b and project Q=12 (O(dim^3) bracket; 1 deterministic pass). Trajectory (B2/qudit): D<=4096 runs directly, so cells are timed as-is; campaign = n_seeds passes (the seed band is the ~1/sqrt(K) trajectory noise).
+  - cost-vs-K: at one cell, sweep K -> per-forecast time (≈linear in K) and QLIKE (stabilizes); pick the smallest K past the knee.
+  - QLIKE sanity: full per-forecast pass; (g,tau) by validation QLIKE (leak-free); scored on the frozen test via scaling_lib.fit_score_readout; compared to the baselines.py ladder.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  perforecast_calibrate_xai.txt: this file
+  console               : live wave-aware ETA + plain-language echo
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  ENGINE qudit d=4:
+      Q     dim   build_s  per-fcst_ms  full_pass
+      6    4096      0.00      4749.48   64.6 min
+    Q=6 (D=4096): direct; full 8-seed campaign ~8.61 h
+    (d=2 Q=12 and d=4 Q=6 share D=4096 -> same trajectory cost; that pair IS the efficiency head-to-head.)
+
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Per-forecast 3-lag is the published QRC architecture (Li et al. QR1) and is apples-to-apples with the ESN/LSTM baselines (all get exactly 3 lags).
+  - DEFAULT run is calibration only (timing + cost projections) and stays in the minutes range; nothing multi-hour runs unless --converge or --run-qlike is passed. Every expensive option's wall-time is projected from the measured per-forecast cost BEFORE it could run.
+  - DENSITY is exact and DETERMINISTIC -> campaign is ONE pass and only it has a real Q=12 wall to project. TRAJECTORY engines (B2, qudit) run D<=4096 directly; campaign is n_seeds passes.
+  - The qudit engine runs the d=2-vs-d=4 efficiency headline: at fixed D the qubit (d=2, more nodes) and ququart (d=4, fewer nodes) cost the same here, so a QLIKE gap is a pure shape effect.
+  - The convergence curve scores QLIKE on a small FIXED window so the K knee comes in minutes; its absolute value is a window proxy -- read the SHAPE, then confirm the chosen K at production.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - per-forecast 3-lag: fresh reservoir per forecast, fed the 3 most recent lags (Li et al. QR1).
+  - dim = d^Q (density rho is dim x dim; trajectory statevector is K x dim).
+  - angle_scale: encode convention (qubit/B2 = 1.0; qudit = 1/pi).
+  - deterministic: density engine has no RNG, so 1 pass is the whole result.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Density rho is 4^Q: peak working set grows fast (Q=12 ~ a few GB) and only it has a real wall to project. Trajectory peak is ~16*K*d^Q (statevector batch).
+  - Timing reflects the machine that runs THIS script (BLAS/threads, contention). Run on the production box, not a 1-core sandbox.
+  - Trajectory engines carry ~1/sqrt(K) feature noise; QLIKE and the seed band depend on K -- use cost-vs-K to choose it.
+  - qudit d=2 reduces to the qubit reservoir up to trajectory noise (validated in qudit_engine); the exact-density d=2 run is the zero-noise reference.

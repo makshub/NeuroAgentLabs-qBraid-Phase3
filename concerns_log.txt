@@ -1,0 +1,92 @@
+================================================================================
+CONCERNS LOG  --  NeuroAgent QRC on qBraid  (for qBraid support + internal record)
+================================================================================
+team: Neuro Agent Labs   |   project: NeuroAgent QRC (GIC 2026)
+repo: neuroagent_qrc   |   env: qBraid Lab, 8 vCPU instance, conda env qnn_env
+stack: qbraid 0.12.1, qiskit 2.4.1   |   last updated: 2026-06-11
+
+This log records execution-environment concerns so they can be reported to qBraid
+support and tracked internally. Each item: WHAT we observed (with numbers), WHY it
+matters, our MITIGATION, and the ASK for qBraid.
+
+--------------------------------------------------------------------------------
+CONCERN 1 -- No GPU available on our instance
+--------------------------------------------------------------------------------
+OBSERVED
+  On the 8 vCPU qBraid Lab instance:
+    nvidia-smi                         -> "command not found"
+    ls /dev/nvidia*                    -> none
+    python -c "import torch; torch.cuda.is_available()"  -> False
+  We could not locate a GPU compute option for this challenge.
+WHY IT MATTERS
+  Our density-matrix reservoir simulation is dominated by dense 2^N x 2^N matrix
+  multiplications (U @ rho @ U-dagger), cost ~8^N. A GPU would accelerate this by
+  ~50-100x and make qubit counts 12-13 routine.
+MITIGATION (in place)
+  We switched the high-qubit path to a statevector engine (2^N, not 4^N) that runs
+  on CPU, so we are not blocked. But a GPU would materially help the density-matrix
+  work (noise models, exact small-N runs).
+ASK FOR qBRAID
+  - Is GPU compute available to GIC 2026 participants, and how do we launch a GPU
+    instance / environment from qBraid Lab? (cuQuantum / cuStateVec / Aer-GPU would
+    be ideal.)
+
+--------------------------------------------------------------------------------
+CONCERN 2 -- Density-matrix simulation is very slow at N>=12 (8^N wall on CPU)
+--------------------------------------------------------------------------------
+OBSERVED  (python bench_gpu_engine.py, 8 vCPU, SkylakeX BLAS, MAX_THREADS=64)
+    N      backend       ms/step      full 816-step run
+    8      CPU(numpy)         5.7      4.7 s
+    10     CPU(numpy)       257.4      210 s   (3.5 min)
+    12     CPU(numpy)     18,362.9     14,984 s  (~4.2 HOURS)
+  The 10 -> 12 jump is ~71x for +2 qubits, matching the theoretical 8^2 = 64x.
+WHY IT MATTERS
+  A single full reservoir run at N=12 takes ~4 hours; N=13+ is impractical. This is
+  algorithmic (dense density matrix), not a qBraid defect -- but it caps the density
+  engine at N~10-11 on the CPU we have.
+MITIGATION (in place)
+  Statevector engine: same machine, N=15 = 20.6 ms/step (~900x faster than density
+  at N=12), full N=15 run ~14 min with K=400 trajectories across 8 cores. Density
+  engine is now used only for N<=10 (fast: 3.5 min/run) and for noise channels.
+ASK FOR qBRAID
+  - Same as Concern 1 (GPU). With cuStateVec/Aer-GPU this wall largely disappears.
+
+--------------------------------------------------------------------------------
+CONCERN 3 -- QIR-sv API job overhead (~14 s/job) blocks per-timestep readout
+--------------------------------------------------------------------------------
+OBSERVED  (python qbraid_qir_test.py, device qbraid:qbraid:sim:qir-sv)
+    Bell state (2 qubits, trivial)         : ~14 s
+    N=8 reservoir circuit (280 2q-gates)   : ~20 s
+    N=10 reservoir circuit (450 2q-gates)  : ~23 s
+  The time is a FIXED per-job cost (submit/queue/return), not computation -- a
+  trivial Bell and an N=8 circuit take essentially the same time.
+WHY IT MATTERS
+  A quantum reservoir needs a measurement at EACH of ~816 timesteps. The QIR Base
+  Profile measures only at the END of a circuit, so per-step readout would require
+  816 separate jobs x ~14 s = ~3 hours of pure overhead per run. This makes the API
+  path infeasible as a reservoir workhorse; we currently use it only to validate a
+  single circuit ("executed on a qBraid device").
+MITIGATION (in place)
+  All reservoir runs execute in-process on the 8 vCPU instance (no API jobs). The
+  API/QIR-sv path is reserved for one validation circuit.
+ASK FOR qBRAID  (highest-value questions)
+  - Is there a device/profile that supports MID-CIRCUIT MEASUREMENT + RESET (e.g. an
+    "adaptive" profile)? That would let us run the entire 816-step reservoir as ONE
+    circuit / ONE job, with per-step readout -- turning ~3 hours into seconds.
+  - Is there BATCH or SESSION submission to amortize the ~14 s per-job overhead
+    across many circuits?
+  - Is there a lower-latency or persistent-session simulator (e.g. a local/Aer-backed
+    device) suitable for many small sequential circuits?
+
+--------------------------------------------------------------------------------
+SUMMARY FOR SUPPORT
+--------------------------------------------------------------------------------
+  We are functional and not blocked (statevector engine on CPU reaches N=15-20).
+  The two things that would most help us:
+    (A) GPU access  -> makes density-matrix N=12-13 + noise models fast.
+    (B) Mid-circuit measurement / single-job reservoir execution (or batch/session
+        submission) -> makes the qBraid API path viable for full reservoir runs,
+        instead of one validation circuit.
+  Environment to reproduce: 8 vCPU qBraid Lab, qnn_env, qbraid 0.12.1, qiskit 2.4.1.
+  Scripts: bench_gpu_engine.py (Concern 2), qbraid_qir_test.py (Concern 3).
+================================================================================

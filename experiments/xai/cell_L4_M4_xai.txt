@@ -1,0 +1,81 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Scaling-study cell L=4, M=4 (N=8) -- well below HAR
+script : 01_run_cell.py
+run at : 2026-06-09 09:36 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+One cell: ESP-valid tau, capacity, then forecast S&P 500 volatility with three readouts (classical products / quantum correlators / pooled+feature-selected), the primary chosen on validation, scored against the full baseline ladder.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  reservoir             : Ising L=4 input, M=4 memory, N=8
+  operating point (selected): g=h/J=1.5, tau=0.2  (ESP=0.041, tier=clean)
+  task                  : S&P 500, train=569 test=206
+  primary readout (by validation): select
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - operating point: sweep g=h/J in {1.0,1.5,2.0} x tau grid for ESP; among ESP-valid, pick by min validation QLIKE on pooled features (g is the Step-0 scaling lever).
+  - capacity: i.i.d. drive; MC and pure degree-2 C2 for <Z> and <Z>+correlators.
+  - readouts: leak-free ridge; for 'select', top-k features and alpha are chosen by VALIDATION QLIKE (QLIKE-aligned), refit on full train, scored on the frozen test.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/cell_L4_M4.json: full result record
+  cell_L4_M4_xai.txt    : this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  g=h/J=1.5  tau=0.2  ESP=0.041 [clean]
+  capacity:  <Z> MC=3.53 C2=0.00    <Z>+corr MC=3.47 C2=4.78 balance=0.58
+
+  readouts (test):
+  model                             r2     qlike val_qlike
+  --------------------------------------------------------
+  poly  [36/36f]                0.5295    0.3288    0.1826
+  corr  [36/36f]                0.4992    0.3697    0.1814
+  select[32/64f]                0.4982    0.3824    0.1776
+  primary (chosen on validation): select  ->  test QLIKE 0.3824
+
+  WHERE WE STAND (primary vs the ladder):
+  our QLIKE = 0.3824   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +57.7%   BETTER
+  persistence              0.3750        -2.0%   WORSE
+  HAR-RV                   0.3209       -19.1%   WORSE
+  Li et al. target         0.2953       -29.5%   WORSE
+
+  to reach the Li et al. target (0.2953) we must lower QLIKE a further 29.5%.
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Operating point g=h/J=1.5, tau=0.2: ESP=0.041 (clean). This N=8 cell is ESP-valid only because g>1 (Step-0 lever).
+  - Best readout (by validation): select, test QLIKE 0.3824. Status vs ladder: well below HAR (-19.1% vs HAR-RV).
+  - Feature selection kept 32 of 64 pooled features -- pruning helped, so most features were noise on this small sample.
+  - Quantum correlators did NOT help here: corr vs classical products = -12.4% QLIKE. Capacity says correlators carry more nonlinear power (C2 0.00->4.78), but volatility is a near-LINEAR long-memory task, so that extra nonlinearity mostly added variance -- capacity must match the task to convert to skill.
+  - Distance to Li et al.: their headline is ~8% under HAR (QLIKE 0.2953); we are -19.1% vs HAR, so still 29.5% above that target. Levers: feature selection (done here), QLIKE-aligned readout (done), ensemble, and scale beyond the ESP frontier.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - QLIKE lower=better; vs-baseline +%=better; MC linear memory; C2 pure nonlinear capacity; ESP init-independence; k/Nf = features kept / available.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Single frozen split; small test -> wide CIs (refine phase adds CV/CIs).
+  - Persistence/train-mean recomputed here on the identical test points for a fair ladder; primary readout chosen on validation, so test QLIKE is unbiased.

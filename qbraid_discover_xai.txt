@@ -1,0 +1,28 @@
+qBraid environment discovery (v1.1.4)
+2026-06-22 19:25:04
+
+SDK: 0.12.1
+
+credits: not exposed via SDK; UI authoritative (expected 20,000)
+aws:quera:qpu:aquila | None | 256q | ONLINE | pricing={'perTask': 30.0, 'perShot': 1.0, 'perMinute': 0.0}
+rigetti:rigetti:qpu:cepheus-1-108q | None | 107q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 12000.0}
+aws:rigetti:qpu:cepheus-1-108q | None | 107q | ONLINE | pricing={'perTask': 30.0, 'perShot': 0.0425, 'perMinute': 0.0}
+azure:pasqal:qpu:fresnel | None | 100q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 500.0}
+azure:pasqal:sim:emu-tn | None | 100q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 25.0}
+azure:quantinuum:sim:h2-1e | None | 56q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}
+azure:quantinuum:sim:h2-1sc | None | 56q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}
+aws:iqm:qpu:emerald | None | 54q | ONLINE | pricing={'perTask': 30.0, 'perShot': 0.16, 'perMinute': 0.0}
+aws:aws:sim:tn1 | None | 50q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 27.5}
+azure:ionq:qpu:forte-1 | None | 36q | OFFLINE | pricing=None
+aws:ionq:qpu:forte-1 | None | 36q | OFFLINE | pricing={'perTask': 30.0, 'perShot': 8.0, 'perMinute': 0.0}
+aws:ionq:qpu:forte-enterprise-1 | None | 36q | ONLINE | pricing={'perTask': 30.0, 'perShot': 8.0, 'perMinute': 0.0}
+azure:rigetti:qpu:cepheus-1-36q | None | 36q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 12000.0}
+azure:ionq:qpu:forte-enterprise-1 | None | 36q | OFFLINE | pricing=None
+aws:aws:sim:sv1 | None | 34q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 7.5}
+qbraid:qbraid:sim:qir-sv | None | 30q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}
+ionq:ionq:sim:simulator | None | 29q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}
+azure:ionq:sim:simulator | None | 29q | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}
+aws:iqm:qpu:garnet | None | 20q | ONLINE | pricing={'perTask': 30.0, 'perShot': 0.145, 'perMinute': 0.0}
+aws:aws:sim:dm1 | None | 17q | ONLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 7.5}
+aws:aqt:qpu:ibex-q1 | None | 12q | UNAVAILABLE | pricing={'perTask': 30.0, 'perShot': 2.35, 'perMinute': 0.0}
+azure:rigetti:sim:qvm | None | Noneq | OFFLINE | pricing={'perTask': 0.0, 'perShot': 0.0, 'perMinute': 0.0}

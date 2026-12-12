@@ -1,0 +1,98 @@
+{
+  "sp500_logRV.npz": {
+    "sha256_16": "3d81d05ddc5b5b8b",
+    "n_months": 816,
+    "n_train": 609,
+    "n_test": 207,
+    "source": "cache/Stooq/yfinance"
+  },
+  "noaa_temp.npz": {
+    "sha256_16": "d8509970a719378d",
+    "n_days": 8766,
+    "stations": [
+      "singapore",
+      "london",
+      "chicago"
+    ],
+    "source": "NOAA GSOD (keyless)"
+  },
+  "mnist_seq.npz": {
+    "sha256_16": "560b37ae6409dc95",
+    "train_shape": [
+      60000,
+      28
+    ],
+    "test_shape": [
+      10000,
+      28
+    ],
+    "encoding": "row-sum -> [0,pi]",
+    "source": "IDX (numpy, torch-free)"
+  },
+  "sp500_processed.npz": {
+    "sha256_16": "2245d81adb877dfc",
+    "n": 816,
+    "n_train": 609,
+    "n_test": 207,
+    "norm_mean": -6.877529596283925,
+    "norm_std": 0.8345014298151355,
+    "horizon": 1
+  },
+  "noaa_processed.npz": {
+    "sha256_16": "c087ea6a740b6c2a",
+    "n_days": 8766,
+    "stations": [
+      "singapore",
+      "london",
+      "chicago"
+    ],
+    "horizon": 7,
+    "norm": {
+      "singapore": {
+        "mu": 0.0,
+        "sd": 1.002
+      },
+      "london": {
+        "mu": -0.0,
+        "sd": 2.799
+      },
+      "chicago": {
+        "mu": 0.0,
+        "sd": 4.699
+      }
+    }
+  },
+  "encoded_circuits.npz": {
+    "sha256_16": "6a362475980cc7f3",
+    "encoding": "Ry(f*pi), MinMax[0,1] fit on train",
+    "datasets": [
+      "mnist",
+      "noaa_chicago",
+      "noaa_london",
+      "noaa_singapore",
+      "sp500"
+    ],
+    "scalers": {
+      "sp500": {
+        "min": -3.1959330908838055,
+        "max": 5.0
+      },
+      "noaa_singapore": {
+        "min": -4.432481314945713,
+        "max": 2.7808786656637707
+      },
+      "noaa_london": {
+        "min": -3.593071940210484,
+        "max": 3.64217760499382
+      },
+      "noaa_chicago": {
+        "min": -3.9559618536600905,
+        "max": 4.100957781283624
+      },
+      "mnist": {
+        "min": 0.0,
+        "max": 2.243994752564138
+      }
+    }
+  }
+}

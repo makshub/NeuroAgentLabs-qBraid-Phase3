@@ -1,0 +1,89 @@
+================================================================================
+DESIGN 1  --  QUDIT CAPACITY / SHAPE PROBE   ::   HOW TO RUN
+================================================================================
+Model: spin-s qudit reservoir (hybrid). At d=2 it reduces EXACTLY to our qubit
+Ising reservoir, so the d=2 row is the built-in qubit baseline.
+
+  coupling  : spin Sz_i Sz_j   (diagonal, fast; == Z_i Z_j at d=2)
+  encoding  : spin Sy          (injective Ry(x*pi) at d=2)
+  mixing    : clock shift (X+X^dag)/2 (uniform ring over levels; == X at d=2)
+
+WHY this hybrid (build-time findings, not guesses):
+  - clock-only model: shift is Hermitian at d=2 -> no Y axis -> Rx-style encoding
+    folds the input -> memory ~ 0. REJECTED.
+  - spin-Sx mixing: edge couplings too weak -> large-d memory never washes out ->
+    ESP unreachable at d=8 (best 0.36). REJECTED as the mixer.
+  - clock-shift mixing equilibrates d levels fast -> d=8 ESP -> 0.046. ADOPTED.
+
+--------------------------------------------------------------------------------
+FILES
+--------------------------------------------------------------------------------
+  reservoir/qudit_ops.py        spin-s operators (Sz,Sy + clock mixer); self-tests
+  reservoir/qudit_engine.py     vectorized B2 trajectory engine; d=2==qubit check
+  experiments/qudit_capacity.py Design-1 probe harness (the runner)
+
+--------------------------------------------------------------------------------
+RUN ORDER
+--------------------------------------------------------------------------------
+1) Prove the foundation (operators reduce to Pauli at d=2):
+   python reservoir/qudit_ops.py
+   EXPECT: "ALL PASS" (Sz/Sx/Sy == Pauli Z/X/Y at d=2; mixer == X; normalization).
+
+2) Prove the engine (d=2 converges to the qubit density engine; memory is real):
+   python reservoir/qudit_engine.py
+   EXPECT: "d=2 vs qubit density engine" mean|diff| shrinks 0.014 -> 0.006 -> 0.003
+           as K grows (1/sqrt(K) -> d=2 IS the qubit reservoir). Then per-d ESP/MC.
+
+3) Run the Design-1 probe (fast sanity, full iso-D=4096 ladder):
+   python experiments/qudit_capacity.py --probe
+   Subset by local dimension while iterating (faster):
+   python experiments/qudit_capacity.py --probe --cells 2,4,8
+   Full (trustworthy numbers, slower, higher K):
+   python experiments/qudit_capacity.py
+
+--------------------------------------------------------------------------------
+WHAT YOU GET
+--------------------------------------------------------------------------------
+A table over the iso-D ladder (same D=4096, only shape (d,Q) differs):
+   d  Q  D  ni/nm  g  tau  ESP  MC  C2  rank  F  cap/node  cap/dim  s
+Plus a SO WHAT verdict and qudit_capacity_xai.txt.
+
+METRICS
+  ESP   fading memory; must be < 0.10 or the cell is reported ESP-infeasible.
+  MC    linear/temporal memory capacity (sum of delayed-input R^2). KEY for
+        forecasting -- a reservoir with MC ~ 0 cannot remember past values.
+  C2    nonlinear capacity (squares/products).
+  rank  effective # of non-collinear features the readout sees.
+  cap/node = (MC+C2)/Q       resource-efficiency number (capacity per physical node)
+  cap/dim  = (MC+C2)/log2(D) capacity per qubit-equivalent.
+
+OPERATING POINT is chosen by MAX MC among ESP-valid points (NEVER min-ESP, which
+picks the most over-mixed, lowest-memory reservoir). Selection drive and metric
+drive are separate -- no peeking.
+
+--------------------------------------------------------------------------------
+HOW TO READ THE VERDICT
+--------------------------------------------------------------------------------
+  GREEN  deep cells keep total capacity AND linear memory at higher cap/node
+         -> genuine resource efficiency (fewer nodes, same power) -> go Design 2.
+  AMBER  total capacity ~constant across shape but linear memory (MC) collapses
+         at large d -> shape REDISTRIBUTES memory into nonlinearity, does not add
+         power; weak for forecasting. Still informs the node-count story.
+  RED    deep cells lose total capacity or cannot hold ESP -> qudits hurt here.
+
+PRELIMINARY (probe, low K -- confirm with full run): at D=4096 total capacity
+(MC+C2) is ~constant across shape (~0.95), but linear memory MC falls toward 0 as
+d grows (d=8 over-mixed wherever ESP holds). Read: the big local space needs
+strong mixing for ESP, and that same mixing erases temporal memory. This is an
+AMBER signal -- an honest, important Design-1 finding, exactly what the probe is
+for. Run full mode before drawing the line.
+
+--------------------------------------------------------------------------------
+NEXT
+--------------------------------------------------------------------------------
+- Full run on the whole ladder for trustworthy MC/C2 (raise K).
+- If AMBER holds: the memory<->nonlinearity tradeoff is the result to report; we
+  then test whether finance/weather (Design 2) actually cares, since those tasks
+  may want exactly that nonlinearity at fewer nodes.
+- Second anchor D=65536 to replicate the shape trend.
+================================================================================

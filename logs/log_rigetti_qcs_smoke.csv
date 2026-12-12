@@ -1,0 +1,10 @@
+timestamp,run_id,script,device,device_id,item,job_id,event,attempt,wall_s,shots,error
+2026-07-21T05:22:57+00:00,20260721T052155_1724Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T05:29:41+00:00,20260721T052832_9f7aZ,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T05:38:46+00:00,20260721T053740_1836Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T05:40:44+00:00,20260721T053919_c020Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T06:16:49+00:00,20260721T061523_2576Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T06:21:07+00:00,20260721T062005_6c0dZ,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T06:22:47+00:00,20260721T062146_9293Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T06:24:07+00:00,20260721T062306_7f62Z,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,
+2026-07-21T06:27:15+00:00,20260721T062611_ad3aZ,rigetti_qcs_smoke,rigetti_qcs,rigetti:rigetti:qpu:cepheus-1-108q,qcs_smoke,,failed,1,,,

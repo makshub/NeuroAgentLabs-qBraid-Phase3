@@ -1,0 +1,57 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Minimum shots for cloud-faithful QLIKE (Track C, Exp 1)
+script : f_qlike_vs_shots.py
+run at : 2026-06-30 14:57 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Exact reference colDSB 0.1342; suggested K_min=None within 2%.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Find the smallest shot budget whose cloud QLIKE matches the exact result.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  d                     : 4
+  Q                     : 4
+  inj_scale             : 0.44
+  K                     : [256, 512, 1024, 2000]
+  eval_window           : 40
+  device                : qbraidqir
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Fit the readout on EXACT train features (deployed model).
+  - Rebuild the eval-window TEST months from cloud counts at each K (4-way bit-order auto-detect), score colDSB, compare to exact.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  logs/f_qlike_vs_shots.jsonl: curve + suggested K_min
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  K       cloud_QLIKE   gap     rel%
+  256     0.1733       +0.0391  29.10
+  512     0.1572       +0.0230  17.16
+  1024    0.1450       +0.0108  8.01
+  2000    0.1457       +0.0115  8.55
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Gap shrinks ~1/sqrt(K); pick the smallest acceptable K.
+  - That K is the working point for the qubit ladder.

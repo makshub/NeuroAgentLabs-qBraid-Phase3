@@ -1,0 +1,449 @@
+================================================================================
+kt.txt  —  KNOWLEDGE TRANSFER
+  PART 1: Checkpoint saving, auto-resume, --force / --resume
+  PART 2: Quantum Reservoir Computing (QRC) implementation
+Source project: FQSC2026 / qGBnn (Milan Maksimovic, Neuro Agent Labs)
+Purpose: drop-in design patterns for a new project.
+================================================================================
+
+
+################################################################################
+# PART 1 — CHECKPOINTING, AUTO-RESUME, --force / --resume
+################################################################################
+
+There are TWO independent patterns in this project. Pick by job length.
+Do not conflate them.
+
+  PATTERN A — Stage idempotency (skip-if-exists + --force)
+             Use for: pipelines of cheap-to-medium stages that you re-run often.
+             Goal: re-invoking the whole pipeline is safe and near-free.
+
+  PATTERN B — Long-job checkpoint/resume (prerun NPZ + result NPZ [+ --resume])
+             Use for: single multi-hour jobs that can die (OOM / wall limit).
+             Goal: never lose the expensive prep; restart from last good point.
+
+
+================================================================================
+1A. STAGE IDEMPOTENCY — skip-if-exists by default, --force to overwrite
+================================================================================
+
+DESIGN RULE (the contract):
+  - Each stage writes exactly one canonical output artifact (an .npz / .csv /
+    .fif manifest).
+  - DEFAULT behaviour: if the output already exists, SKIP the stage (log it,
+    return). Do NOT recompute.
+  - --force: recompute and OVERWRITE even if the output exists.
+  - Rationale: re-running an orchestrator that chains 00->01->...->N must be
+    safe and fast. Only stages whose output is missing actually run. --force is
+    the explicit, per-stage opt-in to regenerate.
+
+WHY THIS WAY (verbatim decision):
+  "check if exists by default not run, if --force will overwrite even if exists"
+  This makes an N-stage pipeline cheap to resume after a crash: already-done
+  stages are skipped; you only pay for what is missing.
+
+WHERE STATE LIVES:
+  - A minimal central config holds ONLY what the entry/consolidation stage (00)
+    needs (paths, dataset registry, constants). Everything else lives inside
+    each stage's own .py file. Reason: a fat shared config rots because you
+    forget to update it.
+
+CANONICAL EXISTS-CHECK (input guard form, from 02_quantum_encode_v8.py):
+
+    feat_file = "outputs/data/qgbnn_features.npz"
+    if not os.path.exists(feat_file):
+        lg.error(f"EEG features not found: {feat_file}")
+        sys.exit(1)
+    data = np.load(feat_file, allow_pickle=True)
+
+OUTPUT-GUARD + --force FORM (recommended skeleton for a new project):
+
+    import argparse, os, sys
+    import numpy as np
+
+    def parse_args():
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--force", action="store_true",
+                        help="recompute and overwrite even if output exists")
+        return ap.parse_args()
+
+    def stage(out_file: str, force: bool, lg) -> None:
+        # 1) skip-if-exists gate — the whole point of the pattern
+        if os.path.exists(out_file) and not force:
+            lg.info(f"  SKIP (exists): {out_file}  — use --force to rebuild")
+            return
+
+        # 2) ... do the expensive work, produce `result` dict ...
+
+        # 3) atomic-ish write: write to tmp, then rename, so a crash mid-write
+        #    never leaves a half-written file that the next run would 'skip'
+        tmp = out_file + ".tmp"
+        np.savez_compressed(tmp, **result)
+        os.replace(tmp, out_file)           # atomic on same filesystem
+        lg.info(f"  Saved -> {out_file}")
+
+GRACEFUL-SKIP VARIANT (downstream stage continues when an UPSTREAM optional
+input is missing — from 07_evaluate_v9_2.py):
+
+    for key, path in results.items():
+        if os.path.exists(path):
+            loaded[key] = np.load(path, allow_pickle=True)
+        else:
+            lg.warning(f"  MISSING {key.upper()}: {path} — skipping dependent outputs")
+    # later:
+    if "vqd" not in loaded:
+        lg.warning("  fig03 skipped — VQD result missing")
+
+  -> Difference vs the gate above: the gate skips a stage because its OWN output
+     exists; the graceful-skip skips a downstream PRODUCT because an input it
+     depends on is absent. Both keep a pipeline from crashing on partial state.
+
+KEY POINTS TO CARRY OVER:
+  - One canonical output path per stage. Stable filename across versions
+    (version string goes INSIDE the file / first log line, never in filename).
+  - Always write tmp -> os.replace() so "exists" implies "complete".
+  - Default = skip; --force = rebuild. No third mode.
+  - Orchestrator just calls stages in order; idempotency makes it a resume tool
+    for free.
+
+
+================================================================================
+1B. LONG-JOB CHECKPOINT / RESUME  (cluster, multi-hour single job)
+================================================================================
+
+CONTEXT / CONSTRAINTS that shaped this:
+  - Max actual wall per job ~5h; scheduler limit 6h (25% buffer). Any job that
+    can exceed ~5h MUST checkpoint and be resumable.
+  - The expensive parts are (i) classical prep (PySCF HF/CCSD, Hamiltonian
+    build, Pauli-term generation) and (ii) the quantum run (QPE.run / VQE loop).
+    Losing (i) because (ii) OOMs is the failure we design against.
+
+TWO-PHASE NPZ CHECKPOINT (from 03_vqe_glyc_33Q_512n_v12.py):
+
+  PHASE 1 — pre-run checkpoint, written AFTER classical prep, BEFORE the heavy
+            quantum build/run. This is crash insurance for the cheap-but-slow
+            classical work.
+
+    CKPT_DIR = "outputs/quantum_v12/checkpoints"   # flat, run-agnostic path
+
+    def save_prerun_checkpoint(hf_energy, ccsd_energy, n_pauli_terms):
+        path = f"{CKPT_DIR}/qpe_Sp1_prerun.npz"
+        np.savez(path,
+            version       = __version__,        # version lives INSIDE the file
+            n_state       = N_STATE,
+            n_ancilla     = N_ANCILLA,
+            n_total_q     = N_TOTAL_Q,
+            n_nodes       = N_NODES,
+            shots         = SHOTS,
+            hf_energy     = hf_energy,
+            ccsd_energy   = ccsd_energy,
+            n_pauli_terms = n_pauli_terms,
+            use_standin   = int(_USE_FERMIHUBBARD_STANDIN),
+            timestamp     = time.time(),
+        )
+
+  PHASE 2 — result checkpoint, written AFTER the quantum run completes.
+
+    def save_result_checkpoint(qpe_phase, qpe_prob, hf_energy, ccsd_energy,
+                               t_u, t_build, t_run):
+        phase_energy = -float(qpe_phase)        # E_est = -phi for U=exp(-iHt), t=2pi
+        path = f"{CKPT_DIR}/qpe_Sp1.npz"
+        np.savez(path,
+            version=__version__, n_state=N_STATE, n_ancilla=N_ANCILLA,
+            n_total_q=N_TOTAL_Q, n_nodes=N_NODES, shots=SHOTS,
+            qpe_phase=qpe_phase, qpe_prob=qpe_prob, phase_energy=phase_energy,
+            hf_energy=hf_energy, ccsd_energy=ccsd_energy,
+            t_u_build_s=t_u, t_qpe_build_s=t_build, t_qpe_run_s=t_run,
+            use_standin=int(_USE_FERMIHUBBARD_STANDIN), dry_run=False,
+            timestamp=time.time(),
+        )
+
+DESIGN CHOICES (carry these over):
+  - FLAT filenames with NO run/version suffix (qpe_Sp1_prerun.npz, qpe_Sp1.npz).
+    The downstream reader always finds "the latest" without parsing names.
+  - Fixed key schema = a contract. Readers pull fields by name
+    (e.g. source_field "checkpoint:hf_energy OR e_hf"). Don't rename keys.
+  - Pre-run vs result split = the resume seam. On restart you check which file
+    exists and skip the phase already done.
+  - Loader unwraps 0-d arrays to scalars and returns {} on any failure, so a
+    corrupt/missing checkpoint degrades gracefully instead of crashing:
+
+      def load_checkpoint(path):
+          if path is None: return {}
+          try:
+              d = np.load(path, allow_pickle=True)
+              out = {}
+              for k in d.files:
+                  v = d[k]
+                  if hasattr(v, "ndim") and v.ndim == 0:
+                      v = v.item()              # 0-d array -> python scalar
+                  out[k] = v
+              return out
+          except Exception as e:
+              print(f"WARNING: could not load {path}: {e}", file=sys.stderr)
+              return {}
+
+  - AUTO-DISCOVERY of newest checkpoint by mtime (so callers need no path):
+
+      def _find_latest_npz(globs, base):
+          cands = []
+          for pat in globs:
+              cands.extend(base.glob(pat))
+          return max(cands, key=lambda p: p.stat().st_mtime) if cands else None
+
+PER-RECORD APPEND LOG (perf_metrics.jsonl, schema 1.2.0):
+  - For loops over many sub-experiments (folds, qubit counts, shot settings),
+    append one JSON object per finished unit to a .jsonl file. This is itself a
+    resume ledger: on restart, read the jsonl, skip any unit already present.
+  - IMPORTANT GOTCHA: success signal = "record present in perf_metrics.jsonl",
+    NOT process exit code. Some baseline stages exit rc=1 by design
+    (_BaselineDone abort pattern) yet have written their record. Check the
+    ledger, not $?.
+
+RECOMMENDED --resume SKELETON for a fold/loop job (compose A + B + jsonl):
+
+    def already_done(ledger_path, unit_id):
+        if not os.path.exists(ledger_path): return False
+        with open(ledger_path) as f:
+            done = {json.loads(l)["unit_id"] for l in f if l.strip()}
+        return unit_id in done
+
+    def run_unit(unit_id, ledger_path, force):
+        if already_done(ledger_path, unit_id) and not force:
+            return                              # resume: skip finished unit
+        rec = compute(unit_id)                  # ... heavy work ...
+        with open(ledger_path, "a") as f:       # append = crash-safe progress
+            f.write(json.dumps(rec) + "\n")
+
+  - --resume (default behaviour here) = skip units already in the ledger.
+  - --force = ignore the ledger and recompute everything.
+  - Save a model/all-data checkpoint after EACH fold so a 6h cap mid-run can be
+    continued from fold k+1 in a follow-up job.
+
+CALIBRATION-BEFORE-PRODUCTION (the rule that makes resume rarely needed):
+  - Wall-time was under-estimated 3x on multiple occasions. ALWAYS run a ~30 min
+    probe and extrapolate via the measured power law before launching a
+    multi-hour job; size the checkpoint cadence to the calibrated wall.
+
+SLURM hygiene that interacts with checkpointing:
+  - Single-rank still launched via `mpirun -np 1 python3 -u` (qulacs-core.so
+    needs libmpi.so preloaded).
+  - `from mpi4py import MPI` MUST precede any qarp/qulacs import.
+  - Never put comm.Barrier() inside an optimizer cost-function wrapper (only
+    rank 0 enters -> silent deadlock).
+
+
+================================================================================
+1C. ONE-PAGE CHEAT SHEET
+================================================================================
+
+  Many cheap stages, run often      -> PATTERN A: skip-if-exists + --force
+  One long job that can die          -> PATTERN B: prerun NPZ + result NPZ
+  Loop over folds/configs            -> jsonl ledger + --resume (+ --force)
+
+  Defaults:   exists  -> SKIP        | --force  -> rebuild/overwrite
+              ledger  -> RESUME      | --force  -> recompute all
+
+  Always: stable filenames (version inside file), tmp->os.replace() writes,
+          flat checkpoint paths, auto-discover newest by mtime, loader returns
+          {} on failure, ledger-record == success (not exit code), calibrate
+          wall before launching.
+
+
+################################################################################
+# PART 2 — QUANTUM RESERVOIR COMPUTING (QRC) IMPLEMENTATION
+################################################################################
+
+IMPORTANT FRAMING — two things wear the "QRC" label in this project:
+  (i)  DEPLOYED: a trained variational quantum classifier (V8 pipeline) used as
+       the EEG dementia-subtype discriminator. It is NOT a pure reservoir (its
+       circuit params ARE trained), but it is the working quantum-classifier
+       code and the practical template.
+  (ii) DESIGNED (not yet built): QQRC = Qudit Quantum Reservoir Classifier — a
+       genuine FROZEN reservoir + trained linear readout. This is the correct
+       QRC architecture and the recommended path forward.
+Keep them distinct when transferring: (i) gives you working code; (ii) gives you
+the right design.
+
+
+================================================================================
+2A. CORE QRC PRINCIPLES (what makes it a reservoir, and why it suits small N)
+================================================================================
+
+  1. FROZEN reservoir, TRAINED readout only.
+     - The quantum dynamics are a FIXED random nonlinear feature map. Only a
+       linear readout (ridge / logistic OvR) is trained.
+     - Consequences: no barren plateau, no gradient backprop through the
+       circuit, no `compute_gradients`. Ideal for tiny datasets (N=88 subjects).
+
+  2. A reservoir AMPLIFIES input information; it cannot create what is not there.
+     - The #1 accuracy gap was the 12-D PLV input bottleneck. A reservoir fed
+       12-D plateaus where the classical baseline plateaued.
+     - PATH TO HIGH AUC = richer input (e.g. 190-D Riemannian SPD features,
+       riemannian_upper_s1) -> reservoir as fixed feature map -> hardening stack
+       on the readout (calibration + ensembling). The reservoir is the novel
+       quantum component; input + readout hardening are what actually buy AUC.
+
+  3. READOUT power scales with the dimension of the MEASURED observable space,
+     not with the circuit depth. More independent observables per node = richer
+     features. (This is the qudit argument below.)
+
+  4. ECHO-STATE / contractivity: a random reservoir can be non-contractive.
+     Scale coupling strength so dynamics neither freeze nor blow up.
+
+  5. READOUT OVERFIT is the real risk at small N: temporal-multiplexing can
+     produce more features than samples. Ridge / PCA on reservoir features is
+     mandatory; use subject-disjoint (LOSO or grouped) folds; always report K
+     (ensemble size) and calibration (ECE).
+
+
+================================================================================
+2B. QQRC — designed architecture (the recommended QRC build)
+================================================================================
+
+  Stage      Design                                              Notes
+  ---------  --------------------------------------------------  ------------------
+  Input      190-D Riemannian SPD features (riemannian_upper_s1) prerequisite
+  Encode     decile-bin features -> d=10 basis amplitudes,       reuse histogram
+             OR angle-encode into 5-6 qudits                     superposition
+  Reservoir  FROZEN random Weyl-Heisenberg rotations + SUM       no training
+             couplings, EXACT joint state                        -> no plateau
+  Memory     temporal multiplexing: re-inject input V~10 times,  Fujii-Nakajima;
+             harvest observables each step                       V*M features free
+  Readout    single-qudit populations n*(d-1) + two-qudit        numpy reshape +
+             <k_i k_j> correlations                              marginal sums
+  Classifier ridge / logistic OvR (3 classes), strong L2         only this trains
+  Harden     K=10 reservoir ensemble (random seeds) + TTA        the real AUC
+             sigma=0.05 + per-OvR Platt calibration              lever (+0.073)
+
+WHY QUDITS (d=10) GENUINELY HELP A RESERVOIR (not generic hype):
+  Property                         qubit         d=10 qudit        win
+  -------------------------------  ------------  ----------------  ----------------
+  Readout observables / node       ~1 (<Z>)      d-1 = 9 pops      ~9x richer
+  Hilbert dim for n nodes          2^n           10^n              5 qudits ~ 2^16.6
+  Encoding headroom                1 angle/node  10 amps/node      more 190-D fits
+  Native discretisation            binary        decile tiers      EEG decile-bin
+
+EXACTNESS vs SIZE TRADE — the key correction:
+  - A genuine reservoir needs real multi-body entanglement + coupled dynamics.
+  - Do NOT use a 14-qudit PRODUCT-STATE (mean-field) engine for the reservoir:
+    mean-field throttles exactly the entanglement that gives a reservoir its
+    power (its "117x memory efficiency" comes from killing that).
+  - Instead use a SMALL exactly-simulated JOINT register: 5-6 qudits at d=10 =
+    10^5-10^6 amplitudes (~16 MB at n=6). A real entangled reservoir, slightly
+    larger than the V8 16-qubit one, still fast in pure numpy.
+
+GROVER NOTE: in a frozen reservoir, Grover init only chooses structured-vs-random
+  starting point. It helps convergence, NOT final accuracy (empirically the
+  classical-simulated Grover saturates at the first oracle call). Keep it as an
+  ablation, do not sell it as the accuracy lever.
+
+UNIFICATION BONUS: a BAYESIAN linear readout on the frozen reservoir gives a
+  high-AUC point estimate AND per-subject epistemic/aleatoric uncertainty from
+  ONE model — the two "complementary slots" (QGBNN + BCNN) collapsed into a
+  single pipeline.
+
+RECOMMENDED SEQUENCING (smoke -> calibration -> production discipline):
+  1. R1 baseline first: swap input 12-D -> 190-D, rerun CV classically. Cheap,
+     isolates the feature lever before any quantum code.
+  2. Then add frozen qudit reservoir as fixed feature map.
+  3. Then add hardening stack (K-ensemble, TTA, Platt) on the readout.
+
+
+================================================================================
+2C. DEPLOYED V8 QUANTUM CLASSIFIER — working code template
+================================================================================
+(06_quantum_classify_v8.py / 02_quantum_encode_v8.py — qarp + qulacs engine.
+ This is a TRAINED variational classifier, not a frozen reservoir, but it is the
+ tested encode->circuit->measure->OvR scaffold to adapt.)
+
+ARCHITECTURE:
+  - 8 qubits (top-variance features), 2-layer hardware-efficient ansatz (HEA),
+    16 params.
+  - One-vs-rest: 3 binary classifiers (CN / AD / FTD).
+  - Outer COBYLA trains params; a single engine forward pass scores a sample.
+  - 5-fold stratified (here, prefer subject-grouped) CV.
+
+ENCODING (angle encoding, 02_quantum_encode_v8.py) — normalise each feature to
+[0, 2pi]; optionally expand with pairwise products ("Block B") for nonlinearity:
+
+    X_norm = (X - X.min(0, keepdims=True)) \
+             / (X.max(0, keepdims=True) - X.min(0, keepdims=True) + 1e-8) * 2*np.pi
+    # Block B: pairwise products of selected feature pairs, each renormed to [0,2pi]
+    prod = X[:, i] * X[:, j]
+    prod_norm = (prod - prod.min()) / (prod.max() - prod.min() + 1e-8) * 2*np.pi
+
+MEASUREMENT OPERATOR — normalised Z-sum so <psi|H|psi> in [-1, +1]:
+
+    def build_measurement_op(n_qubits):
+        qop = QubitOperator()
+        for i in range(n_qubits):
+            qop += QubitOperator(f"Z{i}", 1.0 / n_qubits)
+        return qop
+
+ANSATZ — computational-basis reference (threshold bits) + layered HEA:
+
+    def build_clf_ansatz(x_sample, n_qubits, n_layers):
+        ref_bits = [int(x > np.pi) for x in x_sample[:n_qubits]]   # threshold enc.
+        ref = ComputationalBasisStateBlock(ref_bits)
+        hea = LayeredHEABlock(n_qubits=n_qubits, n_layers=n_layers,
+                              real=True, linear=True, circular=False, cz=False)
+        ansatz = CompositeBlock([ref, hea]); ansatz.build()
+        return ansatz
+
+FORWARD PASS — direct engine.build + engine.run at FIXED params (no VQE wrapper,
+avoids "minimization did NOT finish" warnings); pass the engine in to avoid
+rebuilding per sample:
+
+    def score_sample(x_sample, params, n_qubits, n_layers, qop, engine):
+        ansatz = build_clf_ansatz(x_sample, n_qubits, n_layers)
+        if len(ansatz.symbols) == 0: return 0.0
+        n_p = len(ansatz.symbols)
+        p = np.zeros(n_p)
+        p[:min(n_p, len(params))] = params[:min(n_p, len(params))]
+        sv = StateVector(bra=ansatz, operator=qop, ket=ansatz)
+        engine.build([sv])
+        result = engine.run(dict(zip(ansatz.symbols, p.tolist())))
+        return float(np.real(result[0]))
+
+CONFIRMED qarp API (from mwe_engines.py):
+    engine  = QulacsEngine()
+    sv      = StateVector(bra=ansatz, operator=qop, ket=ansatz)
+    engine.build([sv])
+    results = engine.run(param_dict)
+
+DEGENERACY DIAGNOSTIC — run before CV: score two DIFFERENT samples at zero
+params; if scores are identical the encoding is degenerate (all ref_bits equal)
+-> fail fast instead of training a broken model:
+
+    s0 = score_sample(X[0],  p0, ...); s1 = score_sample(X[-1], p0, ...)
+    if abs(s0 - s1) < 1e-8:
+        lg.error("encoding degenerate — all ref_bits identical"); sys.exit(1)
+
+RESULT SAVE — np.savez_compressed(cfg.classifier_file, **save_dict). Same flat /
+fixed-schema convention as Part 1B so the evaluate stage can load by key.
+
+
+================================================================================
+2D. QRC RESULTS / NUMBERS WORTH KEEPING
+================================================================================
+  - Published companion QRC subtype-discrimination baseline: macro AUC = 0.766.
+  - QGBNN (Grover-init quantum Bayesian NN), 12-D PLV, 5-fold CV:
+    macro AUC = 0.794 +/- 0.044.
+  - BCNN K=10 Platt-calibrated bagged ensemble, 12-D PLV, 10-fold CV:
+    macro AUC = 0.8713 +/- 0.068 (the ensemble hardening lever, +0.073).
+  - Uncertainty: aleatoric ~94% of max Shannon entropy ln(3); ECE ~0.122.
+  - Shannon classification entropy is FIXED at ln(K) by class count, independent
+    of architecture — distinct from von Neumann (dimension-dependent) and
+    entanglement entropy. (Relevant if you advertise "quantum entropy" features.)
+
+KEY GOTCHAS:
+  - 12-D PLV input is the dominant accuracy ceiling. Richer input first.
+  - Grover init lowers training loss but HURTS test AUC (faster overfit on small
+    N). Treat as ablation only.
+  - N=88 -> folds swing 20+ pts on single-subject FTD recall. Subject-disjoint
+    folds + report K + calibration, always.
+
+================================================================================
+END kt.txt
+================================================================================

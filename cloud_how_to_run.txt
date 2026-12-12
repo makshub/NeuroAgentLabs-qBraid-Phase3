@@ -1,0 +1,59 @@
+================================================================================
+TRACK C -- CLOUD SCALING : HOW TO RUN
+Neuro Agent Labs QRC (qBraid x MITRE x JonesTrading GIC 2026, Phase 3)
+reset-free reservoir on qBraid qir-sv (free, 30 qubits, 2000-shot cap, async)
+================================================================================
+
+PREREQS
+  - qBraid Lab env (qbraid>=0.11); qir-sv is FREE (no credits).
+  - pip deps: see requirements_cloud.txt  (numpy, qiskit, qiskit-aer, matplotlib, qbraid)
+  - data/processed/sp500_clean_v3.npz present (public data; built once with prep_data.py --v3)
+  - all params live in config/config_baseline_db.py (SCALING_LADDER / SHOTS_SWEEP / ENCODING_AT_SCALE)
+
+--------------------------------------------------------------------------------
+ORDERED PIPELINE (one line each, copy-paste)
+--------------------------------------------------------------------------------
+0) offline structure check (no cloud, no credits) -- exact reference only:
+   python cloud_scaling/f_qlike_vs_shots.py --exact-only
+   EXPECT: "EXACT colDSB (QLIKE) = 0.1342" (d4Q4), vs HAR ~ -58%.
+
+1) minimum shots on the free qir-sv sim -> read off K_min:
+   python cloud_scaling/f_qlike_vs_shots.py --K 256,512,1024,2000 --eval-window 40
+   EXPECT: a QLIKE-vs-K table; gap shrinks ~1/sqrt(K); a SUGGESTED K_min line.
+   READ: pick the smallest K whose QLIKE gap you accept (you set the tolerance).
+
+2) qubit ladder, STAGED (each stage APPENDS to logs/scaling_ladder.csv; resume-safe):
+   python cloud_scaling/f_qir_ladder.py --q 5,10
+   python cloud_scaling/f_qir_ladder.py --q 15,20
+   EXPECT per rung: "cloud colDSB (QLIKE) = ...  vs HAR ...%  vs ESN ...%" + a registry row.
+   NOTE: re-running a stage is idempotent (already-recorded device/d/Q/K is skipped).
+
+3) combine the stages -> table + figure (reads the registry; stages already merged):
+   python cloud_scaling/f_ladder_report.py
+   EXPECT: a combined QLIKE-vs-Q table, logs/track_c_ladder_summary.txt, logs/track_c_ladder.png
+
+NEXT INCREMENT (not yet wired -- flagged, not faked):
+   python cloud_scaling/f_qir_ladder.py --q 25,30      # -> status needs_full_cloud
+   python cloud_scaling/f_qir_ladder.py --encodings    # d2Q30/d4Q15/d8Q10 (30q, cloud-only)
+   Q with d^Q above the local statevector wall (default 2^22) need the FULL-CLOUD refit
+   (fit_score_readout on a reduced cloud window). The ladder records them as needs_full_cloud.
+
+--------------------------------------------------------------------------------
+HOW TO READ THE METRICS
+--------------------------------------------------------------------------------
+  colDSB = QLIKE (lower is better). Bars (from config DEFAULT_WALL): HAR-RV 0.3209, ESN 0.3080.
+  vs_HAR_pct / vs_ESN_pct are computed from those bars (never hand-typed).
+  Local exact headline (paper): reset-free d4Q4 QLIKE 0.1342, 95% CI [0.1014, 0.1753].
+  The cloud ladder is a SCALING + hardware-fidelity demonstration, not a new accuracy headline:
+  sampling carries 1/sqrt(K) shot noise, so cloud QLIKE >= exact by a shot-noise margin.
+
+--------------------------------------------------------------------------------
+LOGS / SINGLE SOURCE OF TRUTH
+--------------------------------------------------------------------------------
+  logs/scaling_ladder.csv          authoritative QLIKE-vs-Q table (one row per rung)
+  logs/logs_summary.csv            one row per run
+  logs/log_<script>.csv            one row per cloud job event (resumable ledger)
+  logs/f_qlike_vs_shots.jsonl      minimum-shots curve
+  logs/f_qir_ladder.jsonl          per-run ladder rungs
+  cloud_scaling/*_xai.txt          plain-language explanation per script
+================================================================================

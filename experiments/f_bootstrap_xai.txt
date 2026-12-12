@@ -1,0 +1,91 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Track F -- bootstrap CI on the reset-free d4/Q4 headline
+script : f_bootstrap.py
+run at : 2026-06-29 00:07 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: d4/Q4 reset-free QLIKE 0.1342 (95% CI [0.1014, 0.1753]).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Puts an honest error bar on the validation-selected reset-free headline. Because the engine is deterministic, seed-averaging is meaningless; the CI comes from resampling the 206 test months (Efron & Tibshirani, 1993).
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+d=4, Q=4, inj_scale=0.44, B=2000 resamples, 206 test months.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Extract per-month variance-QLIKE losses from the SAME boosted readout (verified to reproduce colDSB), resample with replacement B times, take 2.5/97.5 percentiles.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+logs/f_bootstrap.jsonl, this _xai.txt.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+   QLIKE 0.1342   95% CI [0.1014, 0.1753]   SE 0.0191
+
+------------------------------------------------------------------------------
+6. RESULTS EXPLAINED (each value vs its reference range)
+------------------------------------------------------------------------------
+RESULTS EXPLAINED  (read like a lab panel: value | reference range | flag | meaning)
+============================================================================================
+
+CONFIGURATION (what this reservoir IS):
+--------------------------------------------------------------------------------------------
+PERFORMANCE (how well it computes -- your value vs the reference range):
+--------------------------------------------------------------------------------------------
+  QLIKE    = 0.134     [BEST]   QLIKE volatility-forecast loss
+      reference : train-mean 0.903 > persistence 0.375 > HAR-RV 0.321 > Li-target 0.295
+                  (LOWER is better)  (lower=better)
+      what it is: The standard variance-robust scoring rule for volatility forecasts (Patton
+                  2011); asymmetrically penalises under- and over-prediction of variance.
+                  The competition's primary finance metric.
+      your value: beats the Li et al. (2025) QRC target (0.295) -- state-of-the-art
+                  territory
+
+  ci_lo = 0.10143984264878764
+      (no reference defined -- add 'ci_lo' to the METRICS registry in xai_report.py to get a meaning + range)
+
+  ci_hi = 0.17532801586896393
+      (no reference defined -- add 'ci_hi' to the METRICS registry in xai_report.py to get a meaning + range)
+
+FLAG KEY:  PASS/BEST/STRONG/GOOD = good  |  OK = acceptable  |  LOW/WEAK = below benchmark  |  FAIL/COLLAPSED/POOR = failed  |  -- = informational
+
+------------------------------------------------------------------------------
+7. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+The headline is 0.1342 with 95% CI [0.1014, 0.1753]. The entire interval is below HAR-RV (0.3209) and below ESN (0.308), so the reservoir advantage is robust to test-month resampling, not an artefact of the split.
+
+------------------------------------------------------------------------------
+8. METRIC GLOSSARY
+------------------------------------------------------------------------------
+METRIC REFERENCE CARD (what each column means and its normal range):
+--------------------------------------------------------------------------------------------
+  QLIKE    : QLIKE volatility-forecast loss
+             The standard variance-robust scoring rule for volatility forecasts (Patton
+             2011); asymmetrically penalises under- and over-prediction of variance. The
+             competition's primary finance metric.
+             range: train-mean 0.903 > persistence 0.375 > HAR-RV 0.321 > Li-target 0.295
+             (LOWER is better) [lower better]
+
+
+------------------------------------------------------------------------------
+9. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+CI reflects test-month sampling only; it does not capture model-class or data-revision uncertainty. Single deterministic reservoir instance.

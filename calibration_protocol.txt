@@ -1,0 +1,71 @@
+==============================================================================
+NeuroAgent QRC -- CALIBRATION PROTOCOL  (breadth -> depth -> refine)
+==============================================================================
+Purpose: a disciplined search that never loses sight of the baseline ladder.
+Every phase reports the SAME ladder, computed once in config/baselines.py:
+
+      train-mean   <   persistence   <   HAR-RV   <   Li et al. target
+      (weakest)                          (strong)      (HAR x 0.92, ~8% better)
+
+We always state, for the current champion: QLIKE, % vs HAR, % vs Li target,
+and a status label (below HAR / HAR parity / beats HAR / closing on Li /
+AT-AHEAD of Li). No result is reported without this.
+
+CURRENT STANDING (real S&P 500, frozen split)
+------------------------------------------------------------------------------
+  persistence ...... 0.3750
+  HAR-RV ........... 0.3209   (the bar)
+  Li et al. target . 0.2952   (HAR x 0.92)
+  best QRC so far .. 0.3180   (L1M4, classical-product readout)  = +0.9% vs HAR
+  => HAR PARITY. Gap to Li et al. target: ~7% lower QLIKE still needed.
+  Diagnosis: architecture is correct (a small replica of Li et al.); the gap is
+  feature selection + ensemble + scale, NOT a wrong approach. -> REFINE, not restart.
+
+------------------------------------------------------------------------------
+PHASE 1 -- BREADTH  (cheap, wide; find the promising region)
+------------------------------------------------------------------------------
+  Tool: experiments/02_run_grid.py  (+ 03_make_figures.py)
+  Sweeps: ESP-feasibility map over (L,M); feasible cells x tau-grid; three
+          readouts (classical / quantum / pooled+selected).
+  Output: study_results.csv, baseline-aware 02_run_grid_xai.txt, 5 figures.
+  Decision: pick the 1-2 best cells by PRIMARY (validation-chosen) QLIKE and by
+            status on the ladder. Note whether quantum correlators help here.
+  Status: DONE. Best region = small N (L1-2, M4), classical/selected readout;
+          correlators do not help on this (near-linear) volatility task.
+
+------------------------------------------------------------------------------
+PHASE 2 -- DEPTH  (drill the best cell; spend compute where it pays)
+------------------------------------------------------------------------------
+  Planned tool: experiments/04_depth.py  (next build)
+  On the breadth winner, add the levers most likely to move QLIKE:
+    (a) feature selection -- already in 'select' readout; widen the k-grid and
+        try forward/backward wrapper selection (Li et al. used wrapper+Shapley).
+    (b) QLIKE-aligned readout -- selection already targets validation QLIKE;
+        add a QLIKE-gradient refinement of the final weights.
+    (c) ensemble -- average predictions across diverse reservoirs (multiscale
+        taus / seeds / feature subsets). Li et al.'s QR2 (ensemble) beat QR1.
+    (d) finer tau around the cell's optimum; small J/h sweep to test whether the
+        ESP frontier opens larger N (more linear memory) without new machinery.
+  Decision: lock the single champion configuration + its ladder standing.
+
+------------------------------------------------------------------------------
+PHASE 3 -- REFINE  (make the number trustworthy)
+------------------------------------------------------------------------------
+  Planned tool: experiments/05_refine.py  (next build)
+  On the locked champion:
+    - blocked / rolling time-series cross-validation (not one frozen split);
+    - bootstrap confidence intervals on QLIKE and on the QLIKE gap to HAR;
+    - Diebold-Mariano test of QRC vs HAR forecast accuracy;
+    - final baseline-ladder report with CIs; only now make an absolute claim.
+  Decision: if champion CI clears HAR -> defensible win; if it clears Li target
+            -> headline. If it plateaus below the Li target at N<=7, the residual
+            gap is qubit count -> Phase-3 trajectory engine (16-20q) is justified.
+
+------------------------------------------------------------------------------
+WHY THIS ORDER
+------------------------------------------------------------------------------
+  Breadth is cheap and stops us over-investing in a bad region. Depth spends
+  compute only where breadth showed promise. Refine prevents us from claiming a
+  win that is really small-sample noise (test ~207 -> wide CIs). At every step
+  the baseline ladder is the yardstick, so "how are we doing vs HAR / Li et al."
+  always has a single, current, signed answer.

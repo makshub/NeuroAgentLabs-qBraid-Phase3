@@ -1,0 +1,1 @@
+{"version": "1.0", "_sig": "{\"K\": 200, \"K_final\": 300, \"esp_len\": 120, \"final_len\": 520, \"grid_g\": [2.0, 3.0, 4.0, 6.0], \"grid_tau\": [0.4, 0.6], \"kmax\": 25, \"rich\": false, \"sel_len\": 200}", "done": true, "feasible": true, "g": 3.0, "tau": 0.6, "esp": 0.03900499184986489, "d": 4, "Q": 4, "tag": "v1", "ts": 1782010604.283535}

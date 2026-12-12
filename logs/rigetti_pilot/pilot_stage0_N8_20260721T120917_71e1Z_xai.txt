@@ -1,0 +1,6 @@
+PILOT stage 0 (SMOKE) run 20260721T120917_71e1Z
+WHAT: canonical modular reservoir on Cepheus driven by the project's encoded angle series (scaling_lib.load_task); N=8 qudits as modules [8] (d=2); 6 train + 4 eval windows x 1 seed reps x 100 shots; features via qrc_circuit.features_from_counts; readout via scaling_lib.fit_score_readout.
+UNITS OK: 10/10; session spend 21.8 credits.
+SENSITIVITY: {'frac_features_above_shot_floor': 0.333, 'median_feature_std': 0.079, 'shot_floor': 0.1}
+QLIKE: [2.0347]  persistence(same windows)=0.07591329702273586  train-mean=0.35509406564328966
+INTERPRET: lower QLIKE is better; the stage gate is beating persistence on the SAME windows. Ledger pilot_stage0_N8.jsonl holds every job; re-run the same command to resume.

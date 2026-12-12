@@ -1,0 +1,78 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Refine phase -- bootstrap CIs + Diebold-Mariano + rolling-origin (defensible verdict)
+script : 05_refine.py
+run at : 2026-06-09 13:16 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Turn the depth point estimate into a defensible claim: confidence intervals on QRC QLIKE and on the QRC-minus-HAR gap, a Diebold-Mariano significance test, and a rolling-origin walk-forward so a single regime does not decide the result.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  champion (from depth) : single_best_byCV
+  frozen test points    : 206
+  HAR recomputed / stored: 0.3174 / 0.3209 (match)
+  bootstrap             : moving-block, Lb=8, 3000 resamples
+  rolling windows       : 6
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Reconstruct champion test predictions (poly members + depth alphas, combined per the champion strategy); recompute HAR-RV and check it reproduces the stored QLIKE.
+  - Per-point QLIKE losses -> moving-block bootstrap CIs for QRC, HAR, and the gap; Diebold-Mariano test (Newey-West HAC variance) of equal accuracy.
+  - Rolling-origin: refit readout + HAR at several origins on precomputed features; report QLIKE per window for QRC vs HAR vs persistence.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/refine_results.json: CIs, DM, rolling, standing
+  data/processed/figures/fig7_refine_rolling.png: rolling QLIKE per window
+  05_refine_xai.txt     : this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  FROZEN TEST (n=206):
+    QRC champion QLIKE = 0.3288   95% CI [0.2072, 0.5039]
+    HAR-RV       QLIKE = 0.3174   95% CI [0.2072, 0.4681]
+    gap (QRC-HAR)      = +0.0114   95% CI [-0.0414, +0.0806]
+    Diebold-Mariano    : stat=+0.39, p=0.697 (not significant), HAC lag=4
+
+  ROLLING-ORIGIN (6 windows):
+    QRC mean QLIKE=0.3314   HAR mean QLIKE=0.3175   QRC wins 3/6 windows
+
+  vs the full ladder (frozen test):
+  our QLIKE = 0.3288   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +63.6%   BETTER
+  persistence              0.3750       +12.3%   BETTER
+  HAR-RV                   0.3174        -3.6%   WORSE
+  Li et al. target         0.2920       -12.6%   WORSE
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - VERDICT: QRC and HAR are STATISTICALLY INDISTINGUISHABLE (gap CI spans 0).
+  - Diebold-Mariano: difference in accuracy is not significant (p=0.697). The gap CI [-0.0414, +0.0806] includes zero.
+  - Rolling-origin: QRC beats HAR in 3 of 6 windows (means 0.3314 vs 0.3175); this exposes the regime sensitivity that a single frozen split hides.
+  - Status vs ladder: below HAR (-3.6% vs HAR). Honest read: at this reservoir scale on linear volatility, QRC is at HAR parity -- the defensible claim is parity, not a win. A real edge needs either the nonlinear-task setting (where correlators help) or the 10-20 qubit regime on qBraid/IBM.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - QLIKE lower=better; CI via moving-block bootstrap; gap=QRC-HAR (negative=QRC better); Diebold-Mariano tests equal forecast accuracy (p<0.05 = different).
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - HAR reproduced within 5% of the stored value -- comparison is consistent.
+  - Bootstrap assumes weak dependence; block length Lb=8 months. Rolling refits only the linear readout (reservoir features are deterministic).

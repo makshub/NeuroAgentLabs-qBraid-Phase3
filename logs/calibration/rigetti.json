@@ -1,0 +1,8 @@
+{
+  "device_id": "aws:rigetti:qpu:cepheus-1-108q",
+  "saved": "2026-07-13T06:58:50+00:00",
+  "reset_support": "unknown",
+  "num_qubits": 107,
+  "native_gates": "None",
+  "source": "D0 metadata"
+}

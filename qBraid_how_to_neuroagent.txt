@@ -1,0 +1,166 @@
+===============================================================================
+ qBraid_how_to_neuroagent.txt
+ HOW TO: set up qBraid Lab, build the environment, load data, and run the
+ NeuroAgent QRC fetch / pipeline scripts.
+ Companion to: neuroagent_qrc_data_load.txt  (dataset details live there)
+ Team: Researcher 1 / Chief Architect  +  Researcher 2 / Co-Architect-Developer
+===============================================================================
+
+KEY FACTS ABOUT qBraid LAB (read first — saves pain later)
+-------------------------------------------------------------------------------
+ * qBraid Lab = a hosted JupyterLab in the browser. You get a terminal + notebooks.
+ * Your HOME directory ( /home/jovyan , i.e. ~ ) PERSISTS between sessions.
+   Put the whole project there:  ~/neuroagent_qrc
+ * The default terminal Python/pip is /opt/conda (top level). PACKAGES INSTALLED
+   THERE DO **NOT** PERSIST between sessions. => Always install into a qBraid
+   environment (or a venv inside ~). This is the #1 reproducibility trap.
+ * Quantum SDKs (Qiskit, etc.) are added via the Environment Manager (ENVS tab)
+   or the qbraid CLI. We do NOT need them for the data stage — only later.
+
+===============================================================================
+ STEP 1 — LAUNCH LAB AND OPEN A TERMINAL
+===============================================================================
+ 1. Go to https://lab.qbraid.com and log in (account at account.qbraid.com).
+ 2. When Lab loads: File > New > Terminal  (or the Terminal tile on the launcher).
+ 3. Confirm where you are:
+        echo $HOME            # expect /home/jovyan
+        whoami ; pwd
+
+===============================================================================
+ STEP 2 — CREATE THE PROJECT FOLDER TREE
+===============================================================================
+ (Full detail + the data/raw,processed,cache rationale is in neuroagent_qrc_data_load.txt)
+        cd ~
+        mkdir -p neuroagent_qrc/{config,data,encoding,reservoir,molecular,training,evaluation,figures,qbraid_skill,reports}
+        mkdir -p neuroagent_qrc/data/{raw,processed,cache}
+        cd neuroagent_qrc
+
+===============================================================================
+ STEP 3 — CREATE AND ACTIVATE A qBraid ENVIRONMENT  (the persistent way)
+===============================================================================
+ There are TWO supported paths. Use 3A (recommended) for a real, persistent,
+ kernel-backed environment. 3B is a quick fallback.
+
+ --- 3A. qBraid CLI environment (RECOMMENDED) -------------------------------
+   The qbraid CLI is pre-installed in Lab. Create a named env for this project:
+
+        qbraid envs create -n neuroqrc
+        qbraid envs list                 # find/confirm it appears
+        qbraid envs activate neuroqrc    # activate in this terminal
+
+   With the env active, install the DATA-stage dependencies (pinned):
+
+        python -m pip install --upgrade pip
+        python -m pip install "yfinance==0.2.54" "pandas>=2.0" "numpy>=1.26" \
+            "requests>=2.31" "scikit-learn>=1.4" "scipy>=1.11" torch torchvision
+        python -m pip freeze > ~/neuroagent_qrc/requirements_data.txt
+        deactivate                       # when done in this terminal
+
+   Make the env usable as a NOTEBOOK kernel too:
+
+        qbraid kernels list
+        qbraid kernels add neuroqrc      # adds "Python [neuroqrc]" kernel
+        # then in any notebook: Kernel > Change Kernel > Python [neuroqrc]
+
+ --- 3B. Plain venv inside HOME (fallback, also persistent) -----------------
+        cd ~/neuroagent_qrc
+        python -m venv .venv
+        source .venv/bin/activate
+        python -m pip install --upgrade pip
+        python -m pip install "yfinance==0.2.54" "pandas>=2.0" "numpy>=1.26" \
+            "requests>=2.31" "scikit-learn>=1.4" "scipy>=1.11" torch torchvision
+        python -m pip freeze > requirements_data.txt
+        # re-activate next session with: source ~/neuroagent_qrc/.venv/bin/activate
+
+ --- NOTE on notebooks: if you install from inside a notebook cell, use the
+     magic  %pip install ...   (NOT plain !pip) so it lands in the active kernel.
+
+===============================================================================
+ STEP 4 — GET THE PYTHON SCRIPTS INTO THE PROJECT
+===============================================================================
+ You will place the four fetch scripts into ~/neuroagent_qrc/data/ :
+        data/01_fetch_sp500.py
+        data/02_fetch_noaa.py
+        data/03_fetch_mnist.py
+        data/04_fetch_eeg.py        (DEFERRED — Track B, do not run this session)
+
+ Two ways to get them there:
+   (a) UPLOAD: drag the files into the Lab file browser, into the data/ folder.
+   (b) GIT (preferred once we have a repo):
+        cd ~/neuroagent_qrc
+        git init
+        # add your remote, then:  git pull origin main   (or clone into ~)
+ Verify:
+        ls -l ~/neuroagent_qrc/data/
+
+===============================================================================
+ STEP 5 — PRE-FLIGHT: CONFIRM OUTBOUND NETWORK (egress)
+===============================================================================
+ All three live datasets need internet. Test BEFORE running the scripts:
+
+        # finance endpoint
+        python -c "import yfinance as yf; print(yf.download('^GSPC', period='5d').shape)"
+        # NOAA keyless GSOD endpoint
+        wget -q -O /tmp/gsod_test.csv \
+          "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2020/72530094846.csv" \
+          && echo "NOAA OK" && head -1 /tmp/gsod_test.csv
+
+ If either fails with a proxy/deny error, egress is restricted: tell Researcher 1,
+ and we switch to the cached-artifact fallback (commit pre-fetched .npz to repo).
+
+===============================================================================
+ STEP 6 — RUN THE FETCH SCRIPTS (in order)  — THIS SESSION: steps 1–3 only
+===============================================================================
+ Activate the env first (3A:  qbraid envs activate neuroqrc   /  3B:  source .venv/bin/activate),
+ then from the project root:
+
+        cd ~/neuroagent_qrc
+
+        python data/01_fetch_sp500.py     # ~30s  -> data/sp500_logRV.npz
+        python data/02_fetch_noaa.py      # ~2min -> data/noaa_temp.npz
+        python data/03_fetch_mnist.py     # ~1-2min -> data/mnist_seq.npz
+
+        # DEFERRED (Track B, ~30min, needs datalad+git-annex) — DO NOT RUN YET:
+        # python data/04_fetch_eeg.py
+
+ Each script prints a SUCCESS line with the output path and array shapes, and
+ appends a checksum entry to data/manifest.json.
+
+ Running inside a NOTEBOOK instead of the terminal? Use:
+        %cd ~/neuroagent_qrc
+        %run data/01_fetch_sp500.py
+ (make sure the notebook kernel is "Python [neuroqrc]" from Step 3A.)
+
+===============================================================================
+ STEP 7 — VERIFY THE STAGED DATA
+===============================================================================
+        python - <<'PY'
+        import numpy as np, glob, os
+        for f in sorted(glob.glob(os.path.expanduser("~/neuroagent_qrc/data/*.npz"))):
+            d = np.load(f, allow_pickle=True)
+            print(os.path.basename(f), {k: getattr(d[k],'shape',None) for k in d.files})
+        PY
+
+ Expected:
+   sp500_logRV.npz : ~816 monthly points (train 609 / test 207)
+   noaa_temp.npz   : 3 station series, daily 2000–2023
+   mnist_seq.npz   : X_train_seq (60000,28), X_test_seq (10000,28), values in [0, pi]
+
+===============================================================================
+ STEP 8 — REPRODUCIBILITY HABITS (every session)
+===============================================================================
+ * Keep everything under ~/neuroagent_qrc (persistent). Never rely on /tmp.
+ * Always run inside the neuroqrc env, never top-level /opt/conda pip.
+ * Commit requirements_data.txt and data/manifest.json so a judge can re-run.
+ * Fix all date ranges + SEED in config/data_config.py (single source of truth).
+
+===============================================================================
+ LATER (Phase 3, NOT NOW) — ENABLING QUANTUM JOBS
+===============================================================================
+ When we move from data to reservoir simulation/hardware:
+   * Add quantum-jobs support to the env:   qbraid jobs add neuroqrc
+   * Install the SDK:  python -m pip install qbraid qiskit qiskit-ibm-runtime
+   * List backends:    qbraid devices
+   * Submit/track:     qbraid jobs ...     (GPU statevector first, IBM QPU for validation)
+ This is a forward pointer only — the data stage above is fully classical.
+===============================================================================

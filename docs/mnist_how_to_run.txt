@@ -1,0 +1,47 @@
+================================================================================
+HOW TO RUN — MNIST (Reservoir Expressivity Benchmark)
+NeuroAgent QRC pipeline
+================================================================================
+Run from repo root; conda activate qnn_env.
+
+WHAT THIS TRACK DOES
+  Treats each 28x28 digit as a 28-step temporal sequence (row sums in [0,pi]) and
+  uses the reservoir as a feature map for 10-class classification. It validates
+  reservoir CAPACITY/expressivity, separate from the forecasting tracks.
+
+COMPUTE NOTE
+  This is the heavy track: the density-matrix reservoir runs PER SAMPLE (a 28-step
+  simulation each). Always prototype with --limit (e.g. 2000 per split) before
+  attempting the full 70,000.
+
+--------------------------------------------------------------------------------
+PIPELINE (run in this order)
+--------------------------------------------------------------------------------
+1. FETCH (torch-free IDX download + numpy parse)
+   python data\03_fetch_mnist.py
+   -> data\mnist_seq.npz   (X_train_seq 60000x28, X_test_seq 10000x28, labels)
+
+2. ENCODE  (no preprocess/validate stage needed — fetch already scales to [0,pi])
+   python encoding\01_angle_encode.py
+   -> data\processed\encoded_circuits.npz   (mnist_train_angles / mnist_test_angles)
+
+3. RESERVOIR (per-sequence; last-step <Z_i> is each image's representation)
+   python reservoir\01_ising_reservoir.py --dataset mnist --limit 2000
+   -> data\processed\reservoir_features_mnist.npz  (X_train, y_train, X_test, y_test)
+
+4. POLY EXPAND
+   python reservoir\06_poly_expand.py --in reservoir_features_mnist.npz
+
+5. CLASSIFICATION READOUT  *** NOT YET BUILT ***
+   Planned: training\03_classify_readout.py — ridge/softmax on the last-step
+   features -> 10 classes, reporting accuracy and confusion matrix, vs a
+   majority-class baseline and a raw-pixel logistic-regression reference.
+   (Tell me to build it when you reach this step.)
+
+--------------------------------------------------------------------------------
+HOW TO READ THE RESULTS (once step 5 exists)
+--------------------------------------------------------------------------------
+  accuracy        fraction of test digits classified correctly (higher better).
+  baselines       majority-class (~11%) and raw-pixel logistic regression.
+  The point is not to beat CNNs but to show the fixed quantum reservoir produces
+  linearly-separable features well above the trivial baseline at small qubit count.

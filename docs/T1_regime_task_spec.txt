@@ -1,0 +1,183 @@
+===============================================================================
+T1 — VOLATILITY REGIME-CHANGE TASK SPECIFICATION  (pre-registered)
+Date: 2026-06-11    Track 1: Financial Volatility Prediction
+Status: DRAFT FOR SIGN-OFF (no modelling starts until this is approved)
+===============================================================================
+
+PURPOSE OF THIS DOCUMENT
+  Pin down EXACTLY what we are predicting, on what data, against what baselines,
+  and what counts as success — BEFORE we model. This prevents moving the
+  goalposts to fit results. Once approved, these definitions are frozen.
+
+-------------------------------------------------------------------------------
+1. THE SCIENTIFIC QUESTION
+-------------------------------------------------------------------------------
+  The brief asks us to "detect volatility REGIME CHANGES and forecast TRANSITIONS
+  BEFORE they happen." Regime detection is a NONLINEAR classification problem,
+  which is exactly where our quantum-correlator advantage appeared on MNIST.
+
+  So Track 1 has TWO questions:
+    Q1 (scientific): Do the genuinely QUANTUM features (two-qubit correlators
+        <ZiZj>) beat their classical look-alike (<Zi><Zj>) at predicting the
+        next volatility regime? (This is the quantum-advantage test, paired on
+        the same reservoir — the MNIST method, now on finance.)
+    Q2 (practical): Does the QRC give an early, usable warning of a calm->
+        turbulent transition, better than standard baselines? (Risk-desk value.)
+
+-------------------------------------------------------------------------------
+2. DATA (already on disk — real S&P 500)
+-------------------------------------------------------------------------------
+  - Monthly log realized volatility (logRV), S&P 500, Jan 1950 - Dec 2017
+    (816 months). Splits as in the proposal: TRAIN = 1950-Sep 2000 (609 months),
+    TEST = Oct 2000 - Dec 2017 (~207 months).
+  - Exogenous channels available as reservoir inputs: returns (ret), downside
+    semivariance (dsemi), realized skewness (rskew).
+  - CAUSALITY RULE: every feature used to predict month t+1 uses ONLY data from
+    months <= t. No future information ever enters a feature. (No look-ahead.)
+
+-------------------------------------------------------------------------------
+3. REGIME LABEL (the ground-truth definition)
+-------------------------------------------------------------------------------
+  We label each month as CALM (0) or TURBULENT (1). Binary, because the brief is
+  about calm-vs-chaotic.
+
+  PRIMARY DEFINITION (simple, reproducible, no leakage):
+    - Threshold theta = the 70th percentile of logRV computed on the TRAINING
+      months ONLY (fixed number, never recomputed on test).
+    - Regime_t = TURBULENT if logRV_t > theta, else CALM.
+    - Using the TRAIN-only threshold means ~30% of train months are "turbulent";
+      the test period is then labelled with that same fixed bar (no leakage).
+
+  PERSISTENCE / ANTI-CHATTER (to make regimes meaningful, not 1-month flicker):
+    - We will additionally report a HYSTERESIS variant: enter TURBULENT when
+      logRV crosses an upper bar (e.g. 75th pct), exit only when it drops below a
+      lower bar (e.g. 60th pct). This removes trivial back-and-forth near theta.
+
+  PRE-SPECIFIED ROBUSTNESS CHECKS (decided now, so they are not cherry-picked):
+    - Threshold sensitivity: repeat at the 60th, 70th, 80th train percentiles.
+    - Smoothing sensitivity: repeat with a causal trailing-3-month mean of logRV
+      before thresholding.
+    We report the primary, and show the conclusion is stable across these.
+
+-------------------------------------------------------------------------------
+4. PREDICTION TARGETS
+-------------------------------------------------------------------------------
+  TASK A — NEXT-MONTH REGIME (primary; this is the quantum-advantage test)
+    From the reservoir state at month t (driven by logRV + exogenous history up
+    to t), predict Regime_{t+1} in {calm, turbulent}.
+    This is a clean one-step-ahead classification. The interesting cases are the
+    TRANSITION months (where Regime_{t+1} != Regime_t) -- we evaluate those
+    separately (Section 7).
+
+  TASK B — EARLY WARNING OF A CALM->TURBULENT ONSET (headline, practical)
+    Define an ONSET at month t* as: Regime_{t*-1}=calm AND Regime_{t*}=turbulent.
+    Target: at each calm month t, predict whether an onset occurs within the next
+    H months (H = 3 by default). A positive prediction = an early-warning flag.
+    This is the literal "forecast the transition before it happens" task, and it
+    is what a risk desk uses. LEAD TIME and FALSE ALARMS are the metrics.
+
+  (Task A gives the rigorous paired quantum-vs-classical claim; Task B gives the
+   stakeholder-facing early-warning claim. We do A first, then B.)
+
+-------------------------------------------------------------------------------
+5. MODELS COMPARED
+-------------------------------------------------------------------------------
+  All driven by the SAME ESP-valid reservoir (measure ESP first; only use an
+  operating point with ESP < 0.10), all-timestep readout, inputs = logRV +
+  exogenous channels.
+
+    M0  Persistence baseline: predict next regime = current regime.
+        (Strong, because regimes persist -- this is the bar to beat.)
+    M1  Climatology / base-rate baseline: always predict the majority class
+        (sanity floor).
+    M2  Classical logistic regression on HAR-style features (logRV lags).
+        (The standard classical model.)
+    M3  QRC + CLASSICAL readout (surrogate features <Zi><Zj>) -> logistic.
+    M4  QRC + QUANTUM readout (correlators <ZiZj>) -> logistic.
+
+  THE QUANTUM-ADVANTAGE TEST is the PAIRED comparison M4 vs M3 (same reservoir,
+  same images-of-history, only the readout differs) -- exactly the MNIST method.
+  The PRACTICAL TEST is M4 vs M0/M2.
+
+-------------------------------------------------------------------------------
+6. PROTOCOL (no leakage, no p-hacking -- our locked rules)
+-------------------------------------------------------------------------------
+  - Threshold theta and all normalisation stats come from TRAIN only.
+  - Hyper-parameters (reservoir g, M, lags; classifier regularisation; decision
+    threshold) are chosen by 4-fold expanding-window CROSS-VALIDATION on TRAIN.
+    The TEST set is touched once, at the end, for the final reported numbers.
+  - ESP is measured for the chosen operating point and must be valid (<0.10).
+  - Class imbalance is handled by reporting BALANCED metrics (below) and by
+    choosing the decision threshold on the validation folds, not on test.
+
+-------------------------------------------------------------------------------
+7. METRICS (precise definitions)
+-------------------------------------------------------------------------------
+  TASK A (next-month regime):
+    - Accuracy, and BALANCED ACCURACY (mean of calm-recall and turbulent-recall)
+      -- balanced accuracy is primary because the classes are imbalanced.
+    - Macro-F1.
+    - TRANSITION RECALL: of the test months that are true transitions
+      (Regime_{t+1} != Regime_t), the fraction the model predicts correctly.
+      (This is "did we catch the change?")
+    - FALSE-ALARM RATE: of predicted transitions, the fraction that were not
+      real transitions.
+    - PAIRED quantum-vs-classical: McNemar test on M4 vs M3 (p-value).
+
+  TASK B (early warning, calm->turbulent within H):
+    - HIT RATE (recall of onsets): fraction of true onsets flagged in advance.
+    - FALSE-ALARM RATE: fraction of flags not followed by an onset within H.
+    - MEAN LEAD TIME: for caught onsets, average months between the first flag
+      and the onset month t*.
+    - PR-AUC (precision-recall area), appropriate for rare positives.
+
+  Everything is reported for M4 (quantum) AND the baselines M0/M2/M3 side by side.
+
+-------------------------------------------------------------------------------
+8. PRE-REGISTERED SUCCESS CRITERIA (what we will claim, and when)
+-------------------------------------------------------------------------------
+  C1 (quantum advantage, scientific): M4 beats M3 on balanced accuracy / macro-F1
+     with McNemar p < 0.05 on the paired comparison. -> "Quantum correlators
+     provide a statistically significant advantage on the nonlinear volatility-
+     regime task." (This is the result we most want -- quantum advantage on
+     FINANCE, mirroring MNIST.)
+  C2 (practical, Task A): M4 beats persistence (M0) and logistic (M2) on balanced
+     accuracy AND transition recall. -> "QRC detects regime better than standard
+     baselines."
+  C3 (early warning, Task B): M4 achieves positive mean lead time with a
+     false-alarm rate at or below the logistic baseline at matched hit rate.
+     -> "QRC gives usable early warning of volatility onsets."
+
+  If C1 fails but C2/C3 hold: honest claim is "QRC matches/ beats classical
+  baselines on regime detection, but the advantage is structural, not from
+  quantum correlators" (same shape as our continuous-forecast finding). Either
+  outcome is reportable; we do not move the bar after seeing results.
+
+-------------------------------------------------------------------------------
+9. DELIVERABLES (when we build)
+-------------------------------------------------------------------------------
+  T1_02_regime_labels.py  -- builds CALM/TURBULENT labels per the rules above.
+  T1_03_regime_baselines.py -- M0/M1/M2 baselines + metrics.
+  T1_04_regime_qrc.py     -- M3/M4 reservoir detector + paired McNemar + Task B.
+  Each writes its companion *_xai.txt. Results recorded against this spec.
+
+-------------------------------------------------------------------------------
+10. DECISIONS TO CONFIRM BEFORE WE CODE (your sign-off)
+-------------------------------------------------------------------------------
+  D1. Regime = BINARY calm/turbulent (recommended), or 3-state calm/normal/
+      turbulent? (Binary is simpler and matches the brief; recommend binary.)
+  D2. Primary threshold = 70th train percentile? (recommend yes, with 60/80
+      robustness.)
+  D3. Use the HYSTERESIS persistence rule as primary label, or the plain
+      threshold as primary with hysteresis as a variant? (recommend: plain
+      threshold primary, hysteresis reported alongside.)
+  D4. Early-warning horizon H = 3 months? (recommend yes; cheap to also show H=1,6.)
+  D5. Keep the SAME 609/207 train/test split? (recommend yes -- consistency with
+      the continuous-forecast result and the proposal.)
+
+  Tell me D1-D5 (or "all recommended") and the spec is frozen; then the first
+  build step is T1_02_regime_labels.py -- just the labels, which we can eyeball
+  against known history (2008, 2011, 2015-16) before any modelling.
+===============================================================================
+END
+===============================================================================

@@ -1,0 +1,31 @@
+timestamp,run_id,script,device,device_id,item,job_id,event,attempt,wall_s,shots,error
+2026-06-26T13:36:36+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,44,,submitted,1,,4000,
+2026-06-26T13:36:39+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,45,,submitted,1,,4000,
+2026-06-26T13:36:39+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,41,,submitted,1,,4000,
+2026-06-26T13:36:40+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,40,,submitted,1,,4000,
+2026-06-26T13:36:43+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,47,,submitted,1,,4000,
+2026-06-26T13:36:43+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,43,,submitted,1,,4000,
+2026-06-26T13:36:43+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,46,,submitted,1,,4000,
+2026-06-26T13:36:44+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,42,,submitted,1,,4000,
+2026-06-26T13:52:40+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,44,,failed,1,,,Failed to create job: Shot count 4000 exceeds the maximum of 2000 for device qbraid:qbraid:sim:qir-sv.
+2026-06-26T13:53:31+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,48,,submitted,1,,4000,
+2026-06-26T13:53:34+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,41,,failed,1,,,Failed to create job: Shot count 4000 exceeds the maximum of 2000 for device qbraid:qbraid:sim:qir-sv.
+2026-06-26T13:53:38+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,45,,failed,1,,,Failed to create job: Shot count 4000 exceeds the maximum of 2000 for device qbraid:qbraid:sim:qir-sv.
+2026-06-26T13:53:45+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,40,,failed,1,,,Failed to create job: Shot count 4000 exceeds the maximum of 2000 for device qbraid:qbraid:sim:qir-sv.
+2026-06-26T13:54:17+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,49,,submitted,1,,4000,
+2026-06-26T13:54:21+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,50,,submitted,1,,4000,
+2026-06-26T13:54:27+00:00,20260626T133351_2c22Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,51,,submitted,1,,4000,
+2026-06-26T23:46:16+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,45,,submitted,1,,4000,
+2026-06-26T23:46:18+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,41,,submitted,1,,4000,
+2026-06-26T23:46:18+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,42,,submitted,1,,4000,
+2026-06-26T23:46:18+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,46,,submitted,1,,4000,
+2026-06-26T23:46:25+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,40,,submitted,1,,4000,
+2026-06-26T23:46:27+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,43,,submitted,1,,4000,
+2026-06-26T23:46:27+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,47,,submitted,1,,4000,
+2026-06-26T23:46:28+00:00,20260626T234513_8698Z,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,44,,submitted,1,,4000,
+2026-06-27T09:19:44+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,40,,submitted,1,,2000,
+2026-06-27T09:21:20+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,41,,submitted,1,,2000,
+2026-06-27T09:22:47+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,42,,submitted,1,,2000,
+2026-06-27T12:19:38+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,43,,submitted,1,,2000,
+2026-06-27T12:20:58+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,44,,submitted,1,,2000,
+2026-06-27T12:22:37+00:00,20260627T091724_e75aZ,qbraid_qubit_ladder,qbraidqir,qbraid:qbraid:sim:qir-sv,45,,submitted,1,,2000,

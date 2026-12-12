@@ -1,0 +1,10 @@
+qrc_bestprep_05_daily v1.1.3 -- run 2026-06-25 18:03:18
+WHAT: daily-stream reservoir. Trailing-L-day signed returns injected step-by-step
+  (per-step reset) into the reservoir; month-end features -> boost + noise-null.
+GRID: d=[4] windows=[44] R=1 g=[1.5] seed=42 on v3 daily_ret
+RESULTS:
+  d=4 L=44 R=1 g=1.5: ColDS=? ColDSB=0.2010 -> 8-seed 0.2010
+WALLS: floor=0.2373 HAR=0.3209 ESN=0.308 Li=0.2198 target=0.18
+READ: ColDS below 0.2373 = the reservoir extracted intra-month structure the monthly
+  model cannot; that is the signal worth ensembling + 8-seeding. Else an honest negative.
+ARTIFACTS: runs/bestprep05_*; ledger bestprep05_ledger.jsonl; experiments_log.csv phase=bestprep05_daily

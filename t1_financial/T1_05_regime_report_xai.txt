@@ -1,0 +1,81 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  T1 regime report (final verdict)
+script : T1_05_regime_report.py
+run at : 2026-06-11 06:47 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: QRC does not yet beat the classical baselines on this operating point; honest negative/Inconclusive result.
+
+  PRACTICAL USE (why this matters in the real world):
+    The consolidated Track-1 regime result: whether the QRC (and specifically its quantum correlations) detect volatility regime change and give early warning better than standard classical models a risk desk would use.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : Quantum correlators add value on nonlinear regime detection.
+    EVIDENCE : M4 bal 0.744 vs M3 0.749, McNemar p=1.
+    VERDICT  : C1 not met (see headline)
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Combine baselines + QRC, evaluate pre-registered criteria, produce comparison + timeline.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  baselines             : T1_regime_baselines.json
+  qrc                   : T1_regime_qrc.json
+  operating_point       : {'exog': ['ret', 'dsemi'], 'L_rv': 3, 'L_ex': 1, 'M': 4, 'g': 1.4, 'tau': 0.25, 'N': 9, 'esp': 0.08452732848268765, 'esp_valid': True}
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Assemble Task A (M0..M4) and Task B (logistic/M3/M4) metrics side by side.
+  - Evaluate C1 (M4>M3 & McNemar<0.05), C2 (M4 beats classical baselines on bal-acc & transition recall), C3 (M4 early-warning lead > logistic at <= false alarm).
+  - Draw model-comparison bars and the actual-vs-predicted regime timeline.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\T1_regime_verdict.json: verdict + full tables
+  C:\Users\milan\code\neuroagent_qrc\data\processed\figures\figT1_regime_models.png: model comparison
+  C:\Users\milan\code\neuroagent_qrc\data\processed\figures\figT1_regime_timeline.png: regime timeline
+  T1_05_regime_report_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+TASK A:
+  M0_persistence   bal 0.752 trec 0.000 far 0.000 F1 0.752
+  M1_majority      bal 0.500 trec 0.510 far 0.745 F1 0.338
+  M2_logistic      bal 0.758 trec 0.157 far 0.467 F1 0.757
+  M3_surrogate     bal 0.749 trec 0.451 far 0.511 F1 0.747
+  M4_quantum       bal 0.744 trec 0.471 far 0.520 F1 0.742
+  McNemar p (M4 vs M3) = 1
+CRITERIA: C1=False  C2=False  C3=False
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - QRC does not yet beat the classical baselines on this operating point; honest negative/Inconclusive result.
+  - C1 is the scientific prize: quantum correlators beating their surrogate on a FINANCE task (mirroring the MNIST result).
+  - C2/C3 are the practical claims: usefully better regime calls and earlier warnings than the classical baselines.
+  - If only C2/C3 hold, the win is structural (exogenous inputs via the reservoir); if none hold, we report it honestly and the continuous-forecast result remains our locked T1 deliverable.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - bal=balanced accuracy, trec=transition recall, far=false-alarm rate.
+  - C1/C2/C3 = the success criteria fixed in the task spec before modelling.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Single operating point + single label threshold; pre-registered robustness (60/80, hysteresis, smoothing) is a follow-up. Density-matrix engine; 15-20 qubits need qBraid.

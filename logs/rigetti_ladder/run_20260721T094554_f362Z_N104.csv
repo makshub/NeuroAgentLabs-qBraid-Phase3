@@ -1,0 +1,17 @@
+run_id,N,module_idx,module_Q,job_id,z_rms,cost_credits,exec_ms,status
+20260721T094554_f362Z,104,0,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3fdddc1c569a708aef66,0.2371,10.937000000000001,54,OK
+20260721T094554_f362Z,104,1,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3ff0dc1c569a708aef6b,0.1667,11.417599999999998,57,OK
+20260721T094554_f362Z,104,2,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f4002dc1c569a708aef6f,0.1017,10.793199999999999,53,OK
+20260721T094554_f362Z,104,3,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f4015dc1c569a708aef73,0.1664,11.2436,56,OK
+20260721T094554_f362Z,104,4,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f4028dc1c569a708aef77,0.2258,10.893400000000002,54,OK
+20260721T094554_f362Z,104,5,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f403bdc1c569a708aef7b,0.2215,11.4552,57,OK
+20260721T094554_f362Z,104,6,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f404ddc1c569a708aef7f,0.2278,10.8304,54,OK
+20260721T094554_f362Z,104,7,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f4194dc1c569a708aef92,0.2434,11.041,55,OK
+20260721T094554_f362Z,104,8,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f41a7dc1c569a708aef96,0.2865,11.2844,56,OK
+20260721T094554_f362Z,104,9,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f41badc1c569a708aef9a,0.3523,10.989,54,OK
+20260721T094554_f362Z,104,10,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f41cddc1c569a708aef9e,0.1987,12.4848,62,OK
+20260721T094554_f362Z,104,11,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f41e0dc1c569a708aefa2,0.206,10.7066,53,OK
+20260721T094554_f362Z,104,12,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f41f2dc1c569a708aefa6,0.2812,11.1272,55,OK
+
+AGGREGATE,N,modules_ok,z_rms_mean,total_cost_credits,shots,L
+,104,13,0.2243,145.2,100,3

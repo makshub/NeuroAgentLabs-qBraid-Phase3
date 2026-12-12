@@ -1,0 +1,15 @@
+qrc_bestprep_02_rcx_multi v1.2.1 -- run 2026-06-24 23:04:11
+WHAT: step 1 PLUS Li's biggest lever -- exogenous MACRO force-injected INTO the reservoir
+  (the nonlinear RCX test), multi-scale, at the same matched iso-D=64 cells as step 1.
+PARAMS: g=1.5 tau=0.3 K=600 seed=42 multiscale=True no_macro=False
+SPLIT: load_task, train=569 test=206
+FORWARD-SELECTED (classical): ['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12', 'ret', 'RVlag3', 'RVa']
+MACRO ADMITTED BY LINEAR SELECTION: NONE
+RESULTS:
+  d=2 D=64: Col1=0.2373 Col2=0.2875 Col3=0.2978 Col4=0.2485 -> NO_UTILITY -- reservoir does not beat the classical floor here
+  d=4 D=64: Col1=0.2373 Col2=0.2987 Col3=0.3011 Col4=0.2384 -> NO_UTILITY -- reservoir does not beat the classical floor here
+READ: Col3 here injects a macro channel that step 1 never saw. If Col3/Col4 drop below
+  step 1's numbers, macro helps NONLINEARLY (Li's lever transfers). If they match step 1,
+  macro does not transfer even through the reservoir -- an honest negative. The hoped-for
+  >12% improvement is the hypothesis under test here, NOT a guarantee. 8-seed CI before any claim.
+LOGGED: 8 rows appended to experiments_log.csv (phase=bestprep02_rcx)

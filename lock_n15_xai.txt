@@ -1,0 +1,69 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  15-qubit ESP operating-point lock (B2 statevector)
+script : lock_n15.py
+run at : 2026-06-12 01:37 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: 15-qubit operating point LOCKED: g=1.4, tau=0.45 gives ESP max-diff 0.072 (<0.10) at N=15 (input=5, memory=10). The reservoir has valid fading memory at the brief's largest required size, on CPU via B2.
+
+  PRACTICAL USE (why this matters in the real world):
+    The brief requires demonstrating across qubit counts 5/10/15. The density engine cannot reach 15; this locks an ESP-valid B2 statevector reservoir at N=15 so the 15-qubit demonstration uses physics with real fading memory.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : valid echo-state property at N=15 on CPU.
+    EVIDENCE : best ESP max-diff 0.072 at g=1.4, tau=0.45.
+    VERDICT  : locked
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Find an ESP-valid (g, tau) for the 15-qubit reservoir.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  N                     : 15
+  input qubits          : 5
+  memory qubits         : 10
+  Kesp                  : 150
+  drive_len             : 120
+  points                : [(2.0, 0.25), (1.4, 0.45), (1.7, 0.35)]
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - For each promising (g, tau): B2-averaged features from |0..0> vs |1..1> under the same drive; max post-washout divergence (<0.10 = valid). Saved incrementally.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  lock_n15_results.json : per-point ESP results (resume)
+  lock_n15_xai.txt      : this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  g    tau   ESPmaxdiff  valid
+  2.0  0.25  0.286       no
+  1.4  0.45  0.072       VALID
+  1.7  0.35  0.091       VALID
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - 15-qubit operating point LOCKED: g=1.4, tau=0.45 gives ESP max-diff 0.072 (<0.10) at N=15 (input=5, memory=10). The reservoir has valid fading memory at the brief's largest required size, on CPU via B2.
+  - ESP weakens with qubit count, so N=15 needs a stronger field (higher g) or longer step (higher tau) than the small-N reservoirs.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - B2 features carry 1/sqrt(K) noise; the ESP probe uses Kesp trajectories.
+  - input/memory split chosen for the demo; T1 science stays on the density engine.

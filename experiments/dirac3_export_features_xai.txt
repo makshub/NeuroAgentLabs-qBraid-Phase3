@@ -1,0 +1,47 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Dirac-3 feature export -- real daily-stream reservoir features
+script : dirac3_export_features.py
+run at : 2026-06-26 02:09 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Dump the real daily-stream reservoir feature matrix + readout state into one npz so dirac3_sparse_readout.py can test a best-subset (Dirac-3) readout faithfully.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+data/processed/sp500_clean_v3.npz; d=2 Q=9 g=1.5 tau=0.3 L=22; local engine K=4000
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+mirrors cloud_qrc.daily_qlike state-build (load_prep, build_split_target, load_daily, per-month high-K local features); saves pool+y_fit+masks+fit_norm+rv_true+mult+months.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+data\processed\dirac3_features_d2Q9_probe.npz
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+pool 816x45; 5 months; 569tr/206te; base F=45
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+Base F is small (no over-fit at ~569 months), so feed this to dirac3_sparse_readout.py --expand pairwise to build the rich readout where best-subset selection (and Dirac-3) matters.
+
+------------------------------------------------------------------------------
+7. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Local exact engine -- reproducible, no cloud/credits.
+  - Faithful by construction: same state calls as cloud_qrc.daily_qlike.

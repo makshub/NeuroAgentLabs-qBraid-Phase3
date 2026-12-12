@@ -1,0 +1,89 @@
+{
+  "exog": "sp500_exog.npz:ret+dsemi",
+  "null_control": false,
+  "exog_lag": 0,
+  "channels": [
+    "ret",
+    "dsemi"
+  ],
+  "n_chan": 2,
+  "exog_npz": "data/processed/sp500_exog.npz",
+  "exog_keys": "ret,dsemi",
+  "best_mv_significant": false,
+  "best_mv_significant_onesided": false,
+  "config": {
+    "L_rv": 3,
+    "L_ex": 1,
+    "M": 4,
+    "N_uni": 7,
+    "N_mv": 9,
+    "g": 1.4,
+    "tau": 0.25
+  },
+  "har_qlike": 0.3173670119834307,
+  "rows": {
+    "HAR (univariate)": {
+      "qlike": 0.3173670119834307,
+      "ci": [
+        0.20725070734758377,
+        0.46579544775349024
+      ]
+    },
+    "QRC univariate (RV)": {
+      "qlike": 0.33931809258476164,
+      "ci": [
+        0.21357388584223597,
+        0.530440027868466
+      ],
+      "gap": 0.021951080601331035,
+      "gap_ci": [
+        -0.021236018514530424,
+        0.09442906371127514
+      ],
+      "dm_p": 0.4208076306930504,
+      "gap_ci_1s_upper": 0.07976318555249466
+    },
+    "QRC multivar poly": {
+      "qlike": 0.3111048747668908,
+      "ci": [
+        0.19041211710568373,
+        0.485886634734884
+      ],
+      "gap": -0.006262137216539843,
+      "gap_ci": [
+        -0.05134448257198372,
+        0.05353665553274104
+      ],
+      "dm_p": 0.7970932315955559,
+      "gap_ci_1s_upper": 0.04191610837324096
+    },
+    "QRC multivar CORR (cross)": {
+      "qlike": 0.351622313511474,
+      "ci": [
+        0.19714996019911624,
+        0.586345038104297
+      ],
+      "gap": 0.03425530152804334,
+      "gap_ci": [
+        -0.04889241625223996,
+        0.15284454478596726
+      ],
+      "dm_p": 0.5087413030579417,
+      "gap_ci_1s_upper": 0.13311278304657534
+    }
+  },
+  "cross_correlator_lift": -0.04051743874458319,
+  "multivariate_vs_univariate_lift": 0.02821321781787084,
+  "best_multivariate": "QRC multivar poly",
+  "best_mv_standing": {
+    "qlike": 0.3111048747668908,
+    "har_qlike": 0.3173670119834307,
+    "li_target": 0.29197765102475626,
+    "vs_har_pct": 1.973153157098393,
+    "vs_li_pct": -6.550920481414786,
+    "gap_to_li_pct": 6.550920481414786,
+    "status": "beats HAR",
+    "vs_persistence_pct": 17.034693530336167,
+    "vs_train_mean_pct": 65.56245546359675
+  }
+}

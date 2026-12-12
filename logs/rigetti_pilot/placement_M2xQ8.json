@@ -1,0 +1,41 @@
+{
+  "device": "rigetti:rigetti:qpu:cepheus-1-108q",
+  "created": "2026-07-22T04:38:34+00:00",
+  "calibration_timestamp": "None",
+  "source": "sdk",
+  "stale_hours_contract": 48,
+  "modules": 2,
+  "module_Q": 8,
+  "chains": [
+    {
+      "qubits": [
+        0,
+        1,
+        10,
+        11,
+        2,
+        3,
+        4,
+        13
+      ],
+      "cost": 0.223
+    },
+    {
+      "qubits": [
+        9,
+        18,
+        27,
+        36,
+        37,
+        38,
+        29,
+        20
+      ],
+      "cost": 0.223
+    }
+  ],
+  "dead_qubits": [
+    8
+  ],
+  "notes": "FAQ: native set changes over time; refresh placement if older than the contract."
+}

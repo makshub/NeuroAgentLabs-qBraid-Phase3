@@ -1,0 +1,83 @@
+{
+  "config": {
+    "targets": "64,256",
+    "d_list": "2,4",
+    "g": 1.5,
+    "tau": 0.3,
+    "K": 600,
+    "lags": 3,
+    "seed": 42,
+    "max_minutes": 30.0,
+    "include_4096": false,
+    "n_probe": 3,
+    "four_col": true
+  },
+  "har_locked": 0.3209327251673084,
+  "persistence": 0.37498189062996584,
+  "rows": [
+    {
+      "D": 64,
+      "d": 2,
+      "Q": 6,
+      "F": 21,
+      "q_har": 0.3187,
+      "q_res_raw": 0.4413,
+      "q_res_har": 0.3075,
+      "q_hybrid": 0.3148,
+      "hybrid_src": "parallel",
+      "hybrid_helps": true,
+      "verdict": "GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.",
+      "mechanism": "HARh<raw: reservoir benefits from classical HAR-horizon priors.",
+      "proj_min": 0.7,
+      "status": "ran"
+    },
+    {
+      "D": 64,
+      "d": 4,
+      "Q": 3,
+      "F": 12,
+      "q_har": 0.3187,
+      "q_res_raw": 0.3381,
+      "q_res_har": null,
+      "q_hybrid": 0.3155,
+      "hybrid_src": "raw(fallback:no-memory-for-parallel)",
+      "hybrid_helps": true,
+      "verdict": "GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.",
+      "mechanism": "Col3 unavailable (n_input=3 leaves no memory qubit at this Q).",
+      "proj_min": 0.8,
+      "status": "ran"
+    },
+    {
+      "D": 256,
+      "d": 2,
+      "Q": 8,
+      "F": 36,
+      "q_har": 0.3187,
+      "q_res_raw": 0.3635,
+      "q_res_har": 0.3195,
+      "q_hybrid": 0.3168,
+      "hybrid_src": "parallel",
+      "hybrid_helps": true,
+      "verdict": "GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.",
+      "mechanism": "HARh<raw: reservoir benefits from classical HAR-horizon priors.",
+      "proj_min": 7.1,
+      "status": "ran"
+    },
+    {
+      "D": 256,
+      "d": 4,
+      "Q": 4,
+      "F": 18,
+      "q_har": 0.3187,
+      "q_res_raw": 0.3456,
+      "q_res_har": 0.3204,
+      "q_hybrid": 0.3166,
+      "hybrid_src": "parallel",
+      "hybrid_helps": true,
+      "verdict": "GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.",
+      "mechanism": "HARh<raw: reservoir benefits from classical HAR-horizon priors.",
+      "proj_min": 5.2,
+      "status": "ran"
+    }
+  ]
+}

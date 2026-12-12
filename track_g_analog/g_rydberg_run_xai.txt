@@ -1,0 +1,56 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Analog neutral-atom reservoir on S&P 500 RV (Track G, emulator)
+script : g_rydberg_run.py
+run at : 2026-06-29 07:56 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: best colDSB 0.2350 at lam=1.0 (vs HAR -26.8%).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Prototype the Kornjaca 2024 analog QRC on our task, comparable to the digital reservoir (same prep, readout, metric).
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  n_atoms               : 8
+  geometry              : chain
+  delta_max             : 6.283185307179586
+  lam                   : [1.0]
+  n_probe               : 1
+  L                     : 22
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Global-detuning encoding of the trailing-L-day window (Kornjaca 2024).
+  - Evolve the Rydberg array; read <n_i> + <n_i n_j>; score colDSB via the shared readout.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  logs/scaling_ladder.csv: row under device rydberg:emulator
+  logs/g_rydberg_run.jsonl: per-run results
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  lam    QLIKE    vsHAR%   F
+  1.0    0.2350   -26.8   36
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Comparable to the digital reservoir on identical data/metric.
+  - Emulator is the noiseless reference; Aquila is the hardware swap.
+  - lam-scan is inspection only; validation-select before a headline.

@@ -1,0 +1,23 @@
+device_id,name,type,num_qubits,status,queue_depth,provider,perTask,perShot,perMinute,free,target_program_type
+aws:quera:qpu:aquila,Aquila,QPU,256,ONLINE,0,quera,30.0,1.0,0.0,False,
+rigetti:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q,QPU,107,ONLINE,0,rigetti,0.0,0.0,12000.0,False,"['qasm2', 'qasm3']"
+aws:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q (AWS),QPU,107,ONLINE,6,rigetti,30.0,0.0425,0.0,False,qasm3
+azure:pasqal:qpu:fresnel,Fresnel,QPU,100,OFFLINE,0,pasqal,0.0,0.0,500.0,False,
+aws:iqm:qpu:emerald,Emerald,QPU,54,ONLINE,0,iqm,30.0,0.16,0.0,False,qasm3
+azure:ionq:qpu:forte-1,Forte 1 (Azure),QPU,36,OFFLINE,0,ionq,,,,False,qasm3
+aws:ionq:qpu:forte-1,Forte 1 (AWS),QPU,36,OFFLINE,0,ionq,30.0,8.0,0.0,False,qasm3
+aws:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (AWS),QPU,36,ONLINE,1,ionq,30.0,8.0,0.0,False,qasm3
+azure:rigetti:qpu:cepheus-1-36q,Cepheus-1-36Q,QPU,36,OFFLINE,0,rigetti,0.0,0.0,12000.0,False,
+azure:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (Azure),QPU,36,OFFLINE,0,ionq,,,,False,qasm3
+aws:iqm:qpu:garnet,Garnet,QPU,20,ONLINE,1,iqm,30.0,0.145,0.0,False,qasm3
+aws:aqt:qpu:ibex-q1,IBEX Q1,QPU,12,UNAVAILABLE,5,aqt,30.0,2.35,0.0,False,qasm3
+azure:pasqal:sim:emu-tn,Emulator,SIM,100,OFFLINE,0,pasqal,0.0,0.0,25.0,False,
+azure:quantinuum:sim:h2-1e,H2-1 Emulator,SIM,56,OFFLINE,0,quantinuum,0.0,0.0,0.0,True,qasm2
+azure:quantinuum:sim:h2-1sc,H2-1 Syntax Checker,SIM,56,OFFLINE,0,quantinuum,0.0,0.0,0.0,True,qasm2
+aws:aws:sim:tn1,TN1,SIM,50,ONLINE,0,aws,0.0,0.0,27.5,False,qasm3
+aws:aws:sim:sv1,SV1,SIM,34,ONLINE,0,aws,0.0,0.0,7.5,False,qasm3
+qbraid:qbraid:sim:qir-sv,QIR Simulator,SIM,30,ONLINE,0,qbraid,0.0,0.0,0.0,True,"['qasm3', 'pyqir']"
+ionq:ionq:sim:simulator,Simulator,SIM,29,ONLINE,0,ionq,0.0,0.0,0.0,True,qasm3
+azure:ionq:sim:simulator,Simulator (Azure),SIM,29,OFFLINE,0,ionq,0.0,0.0,0.0,True,qasm3
+aws:aws:sim:dm1,DM1,SIM,17,ONLINE,0,aws,0.0,0.0,7.5,False,qasm3
+azure:rigetti:sim:qvm,QVM Simulator,SIM,,OFFLINE,0,rigetti,0.0,0.0,0.0,True,

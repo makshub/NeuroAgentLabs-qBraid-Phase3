@@ -1,0 +1,122 @@
+{
+  "config": {
+    "targets": "16,64,128,256,512",
+    "d_list": "2,4,8",
+    "g": 1.5,
+    "tau": 0.3,
+    "K": 600,
+    "lags": 3,
+    "seed": 42,
+    "max_minutes": 30.0,
+    "include_4096": false,
+    "n_probe": 3
+  },
+  "har_locked": 0.3209327251673084,
+  "persistence": 0.37498189062996584,
+  "rows": [
+    {
+      "D": 16,
+      "d": 2,
+      "Q": 4,
+      "F": 10,
+      "q_har": 0.3187,
+      "q_res": 0.4042,
+      "q_har_res": 0.3176,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 0.2,
+      "status": "ran"
+    },
+    {
+      "D": 64,
+      "d": 2,
+      "Q": 6,
+      "F": 21,
+      "q_har": 0.3187,
+      "q_res": 0.4413,
+      "q_har_res": 0.315,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 0.9,
+      "status": "ran"
+    },
+    {
+      "D": 64,
+      "d": 4,
+      "Q": 3,
+      "F": 12,
+      "q_har": 0.3187,
+      "q_res": 0.3381,
+      "q_har_res": 0.3155,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 0.5,
+      "status": "ran"
+    },
+    {
+      "D": 128,
+      "d": 2,
+      "Q": 7,
+      "F": 28,
+      "q_har": 0.3187,
+      "q_res": 0.39,
+      "q_har_res": 0.3226,
+      "winner": "har",
+      "reservoir_helps": false,
+      "proj_min": 2.7,
+      "status": "ran"
+    },
+    {
+      "D": 256,
+      "d": 2,
+      "Q": 8,
+      "F": 36,
+      "q_har": 0.3187,
+      "q_res": 0.3635,
+      "q_har_res": 0.3224,
+      "winner": "har",
+      "reservoir_helps": false,
+      "proj_min": 6.7,
+      "status": "ran"
+    },
+    {
+      "D": 256,
+      "d": 4,
+      "Q": 4,
+      "F": 18,
+      "q_har": 0.3187,
+      "q_res": 0.3456,
+      "q_har_res": 0.315,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 4.5,
+      "status": "ran"
+    },
+    {
+      "D": 512,
+      "d": 2,
+      "Q": 9,
+      "F": 45,
+      "q_har": 0.3187,
+      "q_res": 0.3615,
+      "q_har_res": 0.3185,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 12.9,
+      "status": "ran"
+    },
+    {
+      "D": 512,
+      "d": 8,
+      "Q": 3,
+      "F": 24,
+      "q_har": 0.3187,
+      "q_res": 0.3614,
+      "q_har_res": 0.3184,
+      "winner": "har+res",
+      "reservoir_helps": true,
+      "proj_min": 5.7,
+      "status": "ran"
+    }
+  ]
+}

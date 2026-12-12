@@ -1,0 +1,100 @@
+==============================================================================
+NeuroAgent QRC -- RECOMMENDED IMPROVEMENTS  (2026-06-10)
+Priority-ranked. Companion to results_06_10.txt.
+==============================================================================
+Two wins to harden: (A) push the volatility beat of HAR over the significance
+line; (B) widen and scale the MNIST quantum advantage. Then port to qBraid where
+both are expected to strengthen. Items are ordered by expected payoff per effort.
+
+------------------------------------------------------------------------------
+A. PUSH VOLATILITY TO SIGNIFICANCE  (closest to the line: pooled CI upper = +0.0026)
+------------------------------------------------------------------------------
+A1. MORE TEST DATA = MORE POWER (highest payoff, low effort).
+    The 206-point split has wide CIs purely from size. Extend the daily history
+    earlier (the 1950 vs 1957 start decision) and/or use more rolling windows with
+    a shorter step. The pooled CI is already touching zero; more windows alone may
+    cross it.
+A2. REPORT THE ONE-SIDED / 90% INTERVAL (zero effort, legitimate).
+    We hypothesized a priori that QRC would beat HAR, so a one-sided test is
+    defensible -- and the pooled gap clears it. Report both the two-sided 95% and
+    the one-sided 95% (or 90%) so the near-significant result is stated honestly
+    but not undersold.
+A3. ADD MORE EXOGENOUS CHANNELS (medium effort, high payoff).
+    Returns alone gave +0.043. Add realized range / realized skew, a rates series,
+    and (if allowed) VIX, each on its own input qubit. More structural signal HAR
+    cannot use -> larger, more stable lift. Reuse data/06_make_returns.py as the
+    template for each channel; feed via 08 --exog_npz.
+A4. ENSEMBLE THE MULTIVARIATE RESERVOIRS (medium effort).
+    Depth phase already showed ensembling reduces variance. Build an ensemble of
+    multivariate-poly reservoirs (vary tau, g, lags), CV-weighted -- variance
+    reduction tightens the gap CI even without new data.
+A5. TUNE THE MULTIVARIATE CONFIG (low effort).
+    Sweep L_rv in {2,3,4}, M in {4,5}, g in {1.5,2.0}, exog_lag in {0,1}. The
+    current point was the first that worked, not the tuned optimum. (Keep the
+    exog_lag=1 leakage-check result in the writeup as a robustness appendix.)
+
+------------------------------------------------------------------------------
+B. WIDEN & SCALE THE MNIST QUANTUM ADVANTAGE  (already significant; make it bigger)
+------------------------------------------------------------------------------
+B1. QUANTUM-LIFT-vs-N SCALING CURVE (highest payoff for the writeup).
+    The capacity probe predicts the <ZiZj> advantage grows with N. Run 07 at
+    N=6,7,8 (g unlocked to 1.5-2.0 makes N=8 feasible) and plot quantum lift vs N.
+    A rising curve is the single most compelling quantum-advantage figure we can
+    show, and it motivates the qBraid scale-up directly.
+B2. MORE IMAGES (low effort, more power).
+    Push to the full train set and a larger test set; McNemar is already p=1.4e-6
+    at 3000 test images, but a bigger margin with more N (B1) is the headline.
+B3. RICHER ENCODING (medium effort, raises the ceiling).
+    The 28-scalar-per-image reduction is lossy (one number per row). Feed more of
+    each row (e.g. column blocks -> several scalars per step on multiple input
+    qubits). Higher absolute accuracy leaves more headroom for the quantum gap.
+B4. PER-CLASS / CONFUSION DETAIL (low effort, interpretability).
+    Report which digits the correlators help most -- turns the single number into
+    an interpretable story about what nonlinear structure the quantum features capture.
+B5. MULTIPLE SEEDS (low effort, rigor).
+    Repeat over a few image subsamples; report mean +- sd of the quantum lift so the
+    advantage is shown to be subsample-independent.
+
+------------------------------------------------------------------------------
+C. PORT TO qBraid / IBM STATEVECTOR  (unlocks everything above at scale)
+------------------------------------------------------------------------------
+C1. The density-matrix engine is local and caps near 9 qubits (10q ~10-15 min).
+    Port qrc_engine to a statevector / trajectory backend on qBraid (or IBM) once
+    credits land. Keep the reset-and-write ESP scheme; statevector handles the
+    unitary step, with stochastic reset for fading memory.
+C2. Re-run the N-scaling studies (B1, and the ESP g-frontier) at N=10-20. Both the
+    MNIST quantum gap and the volatility structural edge are expected to grow.
+C3. Promote g=h/J to a first-class hyperparameter in qrc_config (it was hard-coded
+    at 1; we found g~1.5-2 unlocks higher-N ESP). Document the g x tau frontier.
+
+------------------------------------------------------------------------------
+D. UNIFY THE TWO STORIES  (research upside, speculative)
+------------------------------------------------------------------------------
+D1. Test whether cross-correlators <Z_rv . Z_exog> help on finance at LARGER N or
+    with a nonlinearly-interacting driver. Today they don't (volatility is near-
+    linear, classical poly wins). If a regime is found where they do, that is a
+    quantum advantage ON the financial task -- the strongest possible unification.
+D2. Find or construct a financial task with genuine nonlinear driver interaction
+    (e.g. regime-switching, options-implied vs realized) where correlators should,
+    by the capacity argument, add value.
+
+------------------------------------------------------------------------------
+E. RIGOR / WRITEUP HYGIENE  (cheap credibility)
+------------------------------------------------------------------------------
+E1. Reconcile HAR variants (log-HAR 0.3174 vs stored 0.3209); standardize on
+    log-HAR as the primary baseline and state it once, clearly.
+E2. Include the exog_lag=1 leakage-check result as a robustness line (confirms the
+    returns->next-month-RV timing is clean, not same-month mechanical leakage).
+E3. Report effect sizes WITH CIs everywhere; lead with the rolling/pooled evidence
+    for volatility (more powerful than the single frozen split).
+E4. Keep every claim tied to a baseline (persistence / HAR / Li target) -- already
+    the house style; maintain it in the final report.
+
+------------------------------------------------------------------------------
+SUGGESTED ORDER (next session)
+------------------------------------------------------------------------------
+   1. B1 MNIST quantum-lift-vs-N curve (N=6,7,8)  -- best writeup payoff, local-feasible
+   2. A3 + A5 add one exogenous channel + tune     -- aim to push volatility CI past 0
+   3. A1/A2 more windows + one-sided interval      -- state significance honestly
+   4. C1 qBraid port                               -- when credits arrive; then re-scale
+==============================================================================

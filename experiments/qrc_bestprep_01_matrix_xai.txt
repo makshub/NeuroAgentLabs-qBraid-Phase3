@@ -1,0 +1,14 @@
+qrc_bestprep_01_matrix v1.2.1 -- run 2026-06-24 23:02:44
+WHAT: qudit reservoir four-column matrix on the best data prep (clean RV + trading-day-
+  normalized target), at matched iso-D=64 cells (d2 Q6, d4 Q3). Multi-scale on Col3.
+PARAMS: g=1.5 tau=0.3 K=600 seed=42 multiscale=True
+SPLIT: load_task, train=569 test=206
+FORWARD-SELECTED: ['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12', 'ret', 'RVlag3', 'RVa']
+RESULTS:
+  d=2 D=64: Col1=0.2373 Col2=0.2879 Col3=0.2869 Col4=0.2447 -> NO_UTILITY -- reservoir does not beat the classical floor here
+  d=4 D=64: Col1=0.2373 Col2=0.2987 Col3=0.2987 Col4=0.2387 -> NO_UTILITY -- reservoir does not beat the classical floor here
+WALLS: floor(clean classical)=0.2373  HAR=0.3209  ESN=0.308  Li=0.2198
+READ: Col1 must reproduce ~0.2373 (harness check). Col3/Col4 below 0.2373 = the reservoir
+  earns its place; below 0.2198 = beats Li. Reservoir-alone (Col2/Col3) below 0.375 = a real
+  forecaster. Single-seed -> confirm with 8 seeds (42-49) before any claim.
+LOGGED: 8 rows appended to experiments_log.csv

@@ -1,0 +1,35 @@
+{
+  "volatility": {
+    "frozen": {
+      "qrc_qlike": 0.3111048747668908,
+      "har_qlike": 0.3173670119834307,
+      "gap": -0.006262137216539843,
+      "gap_ci95": [
+        -0.05099114473291397,
+        0.05029999901992215
+      ],
+      "gap_ci95_1s_upper": 0.04143926517296107,
+      "dm_p": 0.7970932315955559,
+      "ridge_alpha_cv": 10.0
+    },
+    "rolling": {
+      "windows": 6,
+      "qrc_wins": 4,
+      "qrc_mean": 0.2956149529757095,
+      "har_mean": 0.3174740833491388,
+      "pooled_gap": -0.021859130373429247,
+      "pooled_gap_ci95": [
+        -0.05494051057402267,
+        0.015116374209440684
+      ],
+      "pooled_gap_ci95_1s_upper": 0.007177528079101809
+    },
+    "significant_frozen": false,
+    "significant_rolling": false,
+    "significant_frozen_onesided": false,
+    "significant_rolling_onesided": false
+  },
+  "mnist": null,
+  "har_qlike": 0.3209327251673084,
+  "li_target": 0.29525810715392375
+}

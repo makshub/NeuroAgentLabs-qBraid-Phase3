@@ -1,0 +1,56 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Design 1 -- qudit capacity / shape probe (iso-D ladder)
+script : qudit_capacity.py
+run at : 2026-06-18 08:30 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: total cap(MC+C2): wide d=2=1.63 vs deep d=16=0.94 (spread 42%); linear MC: 0.59 -> 0.00; cap/node: 0.136 -> 0.313. AMBER: total capacity ~preserved across shape but deep cells LOSE linear/temporal memory (MC collapses) -- shape REDISTRIBUTES memory->nonlinearity rather than adding power; weak for forecasting
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Test whether reservoir shape (d,Q) changes intrinsic power at a fixed Hilbert dimension D, using the spin-s qudit engine whose d=2 cell is exactly the qubit reservoir.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+iso-D ladder at D=4096: cells (d,Q)=[(2, 12), (4, 6), (8, 4), (16, 3), (64, 2)]; mode=full; ESP_OK=0.1.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Per cell: sweep (g=h/J, tau); measure ESP (fading memory). Among ESP-valid points pick MAX linear memory MC (never min-ESP, which is over-mixed). At that point measure MC, nonlinear capacity C2, effective feature rank, and per-node / per-dimension capacity. Selection drive and metric drive are separate (no peeking).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+Per-cell table of ESP/MC/C2/rank/F and cap-per-node, cap-per-dim.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  d   Q      D  ni/nm    g   tau    ESP     MC     C2  rank    F cap/node  cap/dim     s
+----------------------------------------------------------------------------------------
+  2  12   4096   1/11  3.0   0.6  0.057   0.59   1.04     4   78    0.136    0.136  2997
+  4   6   4096    1/5  4.0   0.6  0.021   0.70   0.87     8   33    0.261    0.131  1240
+  8   4   4096    1/3  4.0   0.6  0.033   0.01   0.96    10   34    0.241    0.080   589
+ 16   3   4096    1/2  4.0   0.6  0.048   0.00   0.94    12   48    0.313    0.078  3286
+ 64   2   4096    1/1  4.0   0.6  0.146     --     --    --   --    ESP infeasible   216
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+cap/node is the resource-efficiency number: if a narrow-deep cell (few large qudits) reaches the wide-shallow (qubit) cell's cap/node while holding ESP, qudits buy efficiency (GREEN). If capacity only tracks D with flat per-node, it is 'just dimension' (AMBER). If deep cells lose ESP or capacity, qudits hurt here (RED). total cap(MC+C2): wide d=2=1.63 vs deep d=16=0.94 (spread 42%); linear MC: 0.59 -> 0.00; cap/node: 0.136 -> 0.313. AMBER: total capacity ~preserved across shape but deep cells LOSE linear/temporal memory (MC collapses) -- shape REDISTRIBUTES memory->nonlinearity rather than adding power; weak for forecasting
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+MC/C2 use trajectory features (1/sqrt(K) noise); ni=1 fixed so the reset ratio varies across cells by construction; capacities are synthetic-drive probes, not task QLIKE (that is Design 2).

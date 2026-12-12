@@ -1,0 +1,372 @@
+date,phase,engine,d,Q,g,tau,K,scheme,seed,n_forecasts,window_or_full,val_qlike,test_qlike,ci,vs_har_pct,vs_esn_pct,corr,k_selected,wall_time,run_dir,status,notes
+2026-06-22,refine_single,qudit,4,6,1.5,0.3,600,qr1,42,816,full,0.2929,0.3189,,+0.6,-3.5,0.756,24,8.9h,,superseded,"blocked-CV chose g=1.5/tau=0.3; single seed -> lucky draw"
+2026-06-23,probe_converge,qudit,4,6,1.5,0.3,100,qr1,42,64,window64,0.3196,,,,,,,,49.4min(all K),,done,"K-curve point; window proxy"
+2026-06-23,probe_converge,qudit,4,6,1.5,0.3,300,qr1,42,64,window64,0.3454,,,,,,,,,,done,"K-curve point; window proxy"
+2026-06-23,probe_converge,qudit,4,6,1.5,0.3,600,qr1,42,64,window64,0.3134,,,,,,,,,,done,"K-curve point; window proxy"
+2026-06-23,probe_converge,qudit,4,6,1.5,0.3,1000,qr1,42,64,window64,0.3322,,,,,,,,,,done,"K-curve point; window proxy"
+2026-06-23,probe_converge,qudit,4,6,1.5,0.3,1500,qr1,42,64,window64,0.3287,,,,,,,,,,done,"curve bounced +/-0.03, never plateaued -> K not converged"
+2026-06-23,refine_aborted,qudit,4,6,1.5,0.3,600,qr1,42,816,full,,0.3547,,-10.5,-15.2,0.741,24,64.7min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,banked,"8-seed campaign seed 1/8"
+2026-06-23,refine_aborted,qudit,4,6,1.5,0.3,600,qr1,43,816,full,,0.3704,,-15.4,-20.3,0.729,24,48.3min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,banked,"seed 2/8"
+2026-06-23,refine_aborted,qudit,4,6,1.5,0.3,600,qr1,44,816,full,,0.3786,,-18.0,-22.9,0.724,24,46.2min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,banked,"seed 3/8"
+2026-06-23,refine_aborted,qudit,4,6,1.5,0.3,600,qr1,45,816,full,,0.3838,,-19.6,-24.6,0.724,24,64.5min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,banked,"seed 4/8"
+2026-06-23,refine_aborted,qudit,4,6,1.5,0.3,600,qr1,46,816,full,,0.3898,,-21.5,-26.6,0.721,24,1.79h,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,banked,"seed 5/8; campaign cancelled here (K under-converged)"
+2026-06-24,probe_converge,qudit,4,5,1.5,0.35,20,qr1,42,8,window24,0.046,,,,,,25,,runs,done,window proxy (cached)
+2026-06-24,probe_converge,qudit,4,5,1.5,0.35,40,qr1,42,8,window24,0.046,,,,,,25,,runs,done,window proxy (cached)
+2026-06-24,probe_converge,qudit,4,6,1.5,0.3,1200,qr1,42,64,window64,0.3301,,,,,,,16.0min,runs,done,window proxy; single point so far (vs K=600 win 0.3134)
+2026-06-24,probe_converge,qudit,4,6,1.5,0.3,1100,qr1,42,64,window64,0.3354,,,,,,,,runs,done,window proxy
+2026-06-24,probe_converge,qudit,4,6,1.5,0.3,1300,qr1,42,64,window64,0.3320,,,,,,,,runs,done,"window proxy; K saturated 600-1300 (0.31-0.34, no plateau)"
+2026-06-24,campaign,qudit,4,6,1.5,0.3,600,qr1,47,816,full,,0.3953,,-23.2,-28.3,0.720,24,45.7min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,done,seed 6/8
+2026-06-24,campaign,qudit,4,6,1.5,0.3,600,qr1,48,816,full,,0.3566,,-11.1,-15.8,0.738,24,56.8min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,done,seed 7/8
+2026-06-24,campaign,qudit,4,6,1.5,0.3,600,qr1,49,816,full,,0.3728,,-16.2,-21.0,0.728,24,61.0min,runs/qudit_d4_Q6_g1.5_tau0.3_K600_qr1,done,seed 8/8; FULL 8-seed = 0.3752 +/- 0.0122 (on persistence)
+2026-06-24,inspect_readout,qudit,4,6,1.5,0.3,600,qr1,42,16,window64,0.2995,,,,,,,,runs,done,recal c*=11.026 -> 2.2217
+2026-06-24,breadth,qudit,4,6,1.0,0.2,600,qr1,42,20,window64,0.3322,,,,,0.305,16,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,1.5,0.2,600,qr1,42,20,window64,0.3257,,,,,0.31,16,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,2.0,0.2,600,qr1,42,20,window64,0.337,,,,,0.288,33,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,3.0,0.2,600,qr1,42,20,window64,0.3331,,,,,0.346,24,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,1.0,0.3,600,qr1,42,20,window64,0.3215,,,,,0.372,33,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,1.5,0.3,600,qr1,42,20,window64,0.3134,,,,,0.392,33,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,2.0,0.3,600,qr1,42,20,window64,0.3192,,,,,0.373,8,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,3.0,0.3,600,qr1,42,20,window64,0.3713,,,,,0.251,33,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,1.0,0.4,600,qr1,42,20,window64,0.3285,,,,,0.325,24,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,1.5,0.4,600,qr1,42,20,window64,0.3692,,,,,0.22,24,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,2.0,0.4,600,qr1,42,20,window64,0.3943,,,,,0.165,33,,runs,done,breadth window proxy
+2026-06-24,breadth,qudit,4,6,3.0,0.4,600,qr1,42,20,window64,0.2907,,,,,0.482,24,,runs,done,breadth window proxy
+2026-06-24,inspect_readout,qudit,4,6,1.5,0.3,600,qr1,42,16,window64,0.2995,,,,,,,,runs,done,recal c*=11.026 -> 2.2217
+2026-06-24,inspect_readout,qudit,4,6,3.0,0.4,600,qr1,42,16,window64,0.4648,,,,,,,,runs,done,recal c*=3.173 -> 1.3374
+2026-06-24,inspect_readout,qudit,4,6,1.5,0.3,600,qr1,42,16,window64,0.4272,,,,,,,,runs,done,recal c*=3.305 -> 1.3278
+2026-06-24,inspect_readout,qudit,4,6,1.5,0.3,600,qr1,42,16,window64,0.4591,,,,,,,,runs,done,recal c*=3.368 -> 1.3850
+2026-06-24,bestprep01,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,7,,,done,Col1 classical-alone; D=64; classical floor reproduction
+2026-06-24,bestprep01,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2879,,-10.3,-6.5,,,29s,,done,"Col2 reservoir(raw lags); D=64; inject=['RVlag1', 'RVlag2', 'RVlag3']"
+2026-06-24,bestprep01,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2869,,-10.6,-6.8,,,29s,,done,"Col3 reservoir(rich,qr2); D=64; inject=['RVlag1', 'RVlag2', 'RVlag6']"
+2026-06-24,bestprep01,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2447,,-23.8,-20.6,,,,,done,Col4 hybrid; D=64; classical + reservoir(rich)
+2026-06-24,bestprep01,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,7,,,done,Col1 classical-alone; D=64; classical floor reproduction
+2026-06-24,bestprep02_rcx,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,7,,,done,Col1 classical-alone; D=64; classical floor reproduction
+2026-06-24,bestprep01,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,20s,,done,"Col2 reservoir(raw lags); D=64; inject=['RVlag1', 'RVlag2']"
+2026-06-24,bestprep02_rcx,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2875,,-10.4,-6.6,,,30s,,done,"Col2 reservoir(raw lags); D=64; inject=['RVlag1', 'RVlag2', 'RVlag3']"
+2026-06-24,bestprep01,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,33s,,done,"Col3 reservoir(rich,qr2); D=64; inject=['RVlag1', 'RVlag2']"
+2026-06-24,bestprep01,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; classical + reservoir(rich)
+2026-06-24,bestprep02_rcx,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2978,,-7.2,-3.3,,,37s,,done,"Col3 reservoir(rich,qr2); D=64; inject=['RVlag1', 'RVlag2', 'RVlag6', 'IndProd growth']"
+2026-06-24,bestprep02_rcx,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2485,,-22.5,-19.3,,,,,done,Col4 hybrid; D=64; classical + reservoir(rich)
+2026-06-24,bestprep02_rcx,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,7,,,done,Col1 classical-alone; D=64; classical floor reproduction
+2026-06-24,bestprep02_rcx,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,29s,,done,"Col2 reservoir(raw lags); D=64; inject=['RVlag1', 'RVlag2']"
+2026-06-24,bestprep02_rcx,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.3011,,-6.2,-2.3,,,24s,,done,"Col3 reservoir(rich,qr2); D=64; inject=['RVlag1', 'IndProd growth']"
+2026-06-24,bestprep02_rcx,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2384,,-25.7,-22.6,,,,,done,Col4 hybrid; D=64; classical + reservoir(rich)
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2869,,-10.6,-6.8,,,17s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=42"
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2447,,-23.8,-20.6,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2381,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2425; real=True
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2425,,-24.4,-21.3,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,14s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2407,,-25.0,-21.8,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,"Col1 classical-alone; D=64; obs=[Sz,Sx,Sy]; floor"
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2869,,-10.6,-6.8,,,67s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz,Sx,Sy]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=66"
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2499,,-22.1,-18.9,,,,,done,"Col4 hybrid; D=64; obs=[Sz,Sx,Sy]; classical + reservoir(rich)"
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2386,,-25.7,-22.5,,,,,done,"Col5 residual-boost; D=64; obs=[Sz,Sx,Sy]; reservoir-on-residual; noise_null=0.2435; real=True"
+2026-06-24,bestprep03_boost,qudit,2,6,1.5,0.3,600,qr2,42,206,rolling,,0.2435,,-24.1,-21.0,,,,,done,"Col5N noise-null; D=64; obs=[Sz,Sx,Sy]; same-width random pool boosted (overfit control)"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,"Col1 classical-alone; D=64; obs=[Sz,Sx,Sy]; floor"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.307,,-4.3,-0.3,,,38s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz,Sx,Sy]; inject=['RVlag1', 'RVlag2'], F=36"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2465,,-23.2,-20.0,,,,,done,"Col4 hybrid; D=64; obs=[Sz,Sx,Sy]; classical + reservoir(rich)"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.242,,-24.6,-21.4,,,,,done,"Col5 residual-boost; D=64; obs=[Sz,Sx,Sy]; reservoir-on-residual; noise_null=0.2345; real=False"
+2026-06-24,bestprep03_boost,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2345,,-26.9,-23.9,,,,,done,"Col5N noise-null; D=64; obs=[Sz,Sx,Sy]; same-width random pool boosted (overfit control)"
+2026-06-24,bestprep03_boost,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,"Col1 classical-alone; D=128; obs=[Sz,Sx,Sy]; floor"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,27s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2407,,-25.0,-21.8,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.3039,,-5.3,-1.3,,,33s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2389,,-25.5,-22.4,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2385,,-25.7,-22.6,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.3009,,-6.2,-2.3,,,29s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2384,,-25.7,-22.6,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.3,,-6.5,-2.6,,,26s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2394,,-25.4,-22.3,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2372,,-26.1,-23.0,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.3019,,-5.9,-2.0,,,30s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2389,,-25.5,-22.4,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2393,,-25.4,-22.3,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_boost,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.288,,-10.3,-6.5,,,285s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz,Sx,Sy]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=84"
+2026-06-24,bestprep03_boost,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.251,,-21.8,-18.5,,,,,done,"Col4 hybrid; D=128; obs=[Sz,Sx,Sy]; classical + reservoir(rich)"
+2026-06-24,bestprep03_boost,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2386,,-25.6,-22.5,,,,,done,"Col5 residual-boost; D=128; obs=[Sz,Sx,Sy]; reservoir-on-residual; noise_null=0.2334; real=False"
+2026-06-24,bestprep03_boost,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2334,,-27.3,-24.2,,,,,done,"Col5N noise-null; D=128; obs=[Sz,Sx,Sy]; same-width random pool boosted (overfit control)"
+2026-06-24,bestprep03_boost,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,"Col1 classical-alone; D=256; obs=[Sz,Sx,Sy]; floor"
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.3022,,-5.8,-1.9,,,28s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2429,,-24.3,-21.1,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2405,,-25.1,-21.9,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_boost,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2831,,-11.8,-8.1,,,247s,,done,"Col3 reservoir(rich,qr2); D=256; obs=[Sz,Sx,Sy]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=52"
+2026-06-24,bestprep03_boost,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2447,,-23.8,-20.6,,,,,done,"Col4 hybrid; D=256; obs=[Sz,Sx,Sy]; classical + reservoir(rich)"
+2026-06-24,bestprep03_boost,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,"Col5 residual-boost; D=256; obs=[Sz,Sx,Sy]; reservoir-on-residual; noise_null=0.2465; real=True"
+2026-06-24,bestprep03_boost,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2465,,-23.2,-20.0,,,,,done,"Col5N noise-null; D=256; obs=[Sz,Sx,Sy]; same-width random pool boosted (overfit control)"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2987,,-6.9,-3.0,,,41s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2407,,-25.0,-21.8,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.3039,,-5.3,-1.3,,,36s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2389,,-25.5,-22.4,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2385,,-25.7,-22.6,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,1.5,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.3009,,-6.2,-2.3,,,38s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2387,,-25.6,-22.5,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2384,,-25.7,-22.6,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2886,,-10.1,-6.3,,,204s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2374; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,42,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,43,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.3,,-6.5,-2.6,,,35s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2394,,-25.4,-22.3,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2372,,-26.1,-23.0,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,2.0,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.3019,,-5.9,-2.0,,,32s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2389,,-25.5,-22.4,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2393,,-25.4,-22.3,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.3,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=64; obs=[Sz]; floor
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.3022,,-5.8,-1.9,,,44s,,done,"Col3 reservoir(rich,qr2); D=64; obs=[Sz]; inject=['RVlag1', 'RVlag2'], F=24"
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2429,,-24.3,-21.1,,,,,done,Col4 hybrid; D=64; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2405,,-25.1,-21.9,,,,,done,Col5 residual-boost; D=64; obs=[Sz]; reservoir-on-residual; noise_null=0.2347; real=False
+2026-06-24,bestprep03_gtau,qudit,4,3,3.0,0.4,600,qr2,42,206,rolling,,0.2347,,-26.9,-23.8,,,,,done,Col5N noise-null; D=64; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,43,206,rolling,,0.2886,,-10.1,-6.3,,,168s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,43,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,43,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2411; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,43,206,rolling,,0.2411,,-24.9,-21.7,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,44,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,44,206,rolling,,0.2886,,-10.1,-6.3,,,89s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,44,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,44,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2386; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,44,206,rolling,,0.2386,,-25.6,-22.5,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,45,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,45,206,rolling,,0.2886,,-10.1,-6.3,,,79s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,45,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,45,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2436; real=True
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,45,206,rolling,,0.2436,,-24.1,-20.9,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,46,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,46,206,rolling,,0.2886,,-10.1,-6.3,,,89s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,46,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,46,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2370; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,46,206,rolling,,0.237,,-26.2,-23.1,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,47,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,47,206,rolling,,0.2886,,-10.1,-6.3,,,111s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,47,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,47,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2385; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,47,206,rolling,,0.2385,,-25.7,-22.6,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,48,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,48,206,rolling,,0.2886,,-10.1,-6.3,,,93s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,48,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,48,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2341; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,48,206,rolling,,0.2341,,-27.1,-24.0,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,49,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=128; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,49,206,rolling,,0.2886,,-10.1,-6.3,,,141s,,done,"Col3 reservoir(rich,qr2); D=128; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12'], F=56"
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,49,206,rolling,,0.2435,,-24.1,-20.9,,,,,done,Col4 hybrid; D=128; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,49,206,rolling,,0.2382,,-25.8,-22.7,,,,,done,Col5 residual-boost; D=128; obs=[Sz]; reservoir-on-residual; noise_null=0.2379; real=False
+2026-06-24,bestprep03_8seed,qudit,2,7,1.5,0.3,600,qr2,49,206,rolling,,0.2379,,-25.9,-22.8,,,,,done,Col5N noise-null; D=128; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=256; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2812,,-12.4,-8.7,,,197s,,done,"Col3 reservoir(rich,qr2); D=256; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=36"
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2395,,-25.4,-22.2,,,,,done,Col4 hybrid; D=256; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,Col5 residual-boost; D=256; obs=[Sz]; reservoir-on-residual; noise_null=0.2345; real=False
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,42,206,rolling,,0.2345,,-26.9,-23.9,,,,,done,Col5N noise-null; D=256; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,43,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=256; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,43,206,rolling,,0.2812,,-12.4,-8.7,,,194s,,done,"Col3 reservoir(rich,qr2); D=256; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=36"
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,43,206,rolling,,0.2395,,-25.4,-22.2,,,,,done,Col4 hybrid; D=256; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,43,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,Col5 residual-boost; D=256; obs=[Sz]; reservoir-on-residual; noise_null=0.2375; real=False
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,43,206,rolling,,0.2375,,-26.0,-22.9,,,,,done,Col5N noise-null; D=256; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,44,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=256; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,44,206,rolling,,0.2812,,-12.4,-8.7,,,142s,,done,"Col3 reservoir(rich,qr2); D=256; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=36"
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,44,206,rolling,,0.2395,,-25.4,-22.2,,,,,done,Col4 hybrid; D=256; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,44,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,Col5 residual-boost; D=256; obs=[Sz]; reservoir-on-residual; noise_null=0.2385; real=False
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,44,206,rolling,,0.2385,,-25.7,-22.6,,,,,done,Col5N noise-null; D=256; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,45,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=256; obs=[Sz]; floor
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,45,206,rolling,,0.2812,,-12.4,-8.7,,,114s,,done,"Col3 reservoir(rich,qr2); D=256; obs=[Sz]; inject=['RVlag1', 'RVlag2', 'RVlag6'], F=36"
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,45,206,rolling,,0.2395,,-25.4,-22.2,,,,,done,Col4 hybrid; D=256; obs=[Sz]; classical + reservoir(rich)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,45,206,rolling,,0.2374,,-26.0,-22.9,,,,,done,Col5 residual-boost; D=256; obs=[Sz]; reservoir-on-residual; noise_null=0.2401; real=False
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,45,206,rolling,,0.2401,,-25.2,-22.1,,,,,done,Col5N noise-null; D=256; obs=[Sz]; same-width random pool boosted (overfit control)
+2026-06-24,bestprep03_8seed,qudit,4,4,1.5,0.3,600,qr2,46,206,rolling,,0.2373,,-26.1,-23.0,,,,,done,Col1 classical-alone; D=256; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=3,,bestprep04_d2_R3_d64_ss_seed42,done,Col1 classical-alone; D=64; R=3; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.286,,-10.9,-7.1,,R=3,36s,bestprep04_d2_R3_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=3; obs=[Sz]; F=63
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2379,,-25.9,-22.8,,R=3,,bestprep04_d2_R3_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=3; obs=[Sz]; noise_null=0.2388; real=False
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2388,,-25.6,-22.5,,R=3,,bestprep04_d2_R3_d64_ss_seed42,done,ColN noise-null; D=64; R=3; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=5,,bestprep04_d2_R5_d64_ss_seed42,done,Col1 classical-alone; D=64; R=5; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2865,,-10.7,-7.0,,R=5,68s,bestprep04_d2_R5_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=5; obs=[Sz]; F=105
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2382,,-25.8,-22.6,,R=5,,bestprep04_d2_R5_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=5; obs=[Sz]; noise_null=0.2366; real=False
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2366,,-26.3,-23.2,,R=5,,bestprep04_d2_R5_d64_ss_seed42,done,ColN noise-null; D=64; R=5; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=8,,bestprep04_d2_R8_d64_ss_seed42,done,Col1 classical-alone; D=64; R=8; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2866,,-10.7,-6.9,,R=8,119s,bestprep04_d2_R8_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=8; obs=[Sz]; F=168
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2388,,-25.6,-22.5,,R=8,,bestprep04_d2_R8_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=8; obs=[Sz]; noise_null=0.2292; real=False
+2026-06-25,bestprep04_ensemble,qudit-ens,2,6,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2292,,-28.6,-25.6,,R=8,,bestprep04_d2_R8_d64_ss_seed42,done,ColN noise-null; D=64; R=8; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=3,,bestprep04_d4_R3_d64_ss_seed42,done,Col1 classical-alone; D=64; R=3; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2973,,-7.3,-3.5,,R=3,24s,bestprep04_d4_R3_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=3; obs=[Sz]; F=36
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2404,,-25.1,-22.0,,R=3,,bestprep04_d4_R3_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=3; obs=[Sz]; noise_null=0.2424; real=False
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2424,,-24.5,-21.3,,R=3,,bestprep04_d4_R3_d64_ss_seed42,done,ColN noise-null; D=64; R=3; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=5,,bestprep04_d4_R5_d64_ss_seed42,done,Col1 classical-alone; D=64; R=5; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.3045,,-5.1,-1.1,,R=5,49s,bestprep04_d4_R5_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=5; obs=[Sz]; F=60
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2405,,-25.1,-21.9,,R=5,,bestprep04_d4_R5_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=5; obs=[Sz]; noise_null=0.2386; real=False
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2386,,-25.6,-22.5,,R=5,,bestprep04_d4_R5_d64_ss_seed42,done,ColN noise-null; D=64; R=5; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2373,,-26.1,-23.0,,R=8,,bestprep04_d4_R8_d64_ss_seed42,done,Col1 classical-alone; D=64; R=8; obs=[Sz]; floor
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2974,,-7.3,-3.5,,R=8,84s,bestprep04_d4_R8_d64_ss_seed42,done,ColE ensemble-alone; D=64; R=8; obs=[Sz]; F=96
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2409,,-24.9,-21.8,,R=8,,bestprep04_d4_R8_d64_ss_seed42,done,ColEB ensemble-boost; D=64; R=8; obs=[Sz]; noise_null=0.2472; real=True
+2026-06-25,bestprep04_ensemble,qudit-ens,4,3,1.5,0.3,600,ens-qr1,42,206,rolling,,0.2472,,-23.0,-19.7,,R=8,,bestprep04_d4_R8_d64_ss_seed42,done,ColN noise-null; D=64; R=8; obs=[Sz]; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.3222,,0.4,4.6,,"L=22,R=1",274s,bestprep05_d2_L22_R1_seed42,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.1758,,-45.2,-42.9,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2376; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2376,,-26.0,-22.9,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.3621,,12.8,17.6,,"L=44,R=1",694s,bestprep05_d2_L44_R1_seed42,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.1796,,-44.0,-41.7,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2376; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2376,,-26.0,-22.9,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.374,,16.6,21.4,,"L=22,R=1",277s,bestprep05_d4_L22_R1_seed42,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2013,,-37.3,-34.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2411; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2411,,-24.9,-21.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.4679,,45.8,51.9,,"L=44,R=1",517s,bestprep05_d4_L44_R1_seed42,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2007,,-37.4,-34.8,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2411; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2411,,-24.9,-21.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.3222,,0.4,4.6,,"L=22,R=1",511s,bestprep05_d2_L22_R1_seed42,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.1758,,-45.2,-42.9,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2376; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2376,,-26.0,-22.9,,"L=22,R=1",,bestprep05_d2_L22_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed43,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.3186,,-0.7,3.5,,"L=22,R=1",394s,bestprep05_d2_L22_R1_seed43,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.181,,-43.6,-41.2,,"L=22,R=1",,bestprep05_d2_L22_R1_seed43,done,ColDSB daily-stream-boost; D=64; noise_null=0.2381; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.2381,,-25.8,-22.7,,"L=22,R=1",,bestprep05_d2_L22_R1_seed43,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed44,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.3309,,3.1,7.4,,"L=22,R=1",334s,bestprep05_d2_L22_R1_seed44,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.1747,,-45.6,-43.3,,"L=22,R=1",,bestprep05_d2_L22_R1_seed44,done,ColDSB daily-stream-boost; D=64; noise_null=0.2384; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.2384,,-25.7,-22.6,,"L=22,R=1",,bestprep05_d2_L22_R1_seed44,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed45,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.3052,,-4.9,-0.9,,"L=22,R=1",464s,bestprep05_d2_L22_R1_seed45,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.1747,,-45.6,-43.3,,"L=22,R=1",,bestprep05_d2_L22_R1_seed45,done,ColDSB daily-stream-boost; D=64; noise_null=0.2385; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.2385,,-25.7,-22.6,,"L=22,R=1",,bestprep05_d2_L22_R1_seed45,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed46,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.3484,,8.6,13.1,,"L=22,R=1",420s,bestprep05_d2_L22_R1_seed46,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.1759,,-45.2,-42.9,,"L=22,R=1",,bestprep05_d2_L22_R1_seed46,done,ColDSB daily-stream-boost; D=64; noise_null=0.2463; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.2463,,-23.3,-20.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed46,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed47,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2853,,-11.1,-7.4,,"L=22,R=1",273s,bestprep05_d2_L22_R1_seed47,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.1715,,-46.5,-44.3,,"L=22,R=1",,bestprep05_d2_L22_R1_seed47,done,ColDSB daily-stream-boost; D=64; noise_null=0.2378; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2378,,-25.9,-22.8,,"L=22,R=1",,bestprep05_d2_L22_R1_seed47,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed48,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.3134,,-2.3,1.8,,"L=22,R=1",281s,bestprep05_d2_L22_R1_seed48,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.1772,,-44.8,-42.5,,"L=22,R=1",,bestprep05_d2_L22_R1_seed48,done,ColDSB daily-stream-boost; D=64; noise_null=0.2360; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.236,,-26.4,-23.4,,"L=22,R=1",,bestprep05_d2_L22_R1_seed48,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d2_L22_R1_seed49,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.3378,,5.3,9.7,,"L=22,R=1",376s,bestprep05_d2_L22_R1_seed49,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.1793,,-44.1,-41.8,,"L=22,R=1",,bestprep05_d2_L22_R1_seed49,done,ColDSB daily-stream-boost; D=64; noise_null=0.2351; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.2351,,-26.7,-23.7,,"L=22,R=1",,bestprep05_d2_L22_R1_seed49,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.3621,,12.8,17.6,,"L=44,R=1",888s,bestprep05_d2_L44_R1_seed42,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.1796,,-44.0,-41.7,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2376; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2376,,-26.0,-22.9,,"L=44,R=1",,bestprep05_d2_L44_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed43,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.3145,,-2.0,2.1,,"L=44,R=1",861s,bestprep05_d2_L44_R1_seed43,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.1738,,-45.8,-43.6,,"L=44,R=1",,bestprep05_d2_L44_R1_seed43,done,ColDSB daily-stream-boost; D=64; noise_null=0.2381; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.2381,,-25.8,-22.7,,"L=44,R=1",,bestprep05_d2_L44_R1_seed43,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed44,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.3206,,-0.1,4.1,,"L=44,R=1",720s,bestprep05_d2_L44_R1_seed44,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.174,,-45.8,-43.5,,"L=44,R=1",,bestprep05_d2_L44_R1_seed44,done,ColDSB daily-stream-boost; D=64; noise_null=0.2384; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.2384,,-25.7,-22.6,,"L=44,R=1",,bestprep05_d2_L44_R1_seed44,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed45,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.3431,,6.9,11.4,,"L=44,R=1",697s,bestprep05_d2_L44_R1_seed45,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.1803,,-43.8,-41.5,,"L=44,R=1",,bestprep05_d2_L44_R1_seed45,done,ColDSB daily-stream-boost; D=64; noise_null=0.2385; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.2385,,-25.7,-22.6,,"L=44,R=1",,bestprep05_d2_L44_R1_seed45,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed46,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.3749,,16.8,21.7,,"L=44,R=1",726s,bestprep05_d2_L44_R1_seed46,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.1881,,-41.4,-38.9,,"L=44,R=1",,bestprep05_d2_L44_R1_seed46,done,ColDSB daily-stream-boost; D=64; noise_null=0.2463; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.2463,,-23.3,-20.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed46,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed47,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.3663,,14.2,18.9,,"L=44,R=1",633s,bestprep05_d2_L44_R1_seed47,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.1735,,-45.9,-43.7,,"L=44,R=1",,bestprep05_d2_L44_R1_seed47,done,ColDSB daily-stream-boost; D=64; noise_null=0.2378; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.2378,,-25.9,-22.8,,"L=44,R=1",,bestprep05_d2_L44_R1_seed47,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed48,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.2953,,-8.0,-4.1,,"L=44,R=1",610s,bestprep05_d2_L44_R1_seed48,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.1772,,-44.8,-42.5,,"L=44,R=1",,bestprep05_d2_L44_R1_seed48,done,ColDSB daily-stream-boost; D=64; noise_null=0.2360; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.236,,-26.4,-23.4,,"L=44,R=1",,bestprep05_d2_L44_R1_seed48,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d2_L44_R1_seed49,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.3666,,14.3,19.0,,"L=44,R=1",1136s,bestprep05_d2_L44_R1_seed49,done,ColDS daily-stream-alone; D=64; F=21; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.1854,,-42.2,-39.8,,"L=44,R=1",,bestprep05_d2_L44_R1_seed49,done,ColDSB daily-stream-boost; D=64; noise_null=0.2351; real=True
+2026-06-25,bestprep05_daily,qudit-daily,2,6,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.2351,,-26.7,-23.7,,"L=44,R=1",,bestprep05_d2_L44_R1_seed49,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.374,,16.6,21.4,,"L=22,R=1",217s,bestprep05_d4_L22_R1_seed42,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2013,,-37.3,-34.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2411; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,42,206,rolling,,0.2411,,-24.9,-21.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed43,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.3715,,15.8,20.6,,"L=22,R=1",355s,bestprep05_d4_L22_R1_seed43,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.2008,,-37.4,-34.8,,"L=22,R=1",,bestprep05_d4_L22_R1_seed43,done,ColDSB daily-stream-boost; D=64; noise_null=0.2390; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,43,206,rolling,,0.239,,-25.5,-22.4,,"L=22,R=1",,bestprep05_d4_L22_R1_seed43,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed44,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.3691,,15.0,19.8,,"L=22,R=1",339s,bestprep05_d4_L22_R1_seed44,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.2018,,-37.1,-34.5,,"L=22,R=1",,bestprep05_d4_L22_R1_seed44,done,ColDSB daily-stream-boost; D=64; noise_null=0.2341; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,44,206,rolling,,0.2341,,-27.1,-24.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed44,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed45,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.3809,,18.7,23.7,,"L=22,R=1",313s,bestprep05_d4_L22_R1_seed45,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.2032,,-36.7,-34.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed45,done,ColDSB daily-stream-boost; D=64; noise_null=0.2395; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,45,206,rolling,,0.2395,,-25.4,-22.3,,"L=22,R=1",,bestprep05_d4_L22_R1_seed45,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed46,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.3664,,14.2,18.9,,"L=22,R=1",344s,bestprep05_d4_L22_R1_seed46,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.2012,,-37.3,-34.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed46,done,ColDSB daily-stream-boost; D=64; noise_null=0.2333; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,46,206,rolling,,0.2333,,-27.3,-24.3,,"L=22,R=1",,bestprep05_d4_L22_R1_seed46,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed47,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.3713,,15.7,20.6,,"L=22,R=1",321s,bestprep05_d4_L22_R1_seed47,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2014,,-37.2,-34.6,,"L=22,R=1",,bestprep05_d4_L22_R1_seed47,done,ColDSB daily-stream-boost; D=64; noise_null=0.2406; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,47,206,rolling,,0.2406,,-25.0,-21.9,,"L=22,R=1",,bestprep05_d4_L22_R1_seed47,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed48,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.3721,,16.0,20.8,,"L=22,R=1",356s,bestprep05_d4_L22_R1_seed48,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.2017,,-37.1,-34.5,,"L=22,R=1",,bestprep05_d4_L22_R1_seed48,done,ColDSB daily-stream-boost; D=64; noise_null=0.2358; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,48,206,rolling,,0.2358,,-26.5,-23.4,,"L=22,R=1",,bestprep05_d4_L22_R1_seed48,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.2373,,-26.1,-23.0,,"L=22,R=1",,bestprep05_d4_L22_R1_seed49,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.3726,,16.1,21.0,,"L=22,R=1",330s,bestprep05_d4_L22_R1_seed49,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.2012,,-37.3,-34.7,,"L=22,R=1",,bestprep05_d4_L22_R1_seed49,done,ColDSB daily-stream-boost; D=64; noise_null=0.2393; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L22-R1,49,206,rolling,,0.2393,,-25.4,-22.3,,"L=22,R=1",,bestprep05_d4_L22_R1_seed49,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.4679,,45.8,51.9,,"L=44,R=1",703s,bestprep05_d4_L44_R1_seed42,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2007,,-37.4,-34.8,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,ColDSB daily-stream-boost; D=64; noise_null=0.2411; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,42,206,rolling,,0.2411,,-24.9,-21.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed42,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed43,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.4584,,42.8,48.8,,"L=44,R=1",734s,bestprep05_d4_L44_R1_seed43,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.2006,,-37.5,-34.9,,"L=44,R=1",,bestprep05_d4_L44_R1_seed43,done,ColDSB daily-stream-boost; D=64; noise_null=0.2390; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,43,206,rolling,,0.239,,-25.5,-22.4,,"L=44,R=1",,bestprep05_d4_L44_R1_seed43,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed44,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.4553,,41.9,47.8,,"L=44,R=1",673s,bestprep05_d4_L44_R1_seed44,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.201,,-37.4,-34.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed44,done,ColDSB daily-stream-boost; D=64; noise_null=0.2341; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,44,206,rolling,,0.2341,,-27.1,-24.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed44,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed45,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.4664,,45.3,51.4,,"L=44,R=1",653s,bestprep05_d4_L44_R1_seed45,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.2011,,-37.3,-34.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed45,done,ColDSB daily-stream-boost; D=64; noise_null=0.2395; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,45,206,rolling,,0.2395,,-25.4,-22.3,,"L=44,R=1",,bestprep05_d4_L44_R1_seed45,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed46,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.4594,,43.1,49.1,,"L=44,R=1",575s,bestprep05_d4_L44_R1_seed46,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.2013,,-37.3,-34.6,,"L=44,R=1",,bestprep05_d4_L44_R1_seed46,done,ColDSB daily-stream-boost; D=64; noise_null=0.2333; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,46,206,rolling,,0.2333,,-27.3,-24.3,,"L=44,R=1",,bestprep05_d4_L44_R1_seed46,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed47,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.4614,,43.8,49.8,,"L=44,R=1",671s,bestprep05_d4_L44_R1_seed47,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.2012,,-37.3,-34.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed47,done,ColDSB daily-stream-boost; D=64; noise_null=0.2406; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,47,206,rolling,,0.2406,,-25.0,-21.9,,"L=44,R=1",,bestprep05_d4_L44_R1_seed47,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed48,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.462,,44.0,50.0,,"L=44,R=1",614s,bestprep05_d4_L44_R1_seed48,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.2009,,-37.4,-34.8,,"L=44,R=1",,bestprep05_d4_L44_R1_seed48,done,ColDSB daily-stream-boost; D=64; noise_null=0.2358; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,48,206,rolling,,0.2358,,-26.5,-23.4,,"L=44,R=1",,bestprep05_d4_L44_R1_seed48,done,ColN noise-null; D=64; same-width random pool boosted
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.2373,,-26.1,-23.0,,"L=44,R=1",,bestprep05_d4_L44_R1_seed49,done,Col1 classical-alone; D=64; floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.4661,,45.3,51.3,,"L=44,R=1",657s,bestprep05_d4_L44_R1_seed49,done,ColDS daily-stream-alone; D=64; F=12; ties/above floor
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.2011,,-37.3,-34.7,,"L=44,R=1",,bestprep05_d4_L44_R1_seed49,done,ColDSB daily-stream-boost; D=64; noise_null=0.2393; real=True
+2026-06-25,bestprep05_daily,qudit-daily,4,3,1.5,0.3,600,daily-L44-R1,49,206,rolling,,0.2393,,-25.4,-22.3,,"L=44,R=1",,bestprep05_d4_L44_R1_seed49,done,ColN noise-null; D=64; same-width random pool boosted

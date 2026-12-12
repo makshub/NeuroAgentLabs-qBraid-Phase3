@@ -1,0 +1,115 @@
+================================================================================
+qBraid ENVIRONMENT SETUP & INITIAL TESTING  --  NeuroAgent QRC
+how we stood up TWO execution environments and how we first validated each
+================================================================================
+written: 2026-06-11   |   team: Neuro Agent Labs   |   repo: neuroagent_qrc
+
+WHY TWO ENVIRONMENTS
+--------------------
+A quantum-reservoir run needs a measurement at EVERY one of the ~816 timesteps
+(the readout features). That single fact splits our needs in two:
+
+  ENV 1  In-process CPU simulation (8 vCPU) -- the WORKHORSE. Evolves the state
+         locally, reads expectation values at each step, no network round-trip.
+  ENV 2  qBraid API job submission (QIR statevector sim) -- VALIDATION ONLY. A
+         real qBraid device, but each job has a fixed cloud overhead, so it is
+         used to validate a single circuit, not to run an 816-step reservoir.
+
+We originally wanted a GPU. There is NONE available to us (confirmed below), so
+ENV 1 is CPU. That turned out fine: a statevector is 2^N (not 4^N), so CPU still
+reaches 15-20 qubits.
+
+================================================================================
+ENV 1 -- 8 vCPU IN-PROCESS COMPUTE  (the workhorse)
+================================================================================
+WHAT IT IS
+  The qBraid Lab interactive instance (Linux), conda env `qnn_env`. We run the
+  Python reservoir engines (density-matrix qrc_engine.py and statevector
+  sv_engine.py) directly in this process -- no jobs, no API, no per-step latency.
+
+HOW WE SET IT UP
+  1. Launched qBraid Lab and selected the larger compute instance (8 vCPU).
+  2. Activated the project env:           conda activate qnn_env
+  3. Confirmed NO GPU on the instance:
+         nvidia-smi                 -> "command not found"   (no GPU)
+         ls /dev/nvidia*            -> none
+         python -c "import torch; print(torch.cuda.is_available())"  -> False
+     Conclusion: CPU-only. We design around CPU.
+  4. Confirmed the BLAS is multi-threaded (this is what makes the matmuls fast):
+         python -c "import numpy; numpy.show_config()"
+         -> SkylakeX, MAX_THREADS=64   (numpy uses all cores for U @ rho @ U^dag)
+     If threads ever look capped, force them:
+         export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
+
+HOW WE INITIALLY TESTED IT
+  a) Engine self-test (correctness / echo-state property):
+         python reservoir/qrc_engine.py --selftest      -> ALL PASS
+  b) Timing harness (is the 8 vCPU actually faster?):
+         python bench_gpu_engine.py
+     Result on the 8 vCPU box vs the old smaller instance:
+         N=8 :  5.7 ms/step   (was 51.6  -> ~9x faster)
+         N=10:  257 ms/step   (was 1521  -> ~6x faster)  => full 816-step run 3.5 min
+     Verdict: density-matrix engine is comfortable to N<=10-11 here; N>=12 slow;
+     N>=15 needs the statevector engine (4^N memory wall, not a speed wall).
+  c) Statevector smoke test (correctness + which reset scheme works + scaling):
+         python sv_smoketest.py
+     Result: Phase 0 statevector matches density engine to 1e-16; Phase 1 the
+     unitary scheme (B1) FAILS the echo-state test (never forgets its init);
+     Phase 2 the stochastic measure+reset scheme (B2) CONVERGES to the exact
+     density features at ~1/sqrt(K); Phase 3 statevector reaches N=20 in 16.8 MB.
+
+================================================================================
+ENV 2 -- qBraid API JOB SUBMISSION  (validation only)
+================================================================================
+WHAT IT IS
+  The qBraid runtime API submitting circuits to the QIR statevector simulator:
+         device id:  qbraid:qbraid:sim:qir-sv      (sparse statevector, up to ~30q)
+         stack:      qbraid 0.12.1, qiskit 2.4.1
+
+HOW WE SET IT UP
+  - FROM the qBraid cloud terminal: authentication is AUTOMATIC (no key needed).
+  - FROM a local laptop: you must save an API key once. We did this safely with
+    `save_key.py` (the key is typed via getpass, never echoed or stored in shell
+    history; it is written to ~/.qbraid/qbraidrc):
+         python save_key.py
+         # internally:
+         #   from qbraid.runtime import QbraidProvider
+         #   QbraidProvider(api_key=<typed>).save_config()   -> ~/.qbraid/qbraidrc
+  - Minimal call pattern used everywhere:
+         from qbraid.runtime import QbraidProvider
+         dev = QbraidProvider().get_device("qbraid:qbraid:sim:qir-sv")
+         job = dev.run(circuit, shots=100)
+         counts = job.result().data.get_counts()
+
+HOW WE INITIALLY TESTED IT
+         python qbraid_qir_test.py
+     Result:
+       - versions/device resolve OK.
+       - Bell state -> ~50/50 over '00'/'11'  (connection good), but took ~14 s.
+       - A trivial Bell and an N=8 reservoir circuit BOTH take ~14-22 s: the time
+         is FIXED per-job cloud overhead (submit/queue/return), not computation.
+     Verdict: ~14 s per job. A full reservoir needs a readout at each of 816
+     steps; the QIR Base Profile measures only at the END, so per-step readout
+     would mean 816 separate jobs x ~14 s ~= 3 hours. => QIR-sv is for validating
+     a SINGLE circuit ("ran on a real qBraid device"), NOT for reservoir runs.
+
+================================================================================
+SETTLED ROLES (who does what)
+================================================================================
+  density engine  (reservoir/qrc_engine.py)   ENV 1   N <= 13 WORKHORSE
+        -> all real results: volatility (N~9), MNIST (N=6), regime, noise (5/10)
+  B2 statevector  (reservoir/sv_engine.py)     ENV 1   the 15-qubit DEMONSTRATION
+        -> stochastic measure+reset, K parallel trajectories, reaches 15-20
+  QIR-sv          (qbraid_qir_test.py)         ENV 2   ONE validation circuit
+        -> the "executed on qBraid hardware/simulator" deliverable box
+  GPU                                          NONE    not available; CPU is fine
+
+REPRODUCE EVERYTHING (from repo root ~/neuroagent_qrc)
+------------------------------------------------------
+  ENV 1:   conda activate qnn_env
+           python reservoir/qrc_engine.py --selftest
+           python bench_gpu_engine.py
+           python sv_smoketest.py
+  ENV 2:   python save_key.py          # laptop only; cloud terminal auto-auths
+           python qbraid_qir_test.py
+================================================================================

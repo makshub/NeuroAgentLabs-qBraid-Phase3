@@ -1,0 +1,57 @@
+================================================================================
+DESIGN 2  --  FINANCE EFFICIENCY HEAD-TO-HEAD  ::  HOW TO RUN
+================================================================================
+File: experiments/qudit_finance.py
+Needs the updated reservoir/qudit_engine.py (now accepts a lag-window input).
+
+WHAT IT TESTS
+  Does the Design-1 sweet spot d=4 (Q=6, 6 nodes) match the qubit reservoir
+  d=2 (Q=12, 12 nodes) on real S&P-500 realized-variance forecasting (QLIKE)?
+  Same Hilbert dimension D=4096, same readout, same lag-window input, operating
+  points from Design-1 capacity selection (no task leakage). If d=4 matches d=2's
+  QLIKE with HALF the nodes, that is the resource-efficiency result on the metric.
+
+--------------------------------------------------------------------------------
+RUN
+--------------------------------------------------------------------------------
+  python experiments/qudit_finance.py                      # d=2 vs d=4 (K=300, lags=3)
+  python experiments/qudit_finance.py --cells 4 --K 160    # sweet spot only (faster)
+  python experiments/qudit_finance.py --lags 4 --K 300     # deeper lag window
+
+Flags: --cells (which d), --K (trajectories; more = less feature noise, slower),
+--lags (lag-window length = input qudits), --washout.
+
+--------------------------------------------------------------------------------
+IMPORTANT -- DATA
+--------------------------------------------------------------------------------
+The sandbox copy of sp500 is a DEGENERATE placeholder: its target lag-1
+autocorrelation is ~0 (real realized variance is ~0.7), so NO model can forecast
+it -- the qubit reservoir scores corr ~0 on it too. Run this on your REAL local
+sp500 (the one where HAR-RV ~ 0.321). The code is validated; it reproduces the
+established pipeline exactly. Expect meaningful QLIKE only on real data.
+
+--------------------------------------------------------------------------------
+HOW TO READ IT
+--------------------------------------------------------------------------------
+Per cell: QLIKE (lower better), r2, corr vs baselines (persistence, train_mean,
+HAR-RV, Li-target). The verdict compares d=4 to d=2:
+  GREEN  d=4 QLIKE within ~5% of d=2 -> same forecast, half the nodes (the win).
+  AMBER  d=4 worse -> capacity edge did not translate; try tuning (below).
+
+SANITY FIRST: confirm corr > ~0.3 on your real data (skill exists). If corr is
+near 0 even on real data, the reservoir is not forecasting -- check ESP/operating
+point before trusting QLIKE.
+
+TUNING NOTE: the (g, tau) defaults come from Design-1, which selected them at
+ni=1. With a lag window (ni=3) the ESP frontier shifts, so on real data you may
+want to re-check ESP and, if needed, nudge g/tau (a small validation-only sweep,
+never on test). d=2 g=3.0/tau=0.6, d=4 g=4.0/tau=0.6 are the starting points.
+
+--------------------------------------------------------------------------------
+NEXT
+--------------------------------------------------------------------------------
+- Run on real sp500; read the d=4-vs-d=2 verdict.
+- If GREEN: run the winning d=4 cell on the device (qir_qudit_device.py --qbraidapi
+  --d 4 --Q 6) for the "executed on qBraid" evidence.
+- Then the same head-to-head on NOAA weather (Design 4 track-2 generalization).
+================================================================================

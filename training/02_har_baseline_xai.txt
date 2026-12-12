@@ -1,0 +1,72 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  HAR-RV baseline for S&P 500 realised-volatility forecasting
+script : 02_har_baseline.py
+run at : 2026-06-29 01:22 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Fit the classical HAR-RV model (Corsi 2009) on monthly log realised volatility and score it on the same held-out test months as the quantum reservoir, to provide the benchmark Li et al. (2025) compare against.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  data/processed/sp500_processed.npz: normalised log-RV series x, forward-shifted target y, train/test indices, normalisation mean/std
+  model                 : OLS (least squares), 3 HAR components (1, 3, 12-month averages)
+  split                 : train=598 months, test=206 months (time-ordered)
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Build 3 heterogeneous features per month: last month, last-quarter mean, last-year mean of the log-RV series.
+  - Estimate coefficients by ordinary least squares on the TRAIN months only (b0 intercept + b1,b3,b12).
+  - Predict the test months and score RMSE/MAE/R2/correlation in normalised log-RV space, plus QLIKE on back-transformed realised volatility exp(.).
+  - Compare against train-mean and persistence baselines and (if present) the saved QRC-ridge result on the identical test set.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/har_baseline_sp500.npz: test predictions, truths, fitted betas
+  data/processed/har_baseline_sp500.json: metrics for every model row
+  02_har_baseline_xai.txt: this explanation file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  model                           rmse       mae        r2      corr     qlike
+  ----------------------------------------------------------------------------
+  train-mean                    1.3415    1.0301   -0.1830    0.0000    1.5180
+  persistence                   0.9223    0.7250    0.4408    0.7192    0.3750
+  HAR-RV                        0.8248    0.6375    0.5527    0.7457    0.3209
+  QRC-ridge (multiscale)        0.8623    0.6699    0.5112    0.7152    0.3456
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - HAR-RV achieves test R2=0.553, RMSE=0.8248, QLIKE=0.3209 on 206 held-out months.
+  - Versus the naive persistence baseline (R2=0.441, QLIKE=0.3750), HAR improves QLIKE by +14.4%.
+  - HAR-RV is a STRONG classical benchmark: it encodes the well-known long-memory / volatility-clustering structure of RV via short+medium+long moving averages. Beating it (not just persistence) is the bar Li et al. set.
+  - HEADLINE: the quantum reservoir (QRC-ridge) scores QLIKE=0.3456, RMSE=0.8623, R2=0.511. Relative to HAR-RV that is -7.7% QLIKE and -4.5% RMSE (HAR better). Li et al. report ~8% QLIKE gain over HAR.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - RMSE  : root-mean-square error (lower better), in normalised log-RV units.
+  - MAE   : mean absolute error (lower better).
+  - R2    : fraction of test variance explained (1=perfect, 0=no better than the mean, <0=worse than predicting the mean).
+  - corr  : Pearson correlation between forecast and truth (higher better).
+  - QLIKE : quasi-likelihood volatility loss on realised volatility (lower better); the standard, robust metric for volatility forecasts and the one Li et al. headline. QLIKE=0 would be a perfect forecast.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Monthly HAR uses (1,3,12)-month components, the monthly analogue of Corsi's daily (1,5,22). With true daily RV a finer HAR could be fit; documented choice.
+  - QLIKE here back-transforms exp(normalised log-RV) as the volatility proxy; confirm the exact variance-vs-volatility convention before quoting against Li et al.
+  - HAR's train set uses a 12-month lookback vs the QRC's washout; the TEST set is identical, so the head-to-head test comparison is fair.

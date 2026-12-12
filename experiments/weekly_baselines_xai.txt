@@ -1,0 +1,48 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Weekly baseline wall (v4 track)
+script : weekly_baselines.py
+run at : 2026-06-25 07:13 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Establish the weekly benchmark (HAR-weekly) + trivial baselines the weekly QRC must beat.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+data/processed/sp500_clean_v4.npz: weekly rv_var, rvq(4wk), rva(13wk); 3547 usable weeks.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Leak-free lagged HAR lags (1/4/13 wk); fixed chronological 73.5/26.5 split; variance-QLIKE (robust_readout.qlike), identical loss to the monthly track.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+QLIKE for train-mean, persistence, HAR-weekly.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  HAR_weekly     QLIKE 0.4619
+  train_mean     QLIKE 1.1569
+  persistence    QLIKE 1.4532
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+HAR-weekly QLIKE 0.4619 is the weekly BENCHMARK (beats persistence 1.4532 by 68.2%). Weekly QLIKE has its OWN scale -- NOT comparable to monthly 0.176 / Li 0.2198; the transferable claim is QRC vs HAR-weekly, in weekly units.
+
+------------------------------------------------------------------------------
+7. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+Weekly RV uses ~5 daily terms (noisier than monthly's ~22). ESN/GARCH/LSTM still to be added. A baseline below persistence would be a bug.

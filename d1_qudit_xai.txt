@@ -1,0 +1,53 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Design 1 -- d=4 node-scaling (vary Q, D=d^Q)
+script : d1_qudit.py
+run at : 2026-06-21 06:26 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: d=4 node-scaling across Q=3-7 (5 points). MC peaks in the interior at Q=4 (MC=0.82+/-0.13 (95% CI +/-0.11)), lower on either side. cap/node DECLINES monotonically 0.489->0.182: the smallest reservoir (Q=3) is the most node-efficient; each added node adds less. total capacity (MC+C2) ranges 1.02-1.53, peak at Q=6. ESP stays in [0.030,0.094] (all < 0.1) -- no collapse; the reservoir stays in the fading-memory regime throughout.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+At fixed d=4, how does capacity scale with node count Q? Does memory survive, peak, or collapse as the reservoir grows?
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+d=4; Q=[7]; mode=full
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Per Q: select operating point by max-MC among ESP-valid points (validation only); measure MC, C2, capacity-per-node. D=d^Q, qubits=Q*log2(d).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+node-scaling table + verdict
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+d = 4 fixed   (each node = 2 qubits)   [mean +/- std over 8 seeds]
+  Q         D   qb    g   tau           ESP            MC            C2   total      cap/node      s  note
+----------------------------------------------------------------------------------------------------------
+  3        64    6  3.0   0.6 0.094+/-0.000   0.81+/-0.22   0.65+/-0.04    1.47 0.489+/-0.075     47  <- best c/node
+  4       256    8  3.0   0.6 0.039+/-0.000   0.82+/-0.13   0.48+/-0.07    1.30 0.324+/-0.038    353  <- mem peak
+  5      1024   10  3.0   0.6 0.058+/-0.000   0.75+/-0.16   0.27+/-0.08    1.02 0.204+/-0.033   1085  
+  6      4096   12  4.0   0.6 0.034+/-0.000   0.65+/-0.16   0.88+/-0.04    1.53 0.255+/-0.031   4334  
+  7     16384   14  3.0   0.6 0.030+/-0.000   0.49+/-0.08   0.78+/-0.03    1.28 0.182+/-0.012  18186  
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+d=4 node-scaling across Q=3-7 (5 points). MC peaks in the interior at Q=4 (MC=0.82+/-0.13 (95% CI +/-0.11)), lower on either side. cap/node DECLINES monotonically 0.489->0.182: the smallest reservoir (Q=3) is the most node-efficient; each added node adds less. total capacity (MC+C2) ranges 1.02-1.53, peak at Q=6. ESP stays in [0.030,0.094] (all < 0.1) -- no collapse; the reservoir stays in the fading-memory regime throughout.

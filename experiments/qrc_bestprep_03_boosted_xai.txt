@@ -1,0 +1,13 @@
+qrc_bestprep_03_boosted v1.1.2 -- run 2026-06-24 23:32:56
+LEVERS: cell=big observables=('Sz', 'Sx', 'Sy') multiscale=True g=1.5 tau=0.3 K=600 seed=42
+Col5 = reservoir trained on the classical model's RESIDUAL (boosting); guarantees the
+  classical floor as a worst case, and the reservoir earns credit only by beating it.
+SPLIT: load_task, train=569 test=206
+FORWARD-SELECTED: ['RVlag1', 'RVlag2', 'RVlag6', 'RVlag12', 'ret', 'RVlag3', 'RVa']
+RESULTS:
+  d=2 D=128: Col1=0.2373 Col5=0.2386 -> best 0.2373 (NO_UTILITY -- still ties the classical floor)
+  d=4 D=256: Col1=0.2373 Col5=0.2374 -> best 0.2373 (NO_UTILITY -- still ties the classical floor)
+WALLS: floor=0.2373 HAR=0.3209 ESN=0.308 Li=0.2198 target=0.18
+READ: Col5 below 0.2373 = the reservoir found structure the linear model missed (the win
+  we want). Below 0.2198 = past Li. 8-seed (--8seed) any winning cell before claiming.
+LOGGED: 10 rows -> experiments_log.csv

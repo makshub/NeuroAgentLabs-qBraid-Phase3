@@ -1,0 +1,55 @@
+{
+  "task": "volatility",
+  "mode": "1d",
+  "param": "g",
+  "param2": null,
+  "base": {
+    "g": 1.5,
+    "tau": 0.25,
+    "L_rv": 3,
+    "L_ex": 1,
+    "M": 3,
+    "B": 2
+  },
+  "channels": [
+    "ret",
+    "dsemi"
+  ],
+  "exog_npz": "data/processed/sp500_exog.npz",
+  "lower_better": true,
+  "rows": [
+    {
+      "metric_test": 0.3290965950936979,
+      "metric_val": 0.20657488450294023,
+      "har": 0.3173670119834307,
+      "N": 8,
+      "L": 5,
+      "esp": 0.04329700088395212,
+      "esp_valid": true,
+      "g": 1.2,
+      "seconds": 31.2
+    },
+    {
+      "metric_test": 0.32604244251031705,
+      "metric_val": 0.20541455459210325,
+      "har": 0.3173670119834307,
+      "N": 8,
+      "L": 5,
+      "esp": 0.05118548645559076,
+      "esp_valid": true,
+      "g": 1.3,
+      "seconds": 32.1
+    },
+    {
+      "metric_test": 0.3223623587564072,
+      "metric_val": 0.204450832248655,
+      "har": 0.3173670119834307,
+      "N": 8,
+      "L": 5,
+      "esp": 0.05864460037870228,
+      "esp_valid": true,
+      "g": 1.4,
+      "seconds": 32.3
+    }
+  ]
+}

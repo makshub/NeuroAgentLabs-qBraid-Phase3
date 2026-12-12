@@ -1,0 +1,194 @@
+================================================================================
+QRC DESIGN PLAN v3  —  REPLICATE-FIRST, THEN INNOVATE
+Neuro Agent Labs  ·  NeuroAgent QRC  ·  qBraid×MITRE×JonesTrading GIC 2026 Phase 3
+Date: 2026-06-24
+Supersedes: the ad-hoc "novelty-first" reservoir-tuning approach of the past sessions.
+================================================================================
+
+--------------------------------------------------------------------------------
+0.  WHY THIS PLAN EXISTS (what the data forced)
+--------------------------------------------------------------------------------
+We spent days circling QLIKE ~0.31 by tuning reservoir INTERNALS (d, g, tau, K, D,
+lags, readout). The data showed every one of those is flat — and Li et al.'s own
+paper explains why: an RV-only reservoir saturates near HAR no matter how it is
+tuned. We were optimizing the lowest-leverage axis.
+
+The literature-anchor mandate is explicit: if your own design does not reach
+literature level, FALL BACK to the literature design as the starting point, then
+innovate. This plan does that: replicate Li's EVALUATION first, then add our qudit
+novelty on top.
+
+THE PIVOT (this is new in v3): the HARX discovery probe (harx_probe.py, 2026-06-24)
+tested the assumption that "adding macro is the biggest lever." On OUR FIXED SPLIT it
+is FALSE. Linear HARX does not beat HAR — it HURTS:
+
+    HAR-alone                       QLIKE = 0.3187   (locked HAR = 0.3209)
+    + IndProd growth                       0.3231   (+0.0044, hurts)
+    + Unemployment change                  0.3190   (+0.0003, neutral)
+    + Credit spread (Baa-Aaa)              0.3188   (+0.0002, neutral)
+    + Term spread (10y-3m)                 0.3290   (+0.0103, hurts)
+    + VIX (log)                            0.3232   (+0.0046, hurts; 78% imputed on train)
+    HARX-all                               0.3392   (+0.0205, hurts)
+
+Interpretation, data-driven and honest:
+  - On a single fixed readout fit to 1950-2000, the FRED macros add no linear value
+    and overfit noise on 2000-2017.
+  - VIX — the most predictive volatility variable — is 78% imputed on train (it only
+    exists from 1990). The fixed split + 1950 start cripples exactly the variable that
+    should matter most.
+  - Macro relationships are non-stationary; a once-fit readout cannot track them.
+  - => The macro-null is most likely a PROTOCOL artifact. Li re-estimates every month
+    (rolling window); we fit once (fixed split). The untested confound that could
+    explain BOTH our macro-null AND Li's 0.2198 is the ROLLING WINDOW.
+
+CONSEQUENCE: macro is demoted from "the unlock" to "conditional on rolling." The new
+#1 lever is the EVALUATION PROTOCOL. We test that next, cheaply, before any rebuild.
+
+--------------------------------------------------------------------------------
+1.  CURRENT STATE (locked, variance-QLIKE, fixed split 569/206, lower=better)
+--------------------------------------------------------------------------------
+    Train-mean        0.9034   no-information floor
+    GARCH(1,1)        0.6323
+    Persistence       0.3750   naive
+    LSTM (fixed)      0.3694   ; LSTM (rolling) 0.3308  <-- protocol gain ~10%
+    HAR-RV            0.3209   BENCHMARK
+    ESN               0.3080   best classical = "quantum advantage" bar
+    --- our QRC (single-seed, fixed split) ---
+    Col3 res(HARh) D=64 d2 Q6   0.3075   best pure-QRC number (NEEDS 8-seed CI)
+    Hybrid HAR+QRC (best cells) ~0.315
+    --- literature ---
+    Li basic Ising reservoir    ~0.295   (~8% over HAR, RV-only)   [team Phase-2 cite]
+    Li QR2 (macro+multiscale+fwd-sel, rolling)  0.2198  (~31.5% over HAR)  TARGET
+
+Key already-confirmed facts:
+  - Mechanism: HARh < raw everywhere (reservoir needs horizon-structured input).
+  - d-efficiency: U-SHAPED, optimum at d=4 (raw reservoir-alone 0.338); d=8 worse.
+  - Reservoir internals flat; readout + input structure are what moved the needle.
+  - LSTM gained ~10% from rolling re-estimation alone (our own precedent for protocol).
+
+--------------------------------------------------------------------------------
+2.  GAP TO LI 0.2198, RE-DECOMPOSED AFTER THE PROBE
+--------------------------------------------------------------------------------
+    Lever                         Status after probe          Priority
+    ----------------------------  --------------------------  --------
+    Macro on FIXED split          RULED OUT (hurts)           dropped
+    ROLLING-WINDOW protocol       UNTESTED — top hypothesis   #1  (next)
+    Macro UNDER rolling (+ VIX)   conditional on rolling      #2
+    Forward-selection readout     untested                    #3
+    QR2 multi-scale               scheme exists, unused       #4
+    Qudit d>2 (our novelty)       confirmed U-shape, d=4      Phase B
+    Reservoir internals           flat — do not revisit       none
+
+Headline: ~0 of the gap is the axis we ground for days; the live levers are protocol,
+then conditional-macro, then selection, then the qudit edge.
+
+--------------------------------------------------------------------------------
+3.  PHASE A — REPLICATE LI'S EVALUATION (classical, cheap, discovery-gated)
+--------------------------------------------------------------------------------
+Goal: reach Li's classical/basic ballpark (~0.295 or better) using their PROTOCOL,
+purely classically, so we know the floor before the reservoir touches it.
+
+  A0  [NEXT BUILD]  ROLLING-WINDOW PROBE  (classical HAR/HARX, no reservoir)
+      Build an expanding/rolling-window evaluator that re-fits the linear readout each
+      month and produces one-step-ahead out-of-sample forecasts, scored with the SAME
+      variance-QLIKE. Report four numbers to decompose protocol vs information:
+          (1) HAR  fixed     = 0.3187   (reference, already have)
+          (2) HAR  rolling                <-- isolates the PROTOCOL effect
+          (3) HARX rolling   (FRED macros) <-- macro UNDER rolling
+          (4) HARX rolling + VIX, post-1990 subwindow <-- VIX where it actually exists
+      Also report rolling on the SAME test window as fixed for a clean comparison.
+      DECISION GATES:
+        - If (2) << (1)  -> rolling is a real lever; ADOPT rolling as the Li-comparable
+          protocol (keep fixed as the honest secondary). Expect ~10% from LSTM precedent.
+        - If (3) < (2)   -> macro DOES help under rolling; macro is back in (Phase A2).
+        - If (4) < (3)   -> VIX is the key macro once it has coverage; prioritize it.
+        - If (2) ~= (1) AND (3) ~= (2) -> neither protocol nor macro helps on our data;
+          the honest story becomes "RV-only reservoir + d-efficiency vs ESN" and we stop
+          chasing 0.2198 as an apples-to-oranges target (document why).
+
+  A1  Adopt the winning protocol. Re-baseline HAR/ESN/persistence under it so the whole
+      wall is comparable. Keep fixed-split numbers reported alongside (honesty).
+
+  A2  (only if A0 shows macro helps under rolling) FORWARD-SELECTION readout:
+      replace abs-corr top-k with wrapper-based forward selection (Li's method),
+      co-optimized against feature count (~7 sweet spot) and the input/memory split.
+      Build into robust_readout.py as a new selector; benchmark vs abs-corr honestly.
+
+  EXIT CRITERION for Phase A: a CLASSICAL HARX (or HAR) under the chosen protocol that
+  reaches ~0.295 or clearly beats our 0.3187 floor. That becomes the new floor the
+  reservoir must beat — and the four-column Col1 ("classical-alone") is set to it.
+
+--------------------------------------------------------------------------------
+4.  PHASE B — INNOVATE (the qudit edge), GATED ON PHASE A
+--------------------------------------------------------------------------------
+Only after Phase A fixes the protocol and the feature set:
+
+  B1  Run the QUDIT reservoir (d=2,4,5 — the confirmed efficient range) on the WINNING
+      feature set under the WINNING protocol, NOT on RV-only-fixed. This is the part Li
+      cannot claim (they are qubit-only). The d=4 efficiency edge stacks on top of any
+      macro/protocol gain.
+  B2  QR2 multi-scale injection (reservoirs at tau and tau/2, single readout) of the
+      HAR(+macro) feature set — the likely source of Li's QR2 > QR1 edge.
+  B3  Run everything through the FOUR-COLUMN matrix with the NEW classical floor:
+          Col1 = classical-alone under winning protocol (HAR or HARX)
+          Col2 = reservoir(raw lags)        Col3 = reservoir(feature-set, parallel)
+          Col4 = classical + reservoir hybrid
+      Verdict logic unchanged (GENUINE / SPOOFED / NO_UTILITY) — but now the bar to
+      clear is the stronger classical floor, so a GENUINE here is a real result.
+
+--------------------------------------------------------------------------------
+5.  PHASE C — CONFIRM & CLAIM (no claim without this)
+--------------------------------------------------------------------------------
+  C1  8-seed (42-49) CI on every survivor. ~0.004 gaps are seed noise until proven.
+  C2  The decisive numbers, each mapped to a defensible claim:
+        - pure QRC CI < ESN under matched protocol -> QUANTUM ADVANTAGE (headline)
+        - pure QRC CI ~ ESN -> "at parity with best classical" (strong)
+        - reservoir CI < classical floor but > ESN -> "beats HAR, adds quantum value"
+        - % over HAR matching/exceeding Li's 31.5% under matched protocol -> beats Li
+  C3  Update QRC_Diagnostics_Matrix.md and the paper with the confirmed claim only.
+
+--------------------------------------------------------------------------------
+6.  DECISION GATES & FALLBACKS (so we never circle again)
+--------------------------------------------------------------------------------
+  - Every phase has an EXIT CRITERION and a FALLBACK. If a lever does not clear its
+    gate, we DROP it and document the negative — we do not re-tune it.
+  - If rolling+macro+forward-selection together still do not reach ~0.27, the honest
+    headline pivots to: "a pure qudit QRC matches/beats the best classical on RV-only,
+    with a novel local-dimension efficiency result" — which is publishable and true,
+    and does not require beating 0.2198 on an incomparable protocol.
+  - 30-min/run cap holds during exploration; long production passes only after design
+    is locked, announced with projected wall-time, and explicitly initiated by Hilmax.
+
+--------------------------------------------------------------------------------
+7.  HONEST CAVEATS (carry into the paper)
+--------------------------------------------------------------------------------
+  - Rolling vs fixed: rolling is the Li-comparable protocol; fixed is the more
+    conservative, less overfit-prone one. REPORT BOTH; never quietly switch to whichever
+    flatters us. The comparable cross-study metric is % improvement over each study's HAR.
+  - Macro on our fixed split adds no linear value (probe). Any macro claim must be made
+    under the protocol where it actually helps, with VIX coverage stated explicitly.
+  - VIX exists only from 1990: state its coverage in every macro result; never let an
+    imputed-VIX number masquerade as a real one.
+  - All sim numbers are NOISELESS: they measure representational efficiency, not hardware
+    noise resilience. The "higher d reduces noise" thesis is a separate QPU question.
+  - Anti-spoofing (four-column) is non-negotiable: a hybrid win with collapsed
+    reservoir-alone columns is reported as SPOOFED, never as quantum advantage.
+
+--------------------------------------------------------------------------------
+8.  IMMEDIATE NEXT ACTION
+--------------------------------------------------------------------------------
+  Build A0: the ROLLING-WINDOW PROBE (classical, cheap, no reservoir). It tests the
+  single hypothesis that now matters most — does Li's rolling protocol move HAR, and
+  does macro (incl. VIX) help once we evaluate the way Li does. Four numbers, clear
+  gates, minutes to run. We write the rest of the build only after that probe reports.
+
+  Do NOT build the reservoir-on-macro pipeline yet — the probe says macro-on-fixed is
+  not the unlock. Protocol first.
+
+================================================================================
+CHANGELOG
+  v3 (2026-06-24): replaced "macro is the biggest lever" (falsified by harx_probe on the
+     fixed split) with "protocol (rolling) is the #1 lever; macro is conditional on it."
+     Reordered Phase A around a rolling-window probe; gated macro + forward-selection on
+     its result; kept Phase B (qudit edge) and Phase C (8-seed confirmation) intact.
+================================================================================

@@ -1,0 +1,5 @@
+D,d,Q,F,q_har,q_res_raw,q_res_har,q_hybrid,hybrid_src,hybrid_helps,verdict,mechanism,proj_min,status
+64,2,6,21,0.3187,0.4413,0.3075,0.3148,parallel,True,GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.,HARh<raw: reservoir benefits from classical HAR-horizon priors.,0.7,ran
+64,4,3,12,0.3187,0.3381,,0.3155,raw(fallback:no-memory-for-parallel),True,GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.,Col3 unavailable (n_input=3 leaves no memory qubit at this Q).,0.8,ran
+256,2,8,36,0.3187,0.3635,0.3195,0.3168,parallel,True,GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.,HARh<raw: reservoir benefits from classical HAR-horizon priors.,7.1,ran
+256,4,4,18,0.3187,0.3456,0.3204,0.3166,parallel,True,GENUINE: hybrid<HAR AND a reservoir-alone column is a real forecaster (<persistence) -> the quantum dynamics carry orthogonal signal.,HARh<raw: reservoir benefits from classical HAR-horizon priors.,5.2,ran

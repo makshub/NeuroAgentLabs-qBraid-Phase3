@@ -1,0 +1,18 @@
+{
+  "reservoir": {
+    "L": 1,
+    "M": 5,
+    "N": 6,
+    "g": 1.5,
+    "tau": 0.2
+  },
+  "readout": "all",
+  "n_train": 5000,
+  "n_test": 1000,
+  "majority_baseline": 0.122,
+  "classical_products_acc": 0.713,
+  "quantum_correlators_acc": 0.745,
+  "quantum_lift_abs": 0.03200000000000003,
+  "quantum_lift_pct": 4.488078541374478,
+  "quantum_advantage": true
+}

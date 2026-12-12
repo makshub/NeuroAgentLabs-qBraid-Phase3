@@ -1,0 +1,23 @@
+{
+  "d": 2,
+  "L": 22,
+  "R": 1,
+  "Q": 6,
+  "D": 64,
+  "g": 1.5,
+  "tau": 0.3,
+  "K": 600,
+  "seed": 43,
+  "F": 21,
+  "col1": 0.2372834384627044,
+  "colDS": 0.31864567088555806,
+  "colDSB": 0.18102210330615423,
+  "colN": 0.2380932991806256,
+  "boost_real": true,
+  "best": 0.18102210330615423,
+  "verdict": "GENUINE -- daily stream beats the floor with signal (and its noise-null)",
+  "floor": 0.2373,
+  "har": 0.3209,
+  "esn": 0.308,
+  "li": 0.2198
+}

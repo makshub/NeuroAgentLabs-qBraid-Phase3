@@ -1,0 +1,46 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Weekly QRC S3 wall-time probe (v4)
+script : weekly_qrc_probe_v4.py
+run at : 2026-06-26 04:18 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Measure the per-week reservoir cost and project the full weekly S3 run before committing.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+data/processed/sp500_clean_v4.npz via load_daily (flat daily + week_end); canonical split 2570/927; cell d=2 Q=6 g=1.5 tau=0.3 L=22 K=4000.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Timed 9 weekly feature builds (1 warmup discarded) with the exact monthly engine; median extrapolated to single-seed and 8-seed runs, serial and 8-core.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+median s/week + projected wall-times (no artifacts written).
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  median 2.91s/week (F=21); single-seed 3497 builds, 8-seed 27976 builds.
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+At 2.91s/week the single-seed scout is ~2.8h serial / ~21.2m on 8 cores; the 8-seed confirm is 8x. Use this to decide scout-then-confirm vs gating a long run.
+
+------------------------------------------------------------------------------
+7. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+Feature build only (readout/boost cheap). Parallel speedup is optimistic. Weekly QLIKE has its own scale; the bars are HAR 0.4540 / ESN 0.4553.

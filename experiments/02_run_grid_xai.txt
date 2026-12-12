@@ -1,0 +1,82 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Scaling study -- aggregate, baseline-tracked (BREADTH phase)
+script : 02_run_grid.py
+run at : 2026-06-09 09:45 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Aggregate of the breadth sweep: ESP-feasibility frontier, and per-cell forecasting skill across lags x memory, with three readouts (classical / quantum / pooled+selected), every cell tracked against the full baseline ladder (persistence, train-mean, HAR-RV, Li et al. target).
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  feasible cells        : [(1, 4), (2, 4), (3, 4), (4, 4), (2, 5), (3, 5), (2, 6)]
+  esp map cells         : [(1, 4), (2, 4), (3, 4), (4, 4), (2, 5), (3, 5), (2, 6)]
+  persistence QLIKE     : 0.375
+  train-mean QLIKE      : 0.9034
+  HAR-RV QLIKE          : 0.3209
+  Li et al. target QLIKE (~8% under HAR): 0.2953
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Per cell: sweep g=h/J in {1.0,1.5,2.0} x tau for ESP, pick the operating point among ESP-valid by validation QLIKE; capacity; three readouts; PRIMARY chosen on VALIDATION QLIKE (not test); 'select' = leak-free top-k feature selection.
+  - Every QLIKE is compared to the same ladder via config/baselines.py, so reports cannot disagree on where we stand.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/study_results.json: all cells + esp map + baselines
+  data/processed/study_results.csv: flat table incl. g + vs-baseline columns
+  experiments/xai/cell_*_xai.txt: baseline-aware per-cell explanations
+  02_run_grid_xai.txt   : this summary
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  cell    primary    QLIKE   vs HAR    vs Li   status
+  ----------------------------------------------------------------------
+  L1M4    select    0.3596   -12.1%   -21.8%   well below HAR
+  L2M4    poly      0.3349    -4.3%   -13.4%   below HAR
+  L3M4    select    0.3736   -16.4%   -26.5%   well below HAR
+  L4M4    select    0.3824   -19.1%   -29.5%   well below HAR
+  L2M5    select    0.3412    -6.3%   -15.6%   below HAR
+  L3M5    select    0.3701   -15.3%   -25.4%   well below HAR
+  L2M6    select    0.3465    -8.0%   -17.4%   below HAR
+
+  BEST CELL vs the full ladder:
+  our QLIKE = 0.3349   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +62.9%   BETTER
+  persistence              0.3750       +10.7%   BETTER
+  HAR-RV                   0.3209        -4.3%   WORSE
+  Li et al. target         0.2953       -13.4%   WORSE
+
+  mean correlator-minus-product effect: -9.2% QLIKE (correlators did NOT help on this linear task)
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Best cell L2M4 (N=6), readout=poly, QLIKE=0.3349: below HAR (-4.3% vs HAR). To match Li et al. (~8% under HAR, QLIKE 0.2953) we must lower QLIKE a further 13.4%.
+  - Quantum correlators vs classical products: -9.2% QLIKE on average. Correlators did NOT help -- volatility is near-linear/long-memory, so the extra nonlinear capacity they carry (capacity probe) does not convert to skill on THIS task. They should be tested on a nonlinear task (MNIST/NARMA) to confirm H4 where it should appear.
+  - H1 (lags) / H2 (memory): scan primary_qlike vs L and M in the CSV / fig2. H3 (memory-nonlinearity balance): fig4 plots QLIKE vs capacity balance.
+  - ESP frontier (esp_map): with the Step-0 g=h/J lever (g up to 2.0) the feasible region now reaches N=8 (e.g. 3+5, 4+4); the reset ratio still gates lower-ratio cells. This is how we approach Li et al.'s 10 qubits on the current engine.
+  - NEXT (calibration protocol): DEPTH on the best cell (ensemble + finer g/tau), then REFINE (time-series CV + confidence intervals) before any absolute claim; the full 10-qubit sweep moves to qBraid/IBM (density-matrix compute wall at N>=9).
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - QLIKE lower=better; vs_* = % better than that baseline (positive=better); primary = readout chosen on validation; select_k = features kept by selection; Li et al. target = HAR x 0.92.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Single frozen split; small test (~207) -> wide CIs; treat sub-percent gaps as ties until the refine phase adds CV/CIs. Density-matrix ceiling N<=12.

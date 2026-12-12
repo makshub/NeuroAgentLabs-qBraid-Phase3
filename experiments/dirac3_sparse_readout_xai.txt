@@ -1,0 +1,53 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Dirac-3 sparse readout -- offline formulation + benchmark
+script : dirac3_sparse_readout.py
+run at : 2026-06-25 14:09 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Cast the QRC readout's feature selection as Dirac-3's best-subset QUBO, validate the polynomial offline, and test whether it beats the current top-k readout -- a go/no-go before spending Dirac-3 time.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+synthetic OVERFIT-REGIME demo (signal + redundant + noise features); F=105 features, 200/206 train/test; relevance=corr^2, redundancy=corr^2; RIDGE_ALPHAS from config_baseline_db
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+relevance-minus-redundancy QUBO (minimise -sum rel_i s_i + beta sum red_ij s_i s_j, sum s_i = k); eqc-models PolynomialModel built + offline-validated; three selections (ridge-all / top-k-|corr| / best-subset) scored identically with ridge + variance-QLIKE.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+dirac3_sparse_readout_xai.txt
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+Dirac-3 sparse readout v1.1.1  (F=105, k=6, beta=0.5)
+  (a) ridge-all      QLIKE 0.0446
+  (b) top-k |corr|   QLIKE 0.0410  (current readout)
+  (c) best-subset    QLIKE 0.0278  (Dirac-3 target; classical greedy)
+  best-subset vs current +32.2%   offline-validation err 3.0e-14
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+On this data best-subset is +32.2% vs the current readout (GO -- best-subset beats the current readout). The polynomial matches its objective to 3.0e-14, so the Dirac-3 formulation is correct; a real Dirac-3 run is warranted only if (c) beats (b). Dirac-3's edge is speed/scaling at large F.
+
+------------------------------------------------------------------------------
+7. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - (c) is solved CLASSICALLY here (exact for small F, greedy otherwise) as the yardstick; this is not a Dirac-3 result, it is the go/no-go signal.
+  - Relevance/redundancy is a corr^2 QUBO approximation to exact L0 least-squares; faithful and standard, but an approximation -- documented.
+  - Dirac-3 needs a QCi cloud account + qci-client credentials; free trial is ~10 minutes.
+  - Wire --features to the real daily-stream reservoir feature matrix next (locate that artifact first; do not guess its path).

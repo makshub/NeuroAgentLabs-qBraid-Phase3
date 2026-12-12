@@ -1,0 +1,115 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Track F - reset-free EXACT reservoir (injection-strength sweep, make-or-break)
+script : f_reservoir.py
+run at : 2026-06-28 11:38 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Reset-free reservoir PASS at d4Q4 (best inj_scale 0.44).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Tests whether removing the per-step reset -- injecting the daily scalar as a unitary rotation Ry(inj_scale*x_t) with NO reset, giving one exact pure-state evolution (no K) -- still beats HAR-RV. The reset is the 2000x cost behind slow scaling; if reset-free holds accuracy it unlocks high-Q.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+d=4, Q=4 (8 qubits), inj on input qudits, inj_scale sweep=[0.4, 0.44, 0.48, 0.52, 0.56, 0.6], L=22, g=1.5, tau=0.3. Bars HAR 0.3209, ESN 0.308.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Per month: one pure state |0>, each day apply Ry(inj_scale*x_t) to the injection qudits (no reset), evolve the SAME Trotter as the reset model, read EXACT diagonal correlators at the last step. Score colDSB (QLIKE) with the SAME readout.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+logs/scaling_ladder.csv (best), logs/f_reservoir.jsonl (full sweep), this _xai.txt.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+   inj_scale   QLIKE   vsHAR%   verdict
+         0.4  0.1294   -59.7  beats HAR+ESN
+        0.44  0.1342   -58.2  beats HAR+ESN
+        0.48  0.1443   -55.0  beats HAR+ESN
+        0.52  0.1503   -53.2  beats HAR+ESN
+        0.56  0.1543   -51.9  beats HAR+ESN
+         0.6  0.1538   -52.1  beats HAR+ESN
+
+------------------------------------------------------------------------------
+6. RESULTS EXPLAINED (each value vs its reference range)
+------------------------------------------------------------------------------
+RESULTS EXPLAINED  (read like a lab panel: value | reference range | flag | meaning)
+============================================================================================
+
+CONFIGURATION (what this reservoir IS):
+--------------------------------------------------------------------------------------------
+  d        = 4         [--]   Local dimension (levels per node)
+      means     : each node is a ququart (4-level) -- this model's memory-efficiency sweet
+                  spot
+
+  Q        = 4         [--]   Reservoir size (number of nodes)
+      means     : 4 qudit nodes make up the reservoir; more nodes = larger reservoir but
+                  more hardware and (in this model) less memory per node
+
+  qubits   = 8         [--]   Physical qubit cost
+      means     : physical qubits required on hardware = Q x log2(d); the free qBraid device
+                  ceiling is ~30 qubits
+
+PERFORMANCE (how well it computes -- your value vs the reference range):
+--------------------------------------------------------------------------------------------
+  QLIKE    = 0.134     [BEST]   QLIKE volatility-forecast loss
+      reference : train-mean 0.903 > persistence 0.375 > HAR-RV 0.321 > Li-target 0.295
+                  (LOWER is better)  (lower=better)
+      what it is: The standard variance-robust scoring rule for volatility forecasts (Patton
+                  2011); asymmetrically penalises under- and over-prediction of variance.
+                  The competition's primary finance metric.
+      your value: beats the Li et al. (2025) QRC target (0.295) -- state-of-the-art
+                  territory
+
+FLAG KEY:  PASS/BEST/STRONG/GOOD = good  |  OK = acceptable  |  LOW/WEAK = below benchmark  |  FAIL/COLLAPSED/POOR = failed  |  -- = informational
+
+------------------------------------------------------------------------------
+7. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+BEST inj_scale=0.44 -> QLIKE 0.1342 (-58.2% vs HAR). GATE: PASS -- reset-free beats HAR. inj_scale is the echo-state knob: too large washes out memory, too small barely registers; the sweep finds the balance. If best < HAR (0.3209), reset-free is validated and carries up the ladder (Q12+ now in seconds, exact).
+
+------------------------------------------------------------------------------
+8. METRIC GLOSSARY
+------------------------------------------------------------------------------
+METRIC REFERENCE CARD (what each column means and its normal range):
+--------------------------------------------------------------------------------------------
+  QLIKE    : QLIKE volatility-forecast loss
+             The standard variance-robust scoring rule for volatility forecasts (Patton
+             2011); asymmetrically penalises under- and over-prediction of variance. The
+             competition's primary finance metric.
+             range: train-mean 0.903 > persistence 0.375 > HAR-RV 0.321 > Li-target 0.295
+             (LOWER is better) [lower better]
+
+  d        : Local dimension (levels per node)
+             How many energy levels each quantum node has.
+             range: d=2 qubit | d=4 ququart (sweet spot) | d>=8 memory collapses
+
+  Q        : Reservoir size (number of nodes)
+             How many qudit nodes make up the reservoir.
+             range: integer >= 2
+
+  qubits   : Physical qubit cost
+             Hardware price tag of the reservoir.
+             range: = Q x log2(d); device ceiling ~30
+
+
+------------------------------------------------------------------------------
+9. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+Single-seed scoring; confirm the winning inj_scale under the 8-seed protocol before promoting. Reset-free is a DIFFERENT model from the reset reservoir -- this is the re-validation that justifies it.

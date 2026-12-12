@@ -1,0 +1,2 @@
+timestamp,device,d,Q,qubits,n_probe,K,inflight,s_per_forecast,proj_full_min,proj_full_h
+2026-06-27T12:34:29+00:00,ionqsim,2,6,6,6,2000,3,65.23,842.5,14.04

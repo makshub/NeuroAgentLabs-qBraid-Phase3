@@ -1,0 +1,85 @@
+============================================================================================
+DISCOVERY REPORT  --  d1 reservoir performance baselines (this machine)
+run at : 2026-06-20 20:07:18
+machine: Intel64 Family 6 Model 126 Stepping 5, GenuineIntel  |  8 logical CPUs  |  RAM 16.8 GB
+============================================================================================
+
+Pure measurement of the existing pipeline (nothing changed). Read like a lab
+panel: each number has a meaning and a so-what. The final table projects
+campaign wall-times from these measurements -- the basis for honest ETAs.
+
+--------------------------------------------------------------------------------------------
+0. BOTTOM LINE
+--------------------------------------------------------------------------------------------
+  - Cache cliff at Q=6: per-run cost jumps 7.9x there.
+  - 4 parallel workers run at 82% efficiency (each 1.2x slower than solo)  ->  parallelism still pays at this width.
+  - BLAS pinning in workers: CONFIRMED.
+  - Projected d=4 Q=3-7 8-seed campaign, select-once @ 8 workers: ~6.24h  (vs end-to-end ~16.43h).
+
+--------------------------------------------------------------------------------------------
+1. PER-Q COST  (one final-size drive, K=300 len=520)
+--------------------------------------------------------------------------------------------
+    Q        D       MB       time   x prev
+    3       64      0.3       4.0s        -
+    4      256      1.2      19.7s     4.9x
+    5     1024      4.9     2.0min     6.0x
+    6     4096     19.7    15.4min     7.9x
+  meaning: a >4x step is the cache cliff (statevector left L3). Below it,
+           cost scales ~4x/step (the d=4 dimension growth) -- that's normal.
+
+--------------------------------------------------------------------------------------------
+2. SELECTION vs FINAL SPLIT
+--------------------------------------------------------------------------------------------
+  selection (8-point grid): 4.0min   (71% of a cell)
+  final (1 drive)         : 1.7min   (29% of a cell)
+  R = selection/final     : 2.44
+  meaning: multi-seed currently re-runs SELECTION for every seed. Selecting
+           once and measuring 8 seeds cuts work from N*(R+1) to (R+N) units.
+
+--------------------------------------------------------------------------------------------
+3. PARALLEL CONTENTION  (Q6, the spilling regime)
+--------------------------------------------------------------------------------------------
+   width   each run   vs solo  throughput  efficiency
+       1     1.9min     1.00x       1.00x        100%
+       2     2.0min     1.08x       1.82x         91%
+       4     2.2min     1.18x       3.27x         82%
+       8     3.8min     1.99x       3.88x         49%
+  meaning: efficiency = throughput / width. 100% = perfect scaling; if it
+           collapses as width grows, the cells are memory-bandwidth-bound and
+           adding workers mostly adds heat. The peak-efficiency width is best.
+
+--------------------------------------------------------------------------------------------
+4. BLAS PINNING  (inside a spawned worker)
+--------------------------------------------------------------------------------------------
+  D1_BLAS1=1  OMP=1  OPENBLAS=1  MKL=1
+  runtime: mkl=1t, openmp=1t
+  VERDICT: PASS -- 1 thread/worker, no oversubscription
+
+--------------------------------------------------------------------------------------------
+5. MEMORY HEADROOM
+--------------------------------------------------------------------------------------------
+  total RAM: 16.8 GB
+    Q        D  GB/worker(peak)
+    3       64             0.00
+    4      256             0.00
+    5     1024             0.01
+    6     4096             0.06
+    7    16384             0.24
+  meaning: peak ~ 3x the statevector (intermediates). At W workers multiply
+           by W; staying under ~80% RAM avoids swapping (which is catastrophic).
+
+--------------------------------------------------------------------------------------------
+6. PROJECTED CAMPAIGN ETA  (d=4, Q=3-7, 8 seeds)
+--------------------------------------------------------------------------------------------
+  Built from the measurements above. Assumptions stated in project_eta().
+  workers   end-to-end (now)    select-once   speedup
+        1             63.79h         24.22h      2.6x
+        2             34.92h         13.26h      2.6x
+        4             19.45h          7.38h      2.6x
+        8             16.43h          6.24h      2.6x
+
+  Q used (extrapolated beyond Probe A with last per-Q multiplier):
+   Q3=4.0s  Q4=19.7s  Q5=2.0min  Q6=15.4min  Q7=2.02h
+
+NEXT: with these numbers I will write the fix plan (select-once + worker count
+      + any BLAS fix), with a grounded ETA, for your approval -- then build small.

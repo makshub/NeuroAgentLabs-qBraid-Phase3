@@ -1,0 +1,60 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Design 2 -- qudit finance efficiency (S&P-500 QLIKE)
+script : qudit_finance.py
+run at : 2026-06-18 10:13 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: GREEN: d=4 (6 nodes) QLIKE 0.324 matches/beats d=2 (12 nodes) 0.372 (-13%) -- HALF the nodes, same volatility forecast. Resource-efficiency confirmed on the task.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Test whether the Design-1 sweet spot (d=4, 6 nodes) matches the qubit reservoir (d=2, 12 nodes) on real S&P-500 volatility forecasting, at the capacity-selected operating points -- the resource-efficiency claim on the task.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  task                  : S&P-500 realized variance (816 steps, 609 train / 207 test)
+  cells                 : {2: {'Q': 12, 'g': 3.0, 'tau': 0.6}, 4: {'Q': 6, 'g': 4.0, 'tau': 0.6}}
+  K                     : 300
+  washout               : 40
+  input scheme          : ni=1 current RV-angle, fading memory carries history (D1 scheme)
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Drive the spin-s qudit reservoir with sp500 angles/pi (engine encodes Ry(x*pi)).
+  - Features = Sz^k moments + pairwise correlators; readout = scaling_lib ridge with validation-chosen (k, alpha), scored by QLIKE on the held-out test split.
+  - Operating points come from Design-1 capacity selection (no task leakage).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+Per-cell QLIKE / r2 / corr and the node-count head-to-head.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+ d  Q  nodes   g   tau   F   QLIKE    r2    corr
+ 2 12    12  3.0  0.6  78   0.372  0.512  0.722
+ 4  6     6  4.0  0.6  33   0.324  0.549  0.743
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - GREEN: d=4 (6 nodes) QLIKE 0.324 matches/beats d=2 (12 nodes) 0.372 (-13%) -- HALF the nodes, same volatility forecast. Resource-efficiency confirmed on the task.
+  - Baselines: persistence 0.375, train_mean 0.903, HAR 0.321, Li-target 0.295. Lower QLIKE is better. The headline is QLIKE at matched accuracy with fewer nodes, not raw QLIKE.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Single-input (ni=1) scheme, not the lag-window assisted encoding -- this is the pure-reservoir-memory test aligned with Design 1; QLIKE may differ from the lag-window pipeline.
+  - Operating points are capacity-selected (D1), not task-tuned; a task-validation sweep could shift them. Feature noise ~1/sqrt(K).

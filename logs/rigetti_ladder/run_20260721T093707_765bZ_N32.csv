@@ -1,0 +1,8 @@
+run_id,N,module_idx,module_Q,job_id,z_rms,cost_credits,exec_ms,status
+20260721T093707_765bZ,32,0,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3dcedc1c569a708aef03,0.266,10.8226,54,OK
+20260721T093707_765bZ,32,1,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3de1dc1c569a708aef07,0.2094,11.9228,59,OK
+20260721T093707_765bZ,32,2,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3df4dc1c569a708aef0b,0.1673,11.4848,57,OK
+20260721T093707_765bZ,32,3,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3e06dc1c569a708aef0f,0.1646,11.3382,56,OK
+
+AGGREGATE,N,modules_ok,z_rms_mean,total_cost_credits,shots,L
+,32,4,0.2018,45.57,100,3

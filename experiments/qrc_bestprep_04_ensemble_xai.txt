@@ -1,0 +1,17 @@
+qrc_bestprep_04_ensemble v1.1.1 -- run 2026-06-25 10:06:28
+WHAT: spatial-multiplexing ensemble (Li QR2). R reservoirs, independent random couplings,
+  same input, features concatenated -> decorrelated feature space. Residual-boost + noise-null.
+GRID: d=[2, 4] R=[3, 5, 8] cell=d64 obs=('Sz',) multiscale=False seed=42
+SPLIT: load_task train=569 test=206
+RESULTS:
+  d=2 R=3: ColEB=0.2379 -> NO_UTILITY -- still ties the classical floor
+  d=2 R=5: ColEB=0.2382 -> NO_UTILITY -- still ties the classical floor
+  d=2 R=8: ColEB=0.2388 -> NO_UTILITY -- still ties the classical floor
+  d=4 R=3: ColEB=0.2404 -> NO_UTILITY -- still ties the classical floor
+  d=4 R=5: ColEB=0.2405 -> NO_UTILITY -- still ties the classical floor
+  d=4 R=8: ColEB=0.2409 -> NO_UTILITY -- still ties the classical floor
+WALLS: floor=0.2373 HAR=0.3209 ESN=0.308 Li=0.2198 target=0.18
+READ: ColEB below 0.2373 AND below its noise-null = the ensemble found decorrelated signal
+  the single reservoir could not (Li's QR2 lever working). 8-seed before any claim.
+ARTIFACTS: per-run result.json/results.csv under runs/bestprep04_*; ledger bestprep04_ledger.jsonl.
+LOGGED: 24 rows -> experiments_log.csv (phase=bestprep04_ensemble)

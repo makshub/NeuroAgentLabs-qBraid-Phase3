@@ -1,0 +1,99 @@
+================================================================================
+END OF DAY  --  2026-06-11   NeuroAgent QRC (Neuro Agent Labs, GIC 2026)
+================================================================================
+Big picture today: we hit the density-matrix compute wall, built the statevector
+path to 15 qubits, stood up two qBraid execution environments, and got the REAL
+S&P-500 volatility reservoir RUNNING ON A qBRAID DEVICE and matching our simulator.
+We also closed two required gaps (noise models, qBraid Skill).
+
+--------------------------------------------------------------------------------
+WHAT WE DID TODAY (in order)
+--------------------------------------------------------------------------------
+1. GPU attempt -> no GPU anywhere. Built a CuPy-aware density engine, but BOTH the
+   8-vCPU qBraid box AND the laptop have NO GPU (nvidia-smi missing, torch.cuda
+   False). We are CPU-only by necessity. (Recorded in concerns_log.txt for qBraid.)
+
+2. 8-vCPU became the workhorse. Density engine ~6x faster there (N=10: 1521 -> 257
+   ms/step, 3.5 min/run). Confirmed the 8^N wall: N=12 = 18,362 ms/step (~4.2 hr/run).
+   => density engine is for N<=10-11; 15 qubits needs a different representation.
+
+3. Statevector engine (path to 15-20 qubits). Workshopped two reset schemes:
+   - B1 (unitary re-upload): FAILS the echo-state test (never forgets its init);
+     confirmed fundamental across a field/N sweep. Dropped.
+   - B2 (stochastic measure+reset trajectories): CONVERGES to the exact density-engine
+     features at ~1/sqrt(K). Adopted.
+   Built reservoir/sv_engine.py (B2, parallel trajectories over cores, built-in ESP
+   probe). N=15 ~ 5-20 ms/step on CPU; reaches N=20.
+   KEY PHYSICS: ESP weakens with qubit count -> N>=12 needs g~2.0 OR tau~0.45.
+
+4. qBraid jobs architecture (your Fujitsu scatter-gather). Probed qir-sv:
+   - reset WORKS natively on the device (so reset-and-write runs as-is).
+   - jobs run CONCURRENTLY: batch device.run([5]) ~ 1.8x a single job (not 5x).
+   - resume by id works: qbraid.runtime.load_job(id) -> disconnect-proof.
+   Architecture LOCKED: batch device.run([list]) + persist ids + load_job resume.
+
+5. Reservoir ON THE DEVICE. First device run mismatched (corr ~0); diagnosed with
+   qir_diag.py: reset is fine, but qir-sv returns counts BIG-ENDIAN (qiskit is
+   little-endian). One-line fix. Result: the volatility reservoir runs on
+   qbraid:qbraid:sim:qir-sv and reproduces the simulator features, mean corr 0.994.
+
+6. Closed required gaps + the real T1 device deliverable:
+   - Noise models: reservoir/noise_engine.py (depolarizing + amplitude damping,
+     efficient O(4^N) channels) + experiments/noise_robustness.py. Result: graceful
+     degradation (worst-case NRMSE +30%, feature fidelity > 0.76).
+   - Real-data device task: qir_t1_task.py -- real logRV+returns+downside-semivariance
+     -> reservoir on device -> trained readout -> 1-month forecast. Device forecasts
+     track the simulator (corr ~0.97) and actual volatility, on real qBraid execution.
+   - qBraid Skill: skill/ (SKILL.md + qrc_skill.py) -- one-command QRC volatility
+     forecaster with optional --device-check. QLIKE 0.51 vs persistence 1.15.
+   - lock_n15.py: focused, resumable N=15 ESP-lock runner (the earlier run was cut off
+     by a disconnect).
+
+--------------------------------------------------------------------------------
+FILES BUILT TODAY
+--------------------------------------------------------------------------------
+  reservoir/qrc_engine.py          GPU-aware density engine (CuPy fallback to NumPy)
+  reservoir/sv_engine.py           B2 statevector engine (15-20 qubits, parallel)
+  reservoir/noise_engine.py        depolarizing + amplitude-damping noise models
+  experiments/noise_robustness.py  required noise study (+ _xai)
+  lock_n15.py                      N=15 ESP operating-point lock (resumable, + _xai)
+  bench_gpu_engine.py              engine timing harness
+  sv_smoketest.py                  statevector B0/B1/B2 + scaling smoke test
+  qbraid_qir_test.py               qir-sv connection + timing
+  qir_parallel_probe.py            job-architecture probe (concurrency, reset, resume)
+  qir_diag.py                      device reset/endianness diagnostic
+  qir_t1_device.py                 device scatter-gather feature validation (+ _xai)
+  qir_t1_task.py                   REAL-data volatility forecast on device (+ _xai)
+  skill/SKILL.md, skill/qrc_skill.py   qBraid Skill package (+ _xai)
+  qBraid_env_setup_test.txt        two-environment setup + testing reference
+  concerns_log.txt                 for qBraid support (GPU, 8^N wall, job overhead)
+
+--------------------------------------------------------------------------------
+STATUS vs COMPETITION CRITERIA
+--------------------------------------------------------------------------------
+  [DONE]    Quantum-vs-classical benchmark (simulator): MNIST advantage, T1 edge
+  [DONE]    Executed on a qBraid device (qir-sv): reservoir + real forecast match sim
+  [DONE]    Noise models (depolarizing + amplitude damping): built + robustness study
+  [BUILT]   qBraid Skill: skill/ package (verify against qBraid's exact spec)
+  [PARTIAL] Across qubit counts 5/10/15: 5/10 done; 15 -> run lock_n15.py to confirm
+  [ONGOING] GitHub repo + final writeup
+  [BACKLOG] Track 2 weather (NOAA) -- not started this session
+
+--------------------------------------------------------------------------------
+NEXT STEPS (priority order)
+--------------------------------------------------------------------------------
+1. Run on the 8-vCPU box (each writes its _xai + SO WHAT):
+     python lock_n15.py                       # confirm N=15 operating point (~3-5 min)
+     python experiments/noise_robustness.py --N 10   # final noise numbers at N=10
+2. Run the real-data device deliverable on qBraid:
+     python qir_t1_task.py --device           # (4-6 jobs; --resume if disconnected)
+     python qir_t1_task.py --device --W 8 --reps 3   # wider window, tighter features
+3. Verify the qBraid Skill folder matches qBraid's current Skill packaging spec.
+4. Consolidate: fold today's device + noise + N=15 results into the results doc and
+   the GitHub repo; draft the writeup framing (simulator = science, device = on-hardware
+   credibility, honest negative results retained).
+5. Backlog when ready: Track-2 weather (NOAA GSOD), mirroring the T1 pipeline.
+
+REMINDER: density engine = N<=10 science; sv_engine (B2) = the 15-qubit demo;
+qir-sv device = on-hardware validation; no GPU available (CPU only).
+================================================================================

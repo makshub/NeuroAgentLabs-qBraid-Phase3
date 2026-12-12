@@ -1,0 +1,72 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Local-coupling validation on finance (all-to-all vs chain vs ring)
+script : local_coupling_validate.py
+run at : 2026-06-17 13:32 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Ring (local-coupling) vs all-to-all on finance: N=5: ring QLIKE 0.936 vs all 0.366 (d=+0.570), ring ESP 0.010, beats HAR=False -> RING WEAKER | N=8: ring QLIKE 0.485 vs all 0.434 (d=+0.052), ring ESP 0.178, beats HAR=False -> RING WEAKER
+
+  PRACTICAL USE (why this matters in the real world):
+    Decision gate: only if a low-entanglement ring reservoir keeps finance accuracy do we invest in scaling it (cutting / sparse-sim) on qBraid.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : a local (ring) reservoir matches the all-to-all one on volatility.
+    EVIDENCE : Ring (local-coupling) vs all-to-all on finance: N=5: ring QLIKE 0.936 vs all 0.366 (d=+0.570), ring ESP 0.010, beats HAR=False -> RING WEAKER | N=8: ring QLIKE 0.485 vs all 0.434 (d=+0.052), ring ESP 0.178, beats HAR=False -> RING WEAKER
+    VERDICT  : go/no-go for local-coupling scaling (read the table)
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Compare ZZ coupling topologies on the real S&P-500 QLIKE task at N=5/10/15.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  task                  : sp500_logRV + exog
+  HAR-RV QLIKE          : 0.321
+  topologies            : all/chain/ring
+  N                     : [5, 8]
+  SV K                  : 40
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Only the ZZ dynamics topology changes; readout features stay all-to-all.
+  - Operating point chosen by VALIDATION QLIKE among ESP-valid (g,tau) (no test tuning).
+  - Density engine N<=10 (full sweep); B2 statevector N=15 (fixed ESP-valid point).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  local_coupling_results.json: per-cell results (resume)
+  local_coupling_validate_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  N    topo   g    tau   ESP    QLIKE   vsHAR    rt_s
+  5    all    1.0  0.40  0.075  0.366   -14.2%  1.0
+  5    ring   1.5  0.40  0.010  0.936   -191.7% 1.3
+  8    all    2.0  0.25  0.104  0.434   -35.1%  13.8
+  8    ring   1.0  0.40  0.178  0.485   -51.2%  16.8
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Ring (local-coupling) vs all-to-all on finance: N=5: ring QLIKE 0.936 vs all 0.366 (d=+0.570), ring ESP 0.010, beats HAR=False -> RING WEAKER | N=8: ring QLIKE 0.485 vs all 0.434 (d=+0.052), ring ESP 0.178, beats HAR=False -> RING WEAKER
+  - Chain washes out slowly (reset at one end) so needs long tau; ring closes the loop and keeps ESP strong while staying low-entanglement.
+  - vsHAR > 0 means the reservoir beats the HAR-RV industry baseline.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - N=15 features carry 1/sqrt(K) trajectory noise; raise --K to tighten.
+  - N=15 uses a fixed per-topology operating point (trajectory sweeps too costly); ESP is measured and reported so the comparison stays honest.

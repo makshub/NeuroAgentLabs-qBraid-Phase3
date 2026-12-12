@@ -1,0 +1,49 @@
+============================================================================================
+DISCOVERY REPORT  --  qBraid device budget (dry run unless --calibrate used)
+run at : 2026-06-20 19:33:06    device: qbraid:qbraid:sim:qir-sv
+============================================================================================
+
+On qBraid the cost is circuits x shots (credits), queue/latency, and the qubit
+ceiling -- NOT cache or threads. The budget below is computed by building each
+cell's circuits LOCALLY and counting them: it submits nothing and spends no
+credits. Rates used for the credit/time estimates:
+  credit/shot  = UNKNOWN (set --credit-per-shot or run --calibrate)
+  sec/circuit  = 23.908095836639404
+
+--------------------------------------------------------------------------------------------
+0. BOTTOM LINE
+--------------------------------------------------------------------------------------------
+  - Cells budgeted: 2   total circuits: 4   total shots: 8,000
+  - Estimated credits: set a rate to estimate
+  - Estimated wall:    1.6min
+  - All cells within the 30-qubit ceiling.
+  - Connectivity: reachable
+
+--------------------------------------------------------------------------------------------
+1. PER-CELL BUDGET  (W=2, reps=1, shots=2000, L=6, S=2)
+--------------------------------------------------------------------------------------------
+    d   Q  qubits  circuits   shots  tot_shots  depth    2q   credits     time  ceiling
+    4   6      12         2    2000      4,000   1401  3088         -    47.8s       ok
+    2  12      12         2    2000      4,000    622  2112         -    47.8s       ok
+  meaning: qubits=log2(d)xQ (vs ceiling 30). circuits=WxReps; each is one job
+           run at 'shots'. credits ~ total_shots x rate. depth/2q drive sim time.
+
+--------------------------------------------------------------------------------------------
+2. CONNECTIVITY / DEVICE
+--------------------------------------------------------------------------------------------
+  num_qubits: 30
+  status: DeviceStatus.ONLINE
+  profile: device_id='qbraid:qbraid:sim:qir-sv' simulator=True experiment_type=<ExperimentType.GATE_MODEL: 'gate_model'> num_qubits=30 program_spec=[<ProgramSpec('builtins
+  metadata: {'device_id': 'qbraid:qbraid:sim:qir-sv', 'simulator': True, 'num_qubits': 30, 'provider_name': 'qbraid', 'basis_gates': None, 'name': 'QIR Simulator', 'pricing
+  balance: None
+
+--------------------------------------------------------------------------------------------
+3. LIVE CALIBRATION (1 tiny job)
+--------------------------------------------------------------------------------------------
+  submit 1.9s + queue/run 22.0s = 23.9s / circuit
+  credits/shot measured: (balance not auto-readable)
+  -> these rates were used in the budget above (override the dry-run guesses).
+
+NEXT: if a cell is over the ceiling or the credit budget is too high, we adjust
+      W/reps/shots (fewer circuits) or pick which cells truly need device runs,
+      BEFORE spending the validation credits.

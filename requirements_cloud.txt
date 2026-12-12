@@ -1,0 +1,8 @@
+# Track C cloud-scaling deps (qBraid Lab pre-installs the quantum SDKs; pin for local parity).
+numpy>=1.24
+qiskit>=1.0
+qiskit-aer>=0.14
+matplotlib>=3.7
+qbraid>=0.11
+# project modules (in-repo, not pip): config_baseline_db, qrc_bestprep_05_daily, qr2_rolling,
+# qrc_circuit, f_cloud_check, f_reservoir, cloud_qrc, scaling_lib, xai_report

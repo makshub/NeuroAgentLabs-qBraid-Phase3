@@ -1,0 +1,6 @@
+run_id,N,module_idx,module_Q,job_id,z_rms,cost_credits,exec_ms,status
+20260721T093605_1220Z,16,0,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3d90dc1c569a708aeefb,0.2286,11.462,57,OK
+20260721T093605_1220Z,16,1,8,rigetti:rigetti:qpu:cepheus-1-108q-bf3d-qjob-6a5f3da3dc1c569a708aeeff,0.1279,10.7998,53,OK
+
+AGGREGATE,N,modules_ok,z_rms_mean,total_cost_credits,shots,L
+,16,2,0.1782,22.26,100,3

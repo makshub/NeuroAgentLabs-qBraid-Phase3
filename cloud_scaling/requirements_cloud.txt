@@ -1,0 +1,14 @@
+# Track C cloud-scaling deps (qBraid Lab pre-installs the quantum SDKs; pin for local parity).
+numpy>=1.24
+qiskit>=1.0
+qiskit-aer>=0.14
+matplotlib>=3.7
+qbraid>=0.11
+# project modules (in-repo, not pip): config_baseline_db, qrc_bestprep_05_daily, qr2_rolling,
+# qrc_circuit, f_cloud_check, f_reservoir, cloud_qrc, scaling_lib, xai_report
+
+# --- optional: error-mitigation tooling (competition names these) ---
+# f_noise_mitigation.py implements M3 + ZNE in-house (numpy+qiskit-aer only) so it runs without these.
+# Install if you want to cross-check against the canonical libraries:
+# mthree>=2.6      # M3 readout mitigation (Nation et al. 2021)
+# mitiq>=0.40      # ZNE / PEC (the methods f_noise_mitigation reproduces)

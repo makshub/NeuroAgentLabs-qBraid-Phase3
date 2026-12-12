@@ -1,0 +1,312 @@
+================================================================================
+solution_plan_v2.txt
+NeuroAgent QRC  —  PHASE 3 SOLUTION PLAN (v2)
+Global Industry Challenge 2026 | qBraid x MITRE x JonesTrading
+Author workflow: anchor -> design -> approve -> build small -> verify -> scale
+Written: 2026-06-20
+================================================================================
+
+0. HOW TO READ THIS
+--------------------------------------------------------------------------------
+This plan exists to keep us GROUNDED in the competition and stop us wandering.
+It is built from two source documents in the project:
+  - the official Phase 2/3 Challenge Description (the rubric + rules), and
+  - our own Phase 2 submission (what WE committed to).
+Section 1 is the anchor (what we are graded on). Section 2 is an honest list of
+where we are currently drifting from it. Section 3 is the experiment matrix.
+Sections 4-8 are the execution plan, infrastructure, budget, gaps, next steps.
+
+The single most important sentence in this whole file:
+  >> Phase 3 = EXECUTE the Phase-2 architecture, run SCALING + NOISE studies,
+     BENCHMARK vs CLASSICAL baselines, and ship a REPRODUCIBLE qBraid repo +
+     an agent-executable package + a 5-page paper.  Rigor and reproducibility,
+     not new science directions, win Phase 3.
+
+
+================================================================================
+1. THE ANCHOR  —  what Phase 3 actually grades
+================================================================================
+
+1.1 PHASE 3 DELIVERABLES (from the challenge doc)
+  D-a  A 5-page technical paper.
+  D-b  An executable code repository on qBraid (judges re-run it unmodified).
+  D-c  An agent-executable reproducibility package (the "qBraid Skill").
+  D-d  Executed architecture with: scaling study + noise study + classical-
+       baseline benchmark. (Phase 2 was design; Phase 3 is RESULTS.)
+
+1.2 EVALUATION RUBRIC (7 criteria — design for ALL of them)
+  R1  QRC architecture design  (Hamiltonian, encoding, readout, hybrid)
+  R2  Theoretical & analytical justification  (HEAVILY WEIGHTED; why QRC fits
+      this signal, + prototyping evidence)
+  R3  Data modeling strategy  (dataset, preprocessing, BASELINES, metrics)
+  R4  Track selection & problem framing  (clear single sub-problem)
+  R5  Platform justification & resources  (backends, qubit/depth/shot budgets)
+  R6  Phase 3 execution plan  (concrete, feasible, WITH FALLBACKS)
+  R7  Clarity of communication
+
+1.3 WHAT WE COMMITTED TO IN PHASE 2 (must deliver in Phase 3)
+  Architecture (all QUBIT-based, d=2):
+    - V1  Ising baseline (TFIM, replicate Li et al. 2025)
+    - V2  Heisenberg XXX (expressivity; higher effective dimension)
+    - V3  Grover ground-state initialization (novel contribution)
+    - angle encoding Ry(x*pi); quantum feedback arccos(<Z>); 4 parallel
+      sub-reservoirs tau in {0.05,0.10,0.20,0.40}; polynomial readout
+      (linear Z + pairwise ZZ, ~210 features at 20q); ridge regression.
+    - qubit counts 5, 10, 15, 20.
+  Tracks committed: Financial Volatility + Weather + MNIST expressivity.
+  Noise: depolarizing p in {0.001,0.01}, amplitude damping g in {0.01,0.05},
+         combined IBM-Eagle model; in-situ readout retraining; ZNE.
+  Platform: IBM Quantum (Eagle r3 / Heron r2) via qBraid; qBraid statevector
+         for dev; shots 8,192-32,768 on QPU.
+
+1.4 REQUIRED BASELINES & METRICS (rubric-recommended)
+  Finance (Track A):
+    baselines: GARCH, **ESN (Echo State Network) = THE most important baseline,
+               because beating ESN is what justifies QRC at all**, LSTM.
+               (We also keep HAR-RV to replicate Li et al.'s ~8% headline.)
+    metrics:   RMSE, QLIKE (Patton 2011), Mincer-Zarnowitz regression.
+  Weather (Track B):
+    baselines: persistence, ARIMA, ESN, NWP-style (NOAA GFS / ECMWF).
+    metrics:   RMSE, MAE, VPT (Valid Prediction Time, Lyapunov-normalized).
+
+1.5 REQUIRED DATA (committed, must match exactly)
+  Finance: S&P 500 MONTHLY log realized volatility, yfinance ^GSPC,
+           Jan 1950-Dec 2017 (816 months); train 1950-2000 (609), test
+           2000-2017 (207). Replicates Li et al. 2025.
+  Weather: NOAA GSOD daily mean temp, 3 stations (Singapore Changi, London
+           Heathrow, Chicago O'Hare); train 2000-2018, test 2019-2023;
+           7-day-ahead temperature.
+  MNIST:   standard split; row-sum -> [0,pi] temporal encoding; vs logistic
+           regression (~92.5%); target match with a 20-qubit (210-feature)
+           reservoir = parameter-efficiency claim.
+
+
+================================================================================
+2. DRIFT CHECK  —  where we are wandering (honest flags)
+================================================================================
+
+FLAG 1 — "ONE track" vs three.
+  The rubric says: select EXACTLY ONE of {finance, weather}. Our Phase 2 paper
+  committed to finance + weather + MNIST. Since we were down-selected with that
+  scope, we should deliver it, but NOT as three equal efforts.
+  RECOMMENDATION: FINANCE is the rigorous PRIMARY track (it has the Li et al.
+  anchor, the strongest baseline story, and JonesTrading is the stakeholder).
+  WEATHER + MNIST are GENERALIZATION evidence using the SAME pipeline (our own
+  Phase 2 claim: "same architecture, only the readout is retrained"). This
+  satisfies R4 (focus) while honoring the commitment. Depth on finance; breadth
+  shown cheaply on weather/MNIST.
+
+FLAG 2 — the qudit/ququart (d=4) efficiency study is NOT in our Phase 2.
+  Everything we committed to is QUBIT (d=2): Ising/Heisenberg/Grover on n qubits.
+  The d=4 "cap/node efficiency" line (all of the recent d1_qudit campaigns) is a
+  post-Phase-2 research idea. It is genuinely interesting, but it is the main
+  thing pulling us off-anchor and eating our compute.
+  DECISION REQUIRED (yours): pick one -
+    (a) DROP d=4 for the competition. Run everything at d=2 (the committed qubit
+        reservoirs). Keep d=4 as a private research thread / future work. SAFEST
+        for the rubric. Frees large compute.
+    (b) KEEP d=4 as ONE bonus subsection ("qudit reservoirs are more node-
+        efficient") strictly AFTER the committed qubit results are done. Only if
+        time allows. Risk: it competes for the 5 pages and the compute.
+  My recommendation: (a) for the competition spine, (b) only as a labelled bonus
+  if the core lands early. Either way: the capacity study at d=2 stays (it is the
+  justification, see below); the d=4 EXTENSION is the optional part.
+
+FLAG 3 — ESN is the headline baseline and we have NOT built it.
+  ESN appears 0 times in our materials. The rubric calls ESN "the most important
+  baseline since beating ESN is what would justify QRC." We have been comparing
+  to HAR-RV only. We MUST add ESN (and GARCH, LSTM) for finance, and ESN for
+  weather. This is the single biggest baseline gap.
+
+FLAG 4 — the NOISE study is required and not started.
+  Phase 3 explicitly grades "how noise interacts with reservoir expressivity."
+  We have done zero noise work. Phase 2 committed to depolarizing + amplitude-
+  damping models + ZNE + in-situ readout retraining. This is a whole workstream.
+
+FLAG 5 — Grover-init may be an ablation, not the headline (sister-project KT).
+  The FQSC2026/qGBnn project found Grover-init in a FROZEN reservoir only picks a
+  structured-vs-random start: it helped convergence, NOT final accuracy, saturated
+  at the first oracle call, and HURT test AUC (faster overfit). They demoted it to
+  an ABLATION. Our setting differs (capacity/finance regression vs EEG classif.),
+  so this is a PRIOR CAUTION, not a verdict. ACTION: benchmark V3 (Grover) vs V1
+  (Ising) and V2 (Heisenberg) honestly and let the numbers decide. Do NOT pre-write
+  the abstract around Grover winning. If V3 lands within error bars of V1, report
+  it as a studied ablation (which is itself a respectable, rubric-friendly result).
+
+
+================================================================================
+3. THE EXPERIMENT MATRIX  (variants x studies x axes)
+================================================================================
+
+VARIANTS (the reservoir Hamiltonian / init — rubric R1):
+  V1  Ising / TFIM        H = J Σ ZZ + h Σ X         (baseline, replicate Li)
+  V2  Heisenberg XXX      H = J Σ (XX+YY+ZZ)          (expressivity hypothesis)
+  V3  Grover-init         |psi0> ground-state prep    (novel; TEST, don't assume)
+
+STUDIES / TRACKS:
+  T1  CAPACITY (memory-nonlinearity)  <- this is the JUSTIFICATION (R2), not an
+      application "track". Metrics: MC (linear memory), C2 (quadratic/nonlinear),
+      total, ESP. Frame via the memory-nonlinearity tradeoff (Cindrak et al.
+      2026 — a reference the CHALLENGE itself cites). This is exactly what R2
+      rewards: "identify the specific property of the reservoir being exploited."
+  T2  FINANCE  (PRIMARY application, R3/R4)  S&P monthly RV; QLIKE/RMSE/MZ;
+      vs ESN, GARCH, LSTM, HAR-RV.
+  T3  WEATHER  (generalization)  NOAA 3-station 7-day temp; RMSE/MAE/skill/VPT;
+      vs persistence, ARIMA, ESN.
+  T4  MNIST    (expressivity benchmark)  row-sum encoding; vs logistic regression.
+
+AXES (the scaling + noise studies, rubric D-d / R3):
+  A1  reservoir size      qubit count n in {5,10,15,20}  (our Q at d=2)
+  A2  encoding density    lags / repeated encoding / multi-timescale tau set
+  A3  shot budget         exact(local) vs 2000-shot(qBraid QIR) vs IBM Estimator
+  A4  noise               depolarizing, amplitude-damping, IBM-calibrated; +ZNE
+  (A5 optional/bonus)     qudit dimension d in {2,4}  — cap/node efficiency
+
+PRIMARY vs SECONDARY (where the rigor goes):
+  CORE (must be airtight):  V1,V2,V3  x  T1(capacity) + T2(finance)  at d=2,
+       across A1 (size) and A4 (noise), vs ESN/GARCH/LSTM/HAR.
+  GENERALIZATION (cheap, reuse pipeline):  best variant x T3(weather) + T4(MNIST).
+  BONUS (only if core lands early):  A5 qudit d=4 cap/node efficiency.
+
+  Reading the matrix: the competition spine is "three qubit reservoir designs,
+  justified by their memory-nonlinearity capacity, that beat the classical ESN/
+  GARCH/LSTM on S&P realized-volatility under realistic noise, and generalize to
+  weather and MNIST with the same pipeline."
+
+
+================================================================================
+4. PHASE 3 MILESTONE PLAN  (ordered, with fallbacks — rubric R6)
+================================================================================
+
+M0  INFRASTRUCTURE (unblocks everything; do first)
+    - checkpoint/resume so no multi-hour run is ever lost again (Section 5.1).
+    - confirm d=2 vs d=4 scope decision (FLAG 2).
+    FALLBACK: none needed; this is pure safety.
+
+M1  CAPACITY JUSTIFICATION (T1) at d=2, all 3 variants
+    - MC/C2/total/ESP for V1,V2,V3 across n in {5,10,15,20-equiv Q}, 8 seeds,
+      select-once. This is the R2 evidence AND the honest V1/V2/V3 comparison.
+    - so-what: which Hamiltonian has the best memory-nonlinearity profile.
+    FALLBACK: if n=20 (Q=20 d=2) is too heavy locally, cap at the local ceiling
+      and extend on qBraid QIR (<=30 qubits) with shot-noise bars.
+
+M2  CLASSICAL BASELINES (T2) — build FIRST, before QRC finance runs
+    - ESN (priority #1), GARCH, LSTM, HAR-RV on the exact S&P monthly RV split.
+    - so-what: the numbers QRC must beat. Cheap, classical, no quantum compute.
+    FALLBACK: if LSTM tuning is slow, ESN+GARCH+HAR are sufficient for the core
+      claim (ESN is the one that matters).
+
+M3  FINANCE QRC (T2) — best variant(s) vs the M2 baselines
+    - QLIKE/RMSE/Mincer-Zarnowitz, 8-seed error bars, significance vs ESN & HAR.
+    FALLBACK: if all variants tie the baselines, that is still a publishable,
+      honest result framed around the capacity analysis (R2 carries it).
+
+M4  NOISE STUDY (A4) on the chosen variant+track
+    - depolarizing + amplitude-damping sweep; in-situ readout retraining; ZNE;
+      noiseless vs noisy vs mitigated. Local noisy-sim first, then IBM-via-qBraid
+      validation on a few points.
+    FALLBACK: simulator-only noise study if QPU credits/queue are a problem
+      (simulator-first is explicitly encouraged by the rubric).
+
+M5  GENERALIZATION (T3 weather, T4 MNIST) — same pipeline, retrain readout only
+    - weather: RMSE/MAE/skill/VPT vs persistence/ARIMA/ESN at the 3 stations.
+    - MNIST: accuracy vs logistic regression.
+    FALLBACK: MNIST is the most droppable if time-constrained; weather is the
+      stronger generalization story (it is the other official track).
+
+M6  REPRODUCIBILITY PACKAGE (D-b, D-c)
+    - executable qBraid repo + agent Skill + per-track how-to-run guides + XAI
+      reports + fixed-seed protocol. (We already have most of this discipline.)
+
+M7  PAPER (D-a) — 5 pages, structured to the 7 rubric criteria.
+
+  (Optional) M8  QUDIT BONUS (A5) — only if M1-M6 are done with time to spare.
+
+
+================================================================================
+5. REPRODUCIBILITY & INFRASTRUCTURE
+================================================================================
+
+5.1 CHECKPOINT / RESUME  (the immediate build; patterns from sister-project KT)
+  Problem it solves: tonight's Q=7 run computed 4 seeds over ~86 min and we lost
+  all 4 on kill. Never again.
+  Design (three composable patterns):
+    (a) LEDGER for the seed loop. Append one JSON record per finished unit to
+        results/<run>.jsonl. unit_id = (variant, track, d, Q, seed). On --resume,
+        skip any unit already in the ledger; --force recomputes.
+        "Done" == record-in-ledger, NOT process exit code.
+    (b) PRERUN CHECKPOINT for the expensive prep. After select-once picks (g,tau)
+        for a (variant,d,Q) cell, save it to checkpoints/<cell>_op.json BEFORE the
+        8 finals. On resume, skip re-selection entirely (~18 min saved at Q=7).
+    (c) ATOMIC WRITES. Always write tmp -> os.replace(), so "file exists" implies
+        "file complete". Version string lives INSIDE the file, never in the name.
+        Loader returns {} on any failure (corrupt checkpoint degrades, not crash).
+  Also: fix the per-seed ETA to be wave-aware (W workers) instead of the naive
+  serial estimate that printed "~36187s left" tonight.
+  This is pre-approved; it is built NEXT, keyed to the matrix in Section 3, with a
+  small kill-and-resume test before any long run.
+
+5.2 ALREADY-GOOD DISCIPLINE TO KEEP (serves D-b/D-c directly)
+  - fixed contiguous seeds from 42; mean/std/95%-CI (reproducibility = R3/D-b).
+  - XAI companion files per script (plain-language results = R7).
+  - per-track how-to-run guides (sp500/noaa/mnist) = the executable workflow.
+  - select-once methodology (validation picks hyperparams, test reports bars).
+
+5.3 CALIBRATE-BEFORE-LAUNCH (sister-project rule, already adopted)
+  Wall-time was historically under-estimated ~3x; our discovery scripts now
+  measure the wall on the real machine before any multi-hour job. Keep doing this.
+
+
+================================================================================
+6. COMPUTE BUDGET  (grounded in the discovery runs, this machine)
+================================================================================
+  LOCAL (exact, zero shot-noise) — Intel 4-core/8-thread, 16.8 GB:
+    - 8-seed campaign ceiling ~ Q=7 (d=4) / n=14 qubits; select-once @4 workers.
+    - d=2 is CHEAP (2^Q): n=12 (Q=12) ~ same cost as d=4 Q=6. So the committed
+      qubit reservoirs up to n=12 are fast; n=15,20 (d=2) need care/qBraid.
+    - thermal variance ~3x run-to-run -> run cool, plugged in, per-cell.
+  qBraid QIR sim (FREE) — up to 30 qubits, 2000 shots, batches of 10, no exact
+    expvals (shot-noise floor ~0.022 on <Z>). Use for: n>local-ceiling scaling,
+    and device validation that our circuits run on a real cloud backend.
+  IBM via qBraid (Phase 3 QPU) — Estimator primitive for <Z> (fewer shots); the
+    noise study's hardware-validation points. Budget per Phase 2: ~165k-330k
+    shots total; simulator-first, QPU for targeted validation.
+
+
+================================================================================
+7. GAP ANALYSIS  (have vs missing)
+================================================================================
+  HAVE:
+    - d1_qudit capacity engine (MC/C2/ESP), select-once verified bit-identical.
+    - d2_qudit finance head-to-head (QLIKE) vs HAR/persistence, multi-seed bars.
+    - d=4 capacity Q3-6 (8-seed); discovery/ETA tooling; qBraid connectivity.
+    - reproducibility discipline (seeds, XAI, guides).
+  MISSING (priority order):
+    1. checkpoint/resume (M0)             <- building next
+    2. ESN + GARCH + LSTM baselines (M2)  <- biggest scientific gap (R3)
+    3. capacity for V1,V2,V3 at d=2 (M1)  <- the committed comparison
+    4. noise study + ZNE (M4)            <- whole committed workstream
+    5. finance metrics: add RMSE + Mincer-Zarnowitz (have QLIKE)
+    6. weather pipeline (NOAA, VPT) (M5)
+    7. MNIST pipeline (M5)
+    8. scope decision on d=4 (FLAG 2)
+    9. qBraid run_device chunk-into-10 fix (found in discovery)
+
+
+================================================================================
+8. IMMEDIATE NEXT STEPS  (what happens right after you approve this plan)
+================================================================================
+  STEP 1  You decide FLAG 2 (d=2-only core, vs d=4 as labelled bonus).
+  STEP 2  I build checkpoint/resume (M0/5.1), keyed to the agreed matrix, with a
+          kill-and-resume test. (pre-approved)
+  STEP 3  I build the ESN baseline first (M2) — it is cheap, classical, and is
+          the number that actually decides whether QRC is justified.
+  STEP 4  Re-run the capacity comparison V1/V2/V3 at d=2 (M1), checkpointed.
+  Then M3 (finance vs baselines) -> M4 (noise) -> M5 (generalization) -> paper.
+
+  NOTHING in steps 2-4 needs a multi-hour unprotected run again: checkpointing
+  lands first, baselines are cheap, and the committed d=2 reservoirs are light.
+
+================================================================================
+END solution_plan_v2.txt
+================================================================================

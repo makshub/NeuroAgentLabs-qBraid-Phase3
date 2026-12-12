@@ -1,0 +1,47 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Full-cloud-refit SMOKE: refit-vs-exact (Track C, STAGE B)
+script : f_cloud_refit_check.py
+run at : 2026-07-03 06:24 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: STAGE B PASS: every smoke Q must PASS before any Q>=20 run.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Prove the full-cloud-refit colDSB matches the exact colDSB on the same reduced window within shot-noise, before scaling to Q>=20.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+qir-sv cloud counts (shot decoder) vs the local exact engine; the same straddle window + score_daily_columns readout.
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+At each smoke Q: exact colDSB on the window; refit colDSB under `seeds` shot-draws -> sigma; verdict 3/5 sigma (or rel-tol if seeds<3).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+logs/f_cloud_refit_check.jsonl; this _xai.txt; a per-run summary row.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  Q    exact    refit    gap     rel%   sigma    seeds  verdict
+  6    0.1085   0.1096   0.0011  1.00   None     1      PASS
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+A small gap (within sigma) means the cloud refit reproduces the exact result -> the high-Q rungs, which have no exact reference, are trustworthy. REVIEW blocks scaling.

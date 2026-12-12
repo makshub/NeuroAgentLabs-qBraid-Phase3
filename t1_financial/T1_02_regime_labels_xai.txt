@@ -1,0 +1,111 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  T1 regime labels (calm / turbulent)
+script : T1_02_regime_labels.py
+run at : 2026-06-11 06:13 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Built CALM/TURBULENT labels: 101/206 test months turbulent (49.0%), 25 calm->turbulent onsets in test.
+
+  PRACTICAL USE (why this matters in the real world):
+    These are the ground-truth regime labels the QRC will learn to predict and to warn about in advance -- the target a risk desk cares about (calm vs turbulent).
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : No quantum step here yet -- this is label preparation only.
+    EVIDENCE : Labels derived purely from realized volatility levels.
+    VERDICT  : Eyeball the turbulent periods against known history before modelling.
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Create binary volatility-regime labels per the frozen spec, with no look-ahead (threshold from TRAIN only), plus hysteresis/60/80/smoothing robustness variants.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  logRV                 : monthly S&P 500 log realized volatility (load_task)
+  split                 : train 1950-2000 / test 2000-2017 (proposal split)
+  threshold             : 70th percentile of TRAIN logRV (primary)
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - theta_p = p-th percentile of logRV on TRAIN months only (no leakage).
+  - PRIMARY label: turbulent if logRV_t > theta70.
+  - HYSTERESIS: enter above theta75, exit below theta60 (persistent regimes).
+  - ROBUSTNESS: theta60, theta80, and a causal trailing-3-month smoothed variant.
+  - Months with non-finite logRV are labelled -1 (undefined).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\T1_regime_labels.npz: all label variants + thresholds + months
+  T1_02_regime_labels_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  threshold theta70 (train-only) : -6.4577
+  train turbulent                : 183/609 (30.0%)
+  test  turbulent                : 101/206 (49.0%)
+  transitions (total / test)     : 186 / 51
+  calm->turbulent onsets (test)  : 25
+  turbulent periods (len>=2)     : 38
+
+  TURBULENT PERIODS (primary, len>=2):
+    1950-05..1950-06 (2mo)
+    1950-09..1950-12 (4mo)
+    1954-11..1954-12 (2mo)
+    1955-05..1955-06 (2mo)
+    1955-08..1955-10 (3mo)
+    1956-07..1956-10 (4mo)
+    1957-09..1957-10 (2mo)
+    1962-04..1962-06 (3mo)
+    1966-07..1966-09 (3mo)
+    1970-03..1970-07 (5mo)
+    1973-04..1973-06 (3mo)
+    1973-10..1975-04 (19mo)
+    1975-07..1975-09 (3mo)
+    1978-09..1978-11 (3mo)
+    1979-12..1980-03 (4mo)
+    1980-07..1980-12 (6mo)
+    1981-07..1981-09 (3mo)
+    1981-12..1982-02 (3mo)
+    1982-07..1983-01 (7mo)
+    1986-05..1986-06 (2mo)
+    1987-02..1987-04 (3mo)
+    1987-07..1988-06 (12mo)
+    1990-07..1990-10 (4mo)
+    1990-12..1991-01 (2mo)
+    1991-03..1991-04 (2mo)
+    1991-10..1991-11 (2mo)
+    1997-02..1997-12 (11mo)
+    1998-05..1999-09 (17mo)
+    1999-12..2000-06 (7mo)
+    2000-08..2001-04 (9mo)
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Turbulent periods should line up with known stress episodes (e.g. 2000-02 dotcom, 2008-09 GFC, 2011 euro/US-downgrade, 2015-16 selloff). If they do, labels are sound.
+  - Test set has 25 calm->turbulent onsets -- these are the early-warning events Task B must catch; few positives means class imbalance (use balanced metrics).
+  - The threshold uses TRAIN only, so test labels carry no look-ahead.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - CALM=0, TURBULENT=1, UNDEFINED=-1 (non-finite logRV).
+  - onset = a calm month immediately followed by a turbulent month.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Labels depend on the threshold choice; we pre-registered 60/70/80 + hysteresis + smoothing to show the conclusion is not an artifact of one cutoff.
+  - Single-month flickers are expected near the threshold; the hysteresis variant is the anti-flicker version for persistent-regime analysis.

@@ -1,0 +1,150 @@
+{
+  "summary": {
+    "PASS": 28,
+    "WARN": 0,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "sp500 keys",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "sp500 n_months==816",
+      "detail": "n=816"
+    },
+    {
+      "level": "PASS",
+      "check": "sp500 split covers all rows",
+      "detail": "609+207=816"
+    },
+    {
+      "level": "PASS",
+      "check": "sp500 split sizes",
+      "detail": "train=609 test=207"
+    },
+    {
+      "level": "PASS",
+      "check": "sp500 logRV finite",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "noaa keys",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "noaa masks boolean",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "noaa singapore missing%",
+      "detail": "0.05%"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa singapore temp range plausible",
+      "detail": "[22.9,31.0]C"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa london missing%",
+      "detail": "0.02%"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa london temp range plausible",
+      "detail": "[-4.1,29.8]C"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa chicago missing%",
+      "detail": "0.00%"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa chicago temp range plausible",
+      "detail": "[-26.1,33.5]C"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa n_days",
+      "detail": "8766"
+    },
+    {
+      "level": "PASS",
+      "check": "mnist keys",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "mnist train shape",
+      "detail": "(60000, 28)"
+    },
+    {
+      "level": "PASS",
+      "check": "mnist test shape",
+      "detail": "(10000, 28)"
+    },
+    {
+      "level": "PASS",
+      "check": "mnist values in [0,pi]",
+      "detail": "[0.000,2.244]"
+    },
+    {
+      "level": "PASS",
+      "check": "mnist labels 0..9",
+      "detail": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+    },
+    {
+      "level": "PASS",
+      "check": "sp500_proc x finite",
+      "detail": ""
+    },
+    {
+      "level": "PASS",
+      "check": "sp500_proc |x|<=CLIP_SIGMA",
+      "detail": "max|x|=5.000"
+    },
+    {
+      "level": "PASS",
+      "check": "sp500_proc target tail-NaN==horizon",
+      "detail": "1"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc singapore_x finite",
+      "detail": "4 non-finite of 8766"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc singapore target tail",
+      "detail": "last horizon rows are NaN"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc london_x finite",
+      "detail": "2 non-finite of 8766"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc london target tail",
+      "detail": "last horizon rows are NaN"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc chicago_x finite",
+      "detail": "0 non-finite of 8766"
+    },
+    {
+      "level": "PASS",
+      "check": "noaa_proc chicago target tail",
+      "detail": "last horizon rows are NaN"
+    }
+  ]
+}

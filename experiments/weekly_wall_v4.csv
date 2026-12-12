@@ -1,0 +1,8 @@
+run_utc,track,model,qlike,qlike_ci95,n_seeds,vs_persistence_pct,beats_persistence,n_train,n_test,target,citation
+2026-07-13 08:58 UTC,weekly_v4,QRC_weekly,0.305337,0.001190,8,-77.71,yes,2570,927,rv_var,"this work (weekly daily-stream QRC, S3)"
+2026-06-25 08:27 UTC,weekly_v4,HAR_weekly,0.454047,,1,-66.86,yes,2570,927,rv_var,"Corsi, F. (2009), A Simple Approximate Long-Memory Model of Realized Volatility, Journal of Financial Econometrics 7(2), 174-196"
+2026-06-25 08:27 UTC,weekly_v4,ESN_weekly,0.455276,0.004202,8,-66.77,yes,2570,927,rv_var,Jaeger (2001) GMD Report 148 [echo state network]; Li et al. (2026) PRR 8 023028 [RC/QRC volatility baseline hyperparameters]
+2026-06-25 08:27 UTC,weekly_v4,GARCH_weekly,0.469884,,1,-65.70,yes,2570,927,rv_var,"Bollerslev, T. (1986), Generalized Autoregressive Conditional Heteroskedasticity, Journal of Econometrics 31(3), 307-327"
+2026-06-25 08:28 UTC,weekly_v4,LSTM_weekly,0.546142,0.007101,8,-60.13,yes,2570,927,rv_var,"Hochreiter, S. & Schmidhuber, J. (1997), Long Short-Term Memory, Neural Computation 9(8), 1735-1780"
+2026-06-25 08:27 UTC,weekly_v4,train_mean,1.144981,,1,-16.42,yes,2570,927,rv_var,no specific reference (naive constant forecast)
+2026-06-25 08:27 UTC,weekly_v4,persistence,1.369892,,1,,,2570,927,rv_var,"naive random-walk benchmark (cf. Andersen, Bollerslev, Diebold & Labys 2003)"

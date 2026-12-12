@@ -1,0 +1,73 @@
+NeuroAgent QRC -- SINGLE SOURCE OF TRUTH consolidation (2026-06-25)
+==================================================================
+Goal: every script reads its split, params, and wall numbers from ONE file:
+config/config_baseline_db.py. No number is hardcoded anywhere else. Nothing breaks,
+because the old configs become thin shims that re-export the authority.
+
+WHAT EACH FILE IS
+-----------------
+NEW  config/config_baseline_db.py   THE authority. Folder map + paths + split + params
+                                    + Li anchors + the results registry (record/audit/
+                                    check_paper) + ladder helpers. Run its audit to see
+                                    the verified wall:  python config/config_baseline_db.py audit
+SHIM config/data_config.py          re-exports the authority (paths/split). 1.2.0
+SHIM config/qrc_config.py           re-exports the authority (WASHOUT/LAGS/...). 1.2.0
+SHIM config/baselines.py            re-exports the authority (ladder/anchors). 1.2.0
+SHIM experiments/baselines.py       re-exports the authority (was a duplicate). 1.2.0
+EDIT esn_baseline.py                1.2.1  + records ESN, persistence, train-mean
+EDIT garch_baseline.py              1.1.3  + records GARCH(1,1)
+EDIT lstm_baseline.py               1.2.1  + records LSTM-fixed (fixed mode only)
+EDIT training/02_har_baseline.py    1.1.1  + records HAR-RV (+ version, was missing)
+EDIT tools/results_db.py            1.1.2  WALL now loaded from the authority
+EDIT experiments/scaling_lib.py     HAR_QLIKE_DEFAULT now read from the authority
+
+REPLACE ORDER (one step at a time; verify after each)
+-----------------------------------------------------
+STEP 1  Copy config/config_baseline_db.py into config/. Then verify:
+            python config/config_baseline_db.py audit
+        Expect the 7-row wall, GUARD test-set OK (all n_test=206), GUARD loss OK.
+
+STEP 2  Replace the 3 config shims (data_config.py, qrc_config.py, baselines.py).
+        Verify nothing broke -- run any one baseline:
+            python esn_baseline.py
+        Expect the SAME numbers as before (0.3080 +/- 0.0023). If it runs, the shims work.
+
+STEP 3  SAFETY CHECK before replacing experiments/baselines.py (it may have unique funcs):
+            python -c "import ast,inspect; m=ast.parse(open('experiments/baselines.py').read()); print(sorted(n.name for n in m.body if isinstance(n,(ast.FunctionDef,))))"
+        If the printed function names are a subset of {vs_pct, li_target, standing,
+        render_ladder, ordered_ladder}, replace it with the shim. If it prints anything
+        else, DON'T replace -- send me the file and I'll fold those functions into the
+        authority first.
+
+STEP 4  Replace the 4 baseline scripts + tools/results_db.py + experiments/scaling_lib.py.
+
+STEP 5  Re-run the 4 baselines so the registry self-populates with provenance:
+            python esn_baseline.py
+            python garch_baseline.py
+            python lstm_baseline.py
+            python training/02_har_baseline.py
+        Then see every verified number with its split + which script wrote it:
+            python config/config_baseline_db.py audit
+        This writes config/results_registry.json (the live store).
+
+CLEAN UP
+--------
+- DELETE the earlier standalone config/results_registry.py if you added it -- it is
+  SUPERSEDED by config_baseline_db.py (which writes config/results_registry.json, the
+  JSON data store, a different file -- keep that one).
+
+WHAT THIS FIXES
+---------------
+- HAR=0.3209 was hardcoded in 4 places (paper, results_db.WALL, scaling_lib, config).
+  Now: one authority; results_db + scaling_lib READ it; the paper will CITE it.
+- The split is documented honestly: raw 609/207, shared evaluated test = 206, train
+  598 (HAR) / 569 (ESN/QRC) / 606 (LSTM) / 609 (GARCH) by each model's warmup.
+- train-mean: the canonical value is 0.9034 (arithmetic mean of variance, recorded by
+  the ESN/load_task ladder). The HAR script's 1.5180 (log-space) is no longer recorded.
+
+NOT DONE YET (next, with your approval)
+---------------------------------------
+- Final paper pass to v1.12: change the wall label to "test 206; train 598/569/606/609"
+  and run check_paper({...}) to PROVE every paper number matches the registry first.
+- I have NOT touched capacity/, t1_financial/, encoding/, skill/ -- they keep their
+  current files; the folder map in the authority just documents their role.

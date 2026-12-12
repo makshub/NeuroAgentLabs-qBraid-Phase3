@@ -1,0 +1,77 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Depth phase -- poly-fixed, CV-alpha, reservoir ensemble (baseline-tracked)
+script : 04_depth.py
+run at : 2026-06-09 12:15 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Convert breadth's HAR-parity into a variance-reduced estimate: fix the readout to the consistently-best 'poly', pick ridge alpha by expanding-window time-series CV, and ensemble the diverse per-cell reservoirs. Stops the validation-tail selection overfitting seen in breadth and reduces small-sample variance.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  members (feasible cells): L1M4, L2M4, L3M4, L4M4, L2M5, L3M5, L2M6
+  readout               : poly = <Z> + <Zi><Zj> (fixed; no per-cell selection)
+  alpha selection       : 4-fold expanding-window CV on train
+  HAR-RV QLIKE          : 0.3209
+  Li et al. target      : 0.2953
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Per cell: build reservoir at its breadth (g,tau); poly features; alpha by expanding-window CV QLIKE on train; fit full train; predict test.
+  - Ensemble in log-vol space: simple mean, CV-inverse-weighted mean, mean of best-3 by CV; plus single-best-by-CV. Average then back-transform once.
+  - Champion is the strategy with the lowest CV QLIKE (selected WITHOUT touching test); its test QLIKE is the one honest headline number.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  data/processed/depth_results.json: members + strategies + champion + standing
+  data/processed/figures/fig6_depth_ensemble.png: members vs ensembles vs ladder
+  04_depth_xai.txt      : this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  strategy                CV QLIKE  test QLIKE
+  --------------------------------------------
+  single_best_byCV          0.2765      0.3288 <- champion (by CV)
+  ensemble_mean_top3        0.2814      0.3275
+  ensemble_wmean_all        0.2894      0.3325
+  ensemble_mean_all         0.2897      0.3327
+
+  CHAMPION vs the full ladder:
+  our QLIKE = 0.3288   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +63.6%   BETTER
+  persistence              0.3750       +12.3%   BETTER
+  HAR-RV                   0.3209        -2.4%   WORSE
+  Li et al. target         0.2953       -11.4%   WORSE
+
+  champion = single_best_byCV (chosen by CV) -> test QLIKE 0.3288
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Champion strategy (by CV): single_best_byCV, test QLIKE 0.3288: below HAR (-2.4% vs HAR, -11.4% vs Li target).
+  - Ensembling beat the best single cell -- variance reduction across diverse reservoirs helped, as expected on a small test set.
+  - Readout is now FIXED to poly (no per-cell selection), which removes the validation-tail overfitting that made breadth's reported 'primary' worse than plain poly.
+  - NEXT (REFINE, 05): blocked/rolling CV + bootstrap confidence intervals + Diebold-Mariano vs HAR, so we can finally state whether any edge over HAR is real or within noise.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - QLIKE lower=better; CV QLIKE = expanding-window time-series cross-val on train (selection metric); test QLIKE = frozen test (report metric); vs_* = % better.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Champion selected by CV, reported on the single frozen test (~207 pts) -> still needs CIs (refine). Ensemble weights from CV only. Members reuse breadth (g,tau).

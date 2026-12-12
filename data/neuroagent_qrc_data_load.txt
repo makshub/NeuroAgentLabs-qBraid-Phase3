@@ -1,0 +1,191 @@
+===============================================================================
+ NEUROAGENT_QRC  —  DATA LOAD RUNBOOK   (v2, synced to as-built pipeline)
+ Project : QRC for Time-Series Intelligence  (qBraid / MITRE / JonesTrading GIC 2026)
+ Authors : Researcher 1 / Chief Architect  +  Researcher 2 / Co-Architect-Developer
+ Scope   : SHIPPED = S&P 500 (finance) + NOAA GSOD (weather) + MNIST (expressivity)
+           DEFERRED = EEG (Track B, DataLad) + Acetylcholine (compute-generated)
+ Layout  : REPO-RELATIVE. data/ lives INSIDE the repo; works the same locally
+           (C:\Users\...\code\neuroagent_qrc) and on qBraid Lab (~/neuroagent_qrc).
+===============================================================================
+
+-------------------------------------------------------------------------------
+ WHAT CHANGED FROM THE ORIGINAL PLAN  (read this — reality diverged)
+-------------------------------------------------------------------------------
+ * PATHS are now repo-relative (Path(__file__)...), not ~/neuroagent_qrc. Data
+   lives in <repo>/data so the committed files travel with the code.
+ * S&P 500: Yahoo/yfinance is IP rate-limited and Stooq added an apikey/JS wall.
+   FINANCE IS NOW A ONE-TIME MANUAL CSV DOWNLOAD committed to data/raw/. This is
+   actually better for reproducibility (a judge re-runs with zero network).
+ * MNIST is TORCH-FREE: we download the IDX files and parse with NumPy. No
+   torch/torchvision, which also removed a Windows OpenMP (libiomp5md) conflict.
+ * Caching is CSV, not parquet (no pyarrow dependency).
+ * config/data_config.py, data/05_preprocess_ts.py and data/07_validate_data.py
+   now EXIST and are the source of truth / preprocessing / validation gate.
+
+-------------------------------------------------------------------------------
+ 0.  EXECUTION SUMMARY  (what you end up with, all under <repo>/data)
+-------------------------------------------------------------------------------
+  data/sp500_logRV.npz             monthly log realised volatility, 1950–2017
+  data/noaa_temp.npz               daily mean temp, 3 stations, 2000–2023
+  data/mnist_seq.npz               MNIST as 28-step row-sum sequences in [0,pi]
+  data/processed/sp500_processed.npz   z-scored (train moments) + 1-step target
+  data/processed/noaa_processed.npz    deseasonalised + z-scored + 7-day target
+  data/raw/...                     immutable source downloads (committed cache)
+  data/manifest.json               sha256 + shapes per artifact
+  data/validation_report.json      output of the 07 validation gate
+
+  Build order: 01 -> 02 -> 03 (fetch) -> 05 (preprocess) -> 07 (validate).
+  (04 EEG and 06 EEG-preprocess are DEFERRED — Track B.)
+
+-------------------------------------------------------------------------------
+ 1.  DIRECTORY LAYOUT  (NeuroAgentLabs_QRC_Research.html Appendix A.1)
+-------------------------------------------------------------------------------
+Create the canonical tree INSIDE your repo. data/raw and data/processed are the
+only additions on top of the research-doc structure (raw = immutable downloads,
+processed = leak-free splits).
+
+  # from your repo root (e.g. C:\Users\milan\code\neuroagent_qrc  or  ~/neuroagent_qrc)
+  mkdir -p config data encoding reservoir molecular training evaluation figures qbraid_skill reports
+  mkdir -p data/raw data/processed
+
+Resulting tree:
+  neuroagent_qrc/
+    config/        qrc_config.py, data_config.py, platform_config.py
+    data/          01_fetch_sp500.py ... 07_validate_data.py  + .npz outputs
+      raw/         immutable source downloads (spx_daily.csv, noaa csv, mnist idx)
+      processed/   sp500_processed.npz, noaa_processed.npz
+    encoding/ reservoir/ molecular/ training/ evaluation/ figures/ qbraid_skill/ reports/
+
+NOTE: scripts resolve data/ from their own location, so it does not matter where
+the repo sits — just keep the data/ scripts inside <repo>/data.
+
+-------------------------------------------------------------------------------
+ 2.  ENVIRONMENT  (run once; data stage is fully classical)
+-------------------------------------------------------------------------------
+Use an isolated env (qBraid: see qBraid_how_to_neuroagent.txt Step 3; local:
+conda/venv). Minimal pinned deps for the DATA stage — NOTE: no torch, no pyarrow.
+
+  python -m pip install --upgrade pip
+  python -m pip install "pandas>=2.0" "numpy>=1.26" "requests>=2.31" \
+                        "scikit-learn>=1.4" "scipy>=1.11"
+  # optional only if you want the (often rate-limited) yfinance fallback path:
+  #   python -m pip install "yfinance>=0.2.54"
+  python -m pip freeze > requirements_data.txt
+
+PowerShell note: use a backtick ` for line continuation, or put it on one line
+(the bash backslash \ does NOT work in PowerShell).
+
+===============================================================================
+ 3.  DATASET 1 — S&P 500 LOG REALISED VOLATILITY  (Track A, finance, headline)
+===============================================================================
+Source   : Stooq ^spx daily (keyless, apikey via captcha) -> manual CSV.
+           yfinance ^GSPC is a fallback but Yahoo IP-rate-limits it heavily.
+Range    : 1950-01-01 .. 2017-12-31  (816 monthly points) — replicates Li et al. 2025
+Splits   : TRAIN <= 2000-09 (609 mo) | TEST 2000-10 .. 2017-12 (207 mo)
+Compute  : daily close -> daily log-returns -> monthly realised variance
+           (sum of squared daily log-returns) -> log.  (z-score + clip in 05.)
+Output   : data/sp500_logRV.npz   keys: months, logRV, train_idx, test_idx
+License  : index values; Stooq pre-1957 is reconstructed (real SP500 starts 1957-03).
+
+ONE-TIME DOWNLOAD (browser passes the captcha/JS that scripts cannot):
+  1. Open  https://stooq.com/q/d/?s=^spx&get_apikey   and solve the captcha.
+  2. Copy the CSV link shown — it includes  &apikey=XXXXXXXX.
+  3. Open that full link, e.g.
+       https://stooq.com/q/d/l/?s=^spx&i=d&d1=19500101&d2=20171231&apikey=XXXXXXXX
+     It downloads a CSV (Date,Open,High,Low,Close,Volume).
+  4. Save it as  <repo>/data/raw/spx_daily.csv   (commit it — this IS the cache).
+
+THEN:
+  python data/01_fetch_sp500.py
+  # reads the CSV (no network), writes sp500_logRV.npz
+EXPECTED: months=816  train=609  test=207  logRV[min/max] ~= -9.5 / -2.5
+
+The script source priority is: raw/spx_daily.csv -> Stooq (apikey) -> yfinance.
+With the committed CSV present it never touches the network.
+
+===============================================================================
+ 4.  DATASET 2 — NOAA GSOD DAILY TEMPERATURE  (Track A, weather)
+===============================================================================
+Source   : NOAA NCEI Global Summary of the Day (GSOD) — KEYLESS bulk files.
+Stations : Singapore Changi 48698099999 | London Heathrow 03772099999 |
+           Chicago O'Hare 72530094846   (USAF+WBAN concatenated)
+Range    : TRAIN 2000–2018 | TEST 2019–2023 | Variable: daily mean TEMP (degF->degC)
+Task     : 7-day-ahead temperature forecast
+Output   : data/noaa_temp.npz   keys: dates, train_mask, test_mask,
+                                       singapore, london, chicago
+Status   : VERIFIED working keyless (0% missing all three stations).
+
+  python data/02_fetch_noaa.py
+  # downloads per-year/per-station CSVs to data/raw/noaa/, caches them,
+  # converts F->C, aligns to a common daily calendar, writes noaa_temp.npz
+EXPECTED: days=8766; means ~ Singapore 27.9C, London 11.7C, Chicago 10.7C.
+
+URL pattern (keyless):
+  https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/<YEAR>/<STATION>.csv
+FALLBACK (only if keyless blocked): NCEI CDO API v2 with a free token
+  (https://www.ncdc.noaa.gov/cdo-web/token) in env var NOAA_CDO_TOKEN, never in repo.
+
+===============================================================================
+ 5.  DATASET 3 — MNIST  (all tracks, expressivity benchmark)  — TORCH-FREE
+===============================================================================
+Source   : IDX files from the PyTorch S3 mirror (LeCun site as fallback),
+           parsed with NumPy. NO torch / torchvision.
+Size     : 60,000 train + 10,000 test, 28x28 grayscale
+Encoding : per row t, normalised row-sum mapped to [0,pi] (research doc Sec 2.4):
+             x_t = ( sum_j I[t,j] ) / (255 * 28) * pi        # CORRECTED: /(255*28)
+Output   : data/mnist_seq.npz   keys: X_train_seq[N,28], y_train, X_test_seq, y_test
+License  : CC BY-SA 3.0
+
+  python data/03_fetch_mnist.py
+EXPECTED: train (60000,28)  test (10000,28); values within [0, pi] (e.g. max ~2.24).
+Cached gzips land in data/raw/mnist/ for offline re-runs.
+
+===============================================================================
+ 6.  PREPROCESS + VALIDATE  (the gate before encoding)
+===============================================================================
+  python data/05_preprocess_ts.py   # z-score (train-only) + clip + targets
+  python data/07_validate_data.py   # shapes/ranges/missing/split gate; --plots optional
+
+05 produces data/processed/{sp500,noaa}_processed.npz. All normalisation stats are
+estimated on TRAIN only and targets are forward shifts => no leakage. MNIST needs
+no time-series preprocessing (already encoded). 07 exits non-zero on any FAIL.
+
+EXPECTED 07: PASS on every check, "clear to proceed to encoding/".
+
+===============================================================================
+ 7.  DEFERRED — DO NOT RUN (kept for when Track B / molecular is committed)
+===============================================================================
+ 7a. EEG (Track B) — OpenNeuro ds004504 + ds006036 via DataLad, CC0, ~30min, multi-GB
+       pip install datalad ; (conda install -c conda-forge git-annex)
+       python data/04_fetch_eeg.py     # guarded; aborts unless datalad+git-annex present
+     -> builds eeg_index.npz; epoching/PLV is in 06_preprocess_eeg.py.
+ 7b. Acetylcholine geometry — NOT a download; generated by molecular/01_ach_hamiltonian.py
+     via PySCF. Defer to the molecular stage.
+
+===============================================================================
+ 8.  config/data_config.py  (single source of truth — NOW IMPLEMENTED)
+===============================================================================
+Repo-relative paths derived from the file location; defines SEED=42,
+CLIP_SIGMA=5.0, SP500/NOAA/MNIST blocks (paths, splits, forecast horizons:
+SP500 horizon=1 month, NOAA horizon=7 days). 05 and 07 import it. See the actual
+file at config/data_config.py.
+
+===============================================================================
+ 9.  REPRODUCIBILITY CHECKLIST  (scored: "re-execute without modification")
+===============================================================================
+  [ ] data/ lives inside the repo (committed), scripts resolve paths relatively
+  [ ] requirements_data.txt committed (no torch, no pyarrow needed)
+  [ ] No API keys in repo; finance via committed CSV; NOAA keyless; CDO token in env only
+  [ ] All date ranges + SEED fixed in config/data_config.py
+  [ ] data/raw/spx_daily.csv committed (finance is network-free on re-run)
+  [ ] data/manifest.json + validation_report.json committed
+  [ ] 07_validate_data.py exits PASS before the encoding stage
+
+===============================================================================
+ 10. STATUS  (Researcher 1 sign-off items)
+===============================================================================
+  [DONE] keyless-NOAA approved + verified; finance via committed CSV; data in-repo.
+  [OPEN] start date: keep 1950 (Stooq reconstructed) or trim to 1957-03 (true SP500)?
+  [OPEN] refactor 01–04 to import config/data_config.py (one definition of paths)?
+  [NEXT] data phase validated -> proceed to config/qrc_config.py + encoding/01_angle_encode.py
+===============================================================================

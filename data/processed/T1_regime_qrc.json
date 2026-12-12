@@ -1,0 +1,55 @@
+{
+  "operating_point": {
+    "exog": [
+      "ret",
+      "dsemi"
+    ],
+    "L_rv": 3,
+    "L_ex": 1,
+    "M": 4,
+    "g": 1.4,
+    "tau": 0.25,
+    "N": 9,
+    "esp": 0.08452732848268765,
+    "esp_valid": true
+  },
+  "taskA": {
+    "M3_surrogate": {
+      "accuracy": 0.7475728155339806,
+      "balanced_acc": 0.7486091466289486,
+      "macro_f1": 0.7471915415840649,
+      "transition_recall": 0.45098039215686275,
+      "false_alarm_rate": 0.5106382978723404
+    },
+    "M4_quantum": {
+      "accuracy": 0.7427184466019418,
+      "balanced_acc": 0.7438472418670439,
+      "macro_f1": 0.7422264195490497,
+      "transition_recall": 0.47058823529411764,
+      "false_alarm_rate": 0.52
+    },
+    "mcnemar_p": 1.0,
+    "n01_surr_wrong_quant_right": 7,
+    "n10_surr_right_quant_wrong": 8
+  },
+  "taskB": {
+    "M3_surrogate": {
+      "H": 3,
+      "pr_auc": 0.6927564569118452,
+      "hit_rate": 0.5660377358490566,
+      "false_alarm_rate": 0.3181818181818182,
+      "n_onsets_test": 25,
+      "n_caught": 17,
+      "mean_lead_time": 2.0588235294117645
+    },
+    "M4_quantum": {
+      "H": 3,
+      "pr_auc": 0.6480024998676298,
+      "hit_rate": 0.4716981132075472,
+      "false_alarm_rate": 0.4444444444444444,
+      "n_onsets_test": 25,
+      "n_caught": 18,
+      "mean_lead_time": 2.0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "device": "qbraid:qbraid:sim:qir-sv",
+  "ids": [
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a33d47d1340fa8b82dca48d",
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a33d47fc53cd6dd262aaa7a"
+  ],
+  "d": 4,
+  "Q": 6,
+  "read_pos": [
+    6,
+    7
+  ]
+}

@@ -1,0 +1,76 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  T1 QRC regime detector (quantum vs surrogate)
+script : T1_04_regime_qrc.py
+run at : 2026-06-11 06:34 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Quantum readout does NOT significantly beat surrogate: M4 bal 0.744 vs M3 0.749, McNemar p=1; ESP 0.085 (valid).
+
+  PRACTICAL USE (why this matters in the real world):
+    Detects volatility regime and warns of calm->turbulent onsets. The paired quantum-vs-surrogate test shows whether genuine quantum correlations add value on this nonlinear finance task.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : Two-qubit correlators <ZiZj> beat their classical surrogate <Zi><Zj> on regime detection.
+    EVIDENCE : M4 bal 0.744 vs M3 0.749; trans-recall 0.471 vs 0.451; McNemar p=1 (n01=7, n10=8).
+    VERDICT  : Quantum readout does NOT significantly beat surrogate
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Train M3 (surrogate) and M4 (quantum) readouts on the SAME ESP-valid reservoir and test the paired difference; evaluate Task A (next-month regime) and Task B (early warning).
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  operating_point       : exog ret+dsemi, L_rv 3, L_ex 1, M 4, g 1.4, N 9, ESP 0.085
+  labels                : T1_regime_labels.npz (primary 70th-pct)
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Drive the reservoir with logRV + exogenous lags; read each month's state.
+  - M4 features = <Zi> + true correlators <ZiZj>; M3 features = <Zi> + products <Zi><Zj>.
+  - Logistic (CV-tuned C, class_weight balanced) on each; paired McNemar on test.
+  - Task B: early-warning logistic on reservoir features at calm months.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\T1_regime_qrc.json: Task A/B metrics + McNemar
+  T1_regime_qrc_preds.npz: per-month test preds
+  T1_04_regime_qrc_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+TASK A (test):
+  M3 surrogate  bal 0.749 trec 0.451 far 0.511
+  M4 quantum    bal 0.744 trec 0.471 far 0.520
+  McNemar p=1 (n01=7, n10=8)
+TASK B (H=3): M4 hit 0.472 far 0.444 lead 2.00 PR-AUC 0.648
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - The paired McNemar isolates the QUANTUM contribution -- only the readout differs, so a significant M4>M3 is evidence quantum correlations help on nonlinear regime detection.
+  - Compare M4 to the classical baselines (T1_03): the practical win is beating logistic on balanced accuracy / transition recall, and beating its early-warning lead time.
+  - If M4 does not beat M3, the honest read is the regime edge (if any) is structural (exogenous inputs), not from quantum correlators -- same shape as the continuous-forecast finding.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - McNemar p = significance of the paired difference in correct/incorrect between M3 and M4.
+  - trec = transition recall; far = false-alarm rate.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Single operating point (ESP 0.085); robustness across label variants/thresholds is a separate check. Density-matrix engine; larger N needs qBraid.

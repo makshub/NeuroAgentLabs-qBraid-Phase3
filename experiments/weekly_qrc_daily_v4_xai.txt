@@ -1,0 +1,46 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  Weekly daily-stream QRC (S3, v4 track)
+script : weekly_qrc_daily_v4.py
+run at : 2026-07-13 08:58 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+First quantum WEEKLY volatility forecast: daily-stream reservoir at weekly cadence.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+data/processed/sp500_clean_v4.npz via load_daily (flat daily + week_end); canonical 2570/927; cell d=2 Q=6 g=1.5 tau=0.3 L=5 K=4000; seeds [42, 43, 44, 45, 46, 47, 48, 49].
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+weekly_state mirrors build_split_target (log(rv_per_day) target, build_feats baseline) with the canonical split; daily_member encode/engine; score_daily_columns readout+residual-boost+noise-null (identical to monthly).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+QRC_weekly row in weekly_wall_v4.csv + central logs_summary.csv.
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  QRC_weekly  colDSB 0.3053 +/- 0.0012 (n=8)
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+Weekly QRC 0.3053 vs HAR 0.4540 (-32.8%) / ESN 0.4553 (-32.9%). BEATS BOTH HAR and ESN -- quantum advantage on weekly. Weekly QLIKE has its own scale (not vs monthly/Li).
+
+------------------------------------------------------------------------------
+7. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+colDSB is the boosted daily-stream column (noise-null guarded). Weekly bars come from weekly_wall_v4.csv. Single-seed scout has no CI; 8-seed confirms.

@@ -1,0 +1,55 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Multi-channel exogenous panel (returns, downside semivariance, realized skew)
+script : 07_make_exog.py
+run at : 2026-06-10 07:44 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Provide several daily-derived monthly drivers HAR-RV cannot use, to push the multivariate reservoir's beat of HAR past significance.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  daily closes          : C:\Users\milan\code\neuroagent_qrc\data\raw\spx_daily.csv
+  align to              : C:\Users\milan\code\neuroagent_qrc\data\sp500_logRV.npz
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - ret = sum of daily log-returns per month (leverage driver).
+  - dsemi = log(sum of squared NEGATIVE daily returns) -- downside 'bad' volatility.
+  - rskew = sqrt(n)*sum r^3 / (sum r^2)^1.5 -- realized skewness (asymmetry).
+  - All reindexed to the RV month index (row-aligned to RV/angles).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\sp500_exog.npz: months + ret + dsemi + rskew (each row-aligned to RV)
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  channels: ret, dsemi, rskew  (feed via 08 --exog_keys ret,dsemi[,rskew])
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - Each channel encodes asymmetry/leverage structure HAR-RV (total, univariate) cannot represent. Combining channels gives the reservoir more signal -> a better, more stable beat of HAR.
+  - Downside semivariance and negative skew are established predictors of higher future volatility (leverage effect).
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - semivariance = variance from one side only; realized skew = third-moment asymmetry of intramonth daily returns.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - All channels are known at month-end m (predict RV of m+1); no look-ahead. Use 08 --exog_lag 1 to confirm timing robustness.

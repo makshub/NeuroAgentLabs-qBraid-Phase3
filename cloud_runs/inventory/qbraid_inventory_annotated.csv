@@ -1,0 +1,23 @@
+device_id,name,type,num_qubits,status,queue_depth,provider,perTask,perShot,perMinute,free,target_program_type,sim_or_qpu,backend_kind,qubit_headroom,cost_basis,qrc_fit,note
+aws:aqt:qpu:ibex-q1,IBEX Q1,,12,DeviceStatus.UNAVAILABLE,0,aqt,30,2.35,0,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,0,$2.35/shot,DEMO-QPU (pricey),real QPU but $2.35/shot; reserve for ONE small faithful demo
+aws:quera:qpu:aquila,Aquila,,256,DeviceStatus.ONLINE,0,quera,30,1,0,,,QPU,neutral-atom,244,$1/shot,AVOID,analog/neutral-atom -> paradigm mismatch with the gate-model reservoir
+aws:aws:sim:tn1,TN1,,50,DeviceStatus.ONLINE,0,aws,0,0,27.5,,"ProgramSpec(str, qasm3)",QPU,qpu,38,$27.5/min,QPU,real hardware; check cost before use
+aws:aws:sim:dm1,DM1,,17,DeviceStatus.ONLINE,0,aws,0,0,7.5,,"ProgramSpec(str, qasm3)",QPU,qpu,5,$7.5/min,QPU,real hardware; check cost before use
+azure:quantinuum:sim:h2-1e,H2-1 Emulator,,56,DeviceStatus.OFFLINE,0,quantinuum,0,0,0,,"ProgramSpec(str, qasm2)",QPU,trapped-ion,44,unknown,QPU,real hardware; check cost before use
+azure:pasqal:qpu:fresnel,Fresnel,,100,DeviceStatus.OFFLINE,0,pasqal,0,0,500,,,QPU,neutral-atom,88,$500/min,AVOID,analog/neutral-atom -> paradigm mismatch with the gate-model reservoir
+azure:pasqal:sim:emu-tn,Emulator,,100,DeviceStatus.OFFLINE,0,pasqal,0,0,25,,,QPU,neutral-atom,88,$25/min,AVOID,analog/neutral-atom -> paradigm mismatch with the gate-model reservoir
+aws:iqm:qpu:emerald,Emerald,,54,DeviceStatus.UNAVAILABLE,1,iqm,30,0.16,0,,"ProgramSpec(str, qasm3)",QPU,superconducting,42,$0.16/shot,DEMO-QPU,cheap shots ($0.16/shot) -> good for a small real-hardware demonstration
+azure:ionq:qpu:forte-1,Forte 1 (Azure),,36,DeviceStatus.OFFLINE,0,ionq,,,,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,24,unknown,QPU,real hardware; check cost before use
+aws:aws:sim:sv1,SV1,,34,DeviceStatus.ONLINE,0,aws,0,0,7.5,,"ProgramSpec(str, qasm3)",QPU,qpu,22,$7.5/min,QPU,real hardware; check cost before use
+aws:ionq:qpu:forte-1,Forte 1 (AWS),,36,DeviceStatus.OFFLINE,0,ionq,30,8,0,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,24,$8/shot,DEMO-QPU (pricey),real QPU but $8/shot; reserve for ONE small faithful demo
+ionq:ionq:sim:simulator,Simulator,,29,DeviceStatus.ONLINE,0,ionq,0,0,0,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,17,unknown,QPU,real hardware; check cost before use
+aws:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (AWS),,36,DeviceStatus.OFFLINE,1,ionq,30,8,0,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,24,$8/shot,DEMO-QPU (pricey),real QPU but $8/shot; reserve for ONE small faithful demo
+qbraid:qbraid:sim:qir-sv,QIR Simulator,,30,DeviceStatus.ONLINE,0,qbraid,0,0,0,,"[<ProgramSpec('builtins.str', 'qasm3')>, <ProgramSpec('builtins.Module', 'pyqir')>]",QPU,qpu,18,unknown,QPU,real hardware; check cost before use
+aws:iqm:qpu:garnet,Garnet,,20,DeviceStatus.ONLINE,0,iqm,30,0.145,0,,"ProgramSpec(str, qasm3)",QPU,superconducting,8,$0.145/shot,DEMO-QPU,cheap shots ($0.145/shot) -> good for a small real-hardware demonstration
+azure:quantinuum:sim:h2-1sc,H2-1 Syntax Checker,,56,DeviceStatus.OFFLINE,0,quantinuum,0,0,0,,"ProgramSpec(str, qasm2)",QPU,trapped-ion,44,unknown,QPU,real hardware; check cost before use
+azure:rigetti:sim:qvm,QVM Simulator,,,DeviceStatus.OFFLINE,0,rigetti,0,0,0,,,QPU,superconducting,-12,unknown,QPU,real hardware; check cost before use
+azure:rigetti:qpu:cepheus-1-36q,Cepheus-1-36Q,,36,DeviceStatus.OFFLINE,0,rigetti,0,0,12000,,,QPU,superconducting,24,$12000/min,AVOID,prohibitively expensive ($12000/min)
+azure:ionq:sim:simulator,Simulator (Azure),,29,DeviceStatus.OFFLINE,0,ionq,0,0,0,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,17,unknown,QPU,real hardware; check cost before use
+azure:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (Azure),,36,DeviceStatus.OFFLINE,0,ionq,,,,,"ProgramSpec(str, qasm3)",QPU,trapped-ion,24,unknown,QPU,real hardware; check cost before use
+rigetti:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q,,107,DeviceStatus.ONLINE,0,rigetti,0,0,12000,,"[<ProgramSpec('builtins.str', 'qasm2')>, <ProgramSpec('builtins.str', 'qasm3')>]",QPU,superconducting,95,$12000/min,AVOID,prohibitively expensive ($12000/min)
+aws:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q (AWS),,107,DeviceStatus.ONLINE,0,rigetti,30,0.0425,0,,"ProgramSpec(str, qasm3)",QPU,superconducting,95,$0.0425/shot,DEMO-QPU,cheap shots ($0.0425/shot) -> good for a small real-hardware demonstration

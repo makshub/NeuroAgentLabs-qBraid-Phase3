@@ -1,0 +1,12 @@
+{
+  "device_id": "rigetti:rigetti:qpu:cepheus-1-108q",
+  "saved": "2026-07-21T04:08:31+00:00",
+  "path": "QCS/Quil",
+  "source": "device surfaces; graph_source=None",
+  "reset_support": "native",
+  "num_qubits": 107,
+  "native_gates": [],
+  "n_edges": null,
+  "per_minute_credits": 12000.0,
+  "routed_2q_ring34": 340
+}

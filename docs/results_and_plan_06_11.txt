@@ -1,0 +1,312 @@
+===============================================================================
+NEUROAGENT QRC  —  RESULTS & PLAN
+Date: 2026-06-11
+Team: Neuro Agent Labs  (Milan Maksimovic / Hilda Youkhanna)
+Project: qGRnn — Quantum Generative Reservoir Neural Network
+Competition: qBraid / MITRE / JonesTrading Global Industry Challenge 2026
+===============================================================================
+
+-------------------------------------------------------------------------------
+PART 0 — WHAT THIS DOCUMENT IS
+-------------------------------------------------------------------------------
+This is our single source of truth as of 2026-06-11. It records, in plain
+language:
+  (1) what the competition actually asks for,
+  (2) where we stand and what results we have,
+  (3) what we are LOCKING IN (decisions we will not re-open without good reason),
+  (4) the design rules we learned the hard way,
+  (5) the step-by-step plan for each of the two real-world tracks, and
+  (6) how we will name and organise files from here on.
+
+From this point we work STEP BY STEP, one approved action at a time. No new code
+is written until it is approved.
+
+-------------------------------------------------------------------------------
+PART 1 — THE COMPETITION (what we must deliver)
+-------------------------------------------------------------------------------
+We must deliver a Quantum Reservoir Computing (QRC) system that is demonstrated
+on TWO things:
+
+  A) ONE chosen industry track. We are doing BOTH offered tracks as our two
+     real use cases:
+
+     TRACK 1 — FINANCIAL VOLATILITY PREDICTION
+       The ask (in the brief's own words): markets swing between calm and
+       chaotic periods; build a QRC that DETECTS VOLATILITY REGIME CHANGES in
+       public equity data and FORECASTS TRANSITIONS BEFORE THEY HAPPEN.
+       >>> Important: the headline ask is REGIME-CHANGE DETECTION and TRANSITION
+           FORECASTING — not only continuous volatility forecasting. (See Part 6A
+           for why this matters strategically.)
+
+     TRACK 2 — WEATHER TIME-SERIES FORECASTING
+       The ask: atmospheric systems are chaotic; using real weather-station data
+       (e.g. NOAA), build a QRC that predicts temperature, pressure, or humidity
+       sequences. Short-term weather prediction matters for agriculture, energy,
+       logistics, disaster response.
+
+  B) A COMMON MNIST DIGIT-CLASSIFICATION BENCHMARK using the same QRC
+     architecture. This is the standardised, cross-team expressivity check.
+
+  PLUS two cross-cutting requirements that apply to EVERYTHING above:
+     - Demonstrate performance ACROSS QUBIT COUNTS (e.g. 5, 10, 15 qubits).
+     - Demonstrate performance UNDER REALISTIC NOISE MODELS, specifically
+       DEPOLARIZING CHANNELS and AMPLITUDE DAMPING.
+
+  We have NOT yet addressed the qubit-count demonstration at 15 qubits, nor the
+  noise models. These are required and are now first-class items in the plan
+  (Part 6D).
+
+-------------------------------------------------------------------------------
+PART 2 — WHERE WE STAND (the two results we have today)
+-------------------------------------------------------------------------------
+RESULT 1 — MNIST QUANTUM ADVANTAGE  (this is our strongest, significant result)
+  What it shows: the genuinely QUANTUM features (two-qubit correlators <ZiZj>)
+  beat their CLASSICAL look-alike (<Zi><Zj>, the product of single-qubit
+  averages) at classifying digits.
+  Numbers: +2.5% to +8.8% accuracy lift depending on input encoding; statistical
+  significance McNemar p between ~1e-6 and ~1e-14. The advantage holds across
+  reservoir sizes and across input richness.
+  Why it is trustworthy: it is a PAIRED, SAME-RESERVOIR comparison — the only
+  thing that changes is the readout (quantum vs classical), so it is immune to
+  the echo-state issues that affected volatility (see Result 2). We confirmed
+  this independence directly on 2026-06-11.
+  Plain meaning: on a hard NONLINEAR task, the quantum part is doing real work.
+
+RESULT 2 — VOLATILITY vs HAR  (honest, directional, NOT yet significant)
+  Setup: monthly log realized volatility of the S&P 500; 816 months, 609 train /
+  206 test. Industry baseline = HAR-RV (QLIKE 0.3174; lower is better).
+  ESP-valid operating point (locked, see Part 4): exogenous channels
+  returns + downside-semivariance (ret + dsemi), RV lags L_rv=3, exog lag L_ex=1,
+  memory M=4, field ratio g=1.4 → 9 qubits, echo-state measure 0.085 (valid).
+  Numbers: QRC QLIKE 0.3111 vs HAR 0.3174 = 2.0% better on the frozen test;
+  on rolling-origin windows QRC wins 4 of 6, pooled gap ~7% in our favour, but
+  the one-sided 95% confidence upper bound is +0.0072 — JUST short of clearing
+  zero. Frozen Diebold-Mariano p = 0.80.
+  Where the edge comes from: the EXOGENOUS channels (exog_lift +0.0282) — signals
+  HAR structurally cannot use. Correlators do NOT help here (cross_lift -0.0405),
+  because continuous volatility forecasting is near-LINEAR.
+  Plain meaning: a real, consistent-direction STRUCTURAL win using information
+  HAR can't see — but on only 206 monthly points it is not statistically
+  significant. It is a solid SECONDARY result, not the headline.
+
+ONE-LINE SUMMARY OF OUR POSITION:
+  MNIST = strong significant quantum advantage (headline).
+  Volatility (continuous forecasting) = honest directional structural win
+  (secondary). The big opportunity on the finance track is the REGIME-CHANGE
+  framing (Part 6A), which is nonlinear and may let our quantum advantage show
+  up on finance too.
+
+-------------------------------------------------------------------------------
+PART 3 — THE JOURNEY (what we did, briefly, so we remember why)
+-------------------------------------------------------------------------------
+  1. Built the full local pipeline (data → angle encoding → density-matrix
+     reservoir → ridge/logistic readout → evaluation vs baselines), with an
+     auto-written plain-language "XAI" explainer beside every script.
+  2. MNIST: found and fixed a readout bug (last-step-only discarded early image
+     rows; all-timestep readout took accuracy from ~26% to ~71-82%). Then
+     established the quantum-correlator advantage and its significance, and a
+     negative-but-honest scaling result (lift falls with qubits because of an
+     INPUT-ENCODING bottleneck, not a quantum limit).
+  3. Volatility: built multi-channel exogenous inputs (returns, downside
+     semivariance, realized skewness) and a one-sided-CI evaluation.
+  4. Built a parameter-sweep workshop tool (13_param_sweep) with an echo-state
+     (ESP) overlay, and used it to discover the big rigor issue below.
+  5. RIGOR DISCOVERY (the important one): our earlier multivariate volatility
+     reservoirs were running OUTSIDE the valid echo-state regime (too much
+     memory). We had been INFERRING the physics and got it backwards. We added
+     a direct ESP measurement, corrected the rules, dropped the unnecessary
+     memory (volatility is memory-flat, so this was free), fixed the validation
+     to a stable 4-fold cross-validation (so we select honestly, not on the test
+     set), and re-derived the ESP-valid result in Part 2.
+
+-------------------------------------------------------------------------------
+PART 4 — WHAT WE ARE LOCKING IN (frozen decisions)
+-------------------------------------------------------------------------------
+These are settled. We do not re-open them without a clear reason.
+
+  L1. MNIST headline result stands: quantum correlators beat the classical
+      surrogate, significant, robust across size and encoding, ESP-independent.
+      (Cleanup pending in Part 6C: re-state it at an ESP-VALID field ratio so it
+      is unassailable — the lift itself does not change.)
+
+  L2. Volatility OPERATING POINT: ret + dsemi, L_rv=3, L_ex=1, M=4, g=1.4
+      (9 qubits, ESP 0.085, valid). Result = directional structural win, 4/6
+      rolling windows, near-significant. This is our locked CONTINUOUS-forecast
+      volatility result.
+
+  L3. METHOD rules (apply to every track from now on):
+      - Always measure ESP and only report operating points with ESP < 0.10.
+      - Always select hyper-parameters by VALIDATION (4-fold CV), never on the
+        test set.
+      - Always report against baselines (persistence, train-mean, and the
+        domain standard — HAR for volatility, climatology/AR for weather).
+      - All-timestep readout for image/sequence tasks.
+      - Use correlators (quantum readout) for NONLINEAR tasks; polynomial
+        (classical) readout for near-linear tasks.
+
+  L4. HONESTY rules: negative results (scaling curve) and shrunken effects
+      (volatility 5-6% → 2% after fixing ESP) are reported as-is. They are part
+      of the story, not something to hide.
+
+-------------------------------------------------------------------------------
+PART 5 — DESIGN RULES WE LEARNED (reusable across all tracks)
+-------------------------------------------------------------------------------
+  D1. ECHO-STATE PROPERTY (ESP) = the reservoir must FORGET its starting state
+      (fading memory). We measure it as "max-diff" between two initialisations
+      after warm-up: < 0.05 = clean, < 0.10 = ok, >= 0.10 = invalid.
+  D2. ESP gets WORSE with: more memory qubits, higher field ratio g, more total
+      qubits. ESP gets BETTER with: fewer memory qubits, lower g, more INPUT
+      qubits (input resets are where "forgetting" enters), smaller N.
+      (This is the opposite of what we first assumed — now measured, not guessed.)
+  D3. The field ratio g is task-specific. Lower g = better ESP. Pick the lowest
+      g that still gives good validation performance.
+  D4. Memory is NOT a performance lever for volatility (flat). Do not pay qubits
+      for memory the task does not use — it only costs ESP.
+  D5. Adding input CHANNELS can be ESP-safe (more input = more dissipation), even
+      though it raises N — confirmed: ret+dsemi+rskew stayed ESP-valid.
+  D6. The quantum advantage is task-shaped: it shows up on NONLINEAR problems
+      (MNIST). On near-linear problems (continuous RV) the structural/input edge
+      carries the win, not the correlators.
+
+-------------------------------------------------------------------------------
+PART 6 — THE PLAN, TRACK BY TRACK, STEP BY STEP
+-------------------------------------------------------------------------------
+
+============================== 6A — TRACK 1 ==============================
+TRACK 1: FINANCIAL VOLATILITY PREDICTION
+
+WHERE WE ARE:
+  We have a locked, honest CONTINUOUS volatility-forecasting result vs HAR
+  (Part 2, Result 2). But the brief's headline ask is REGIME-CHANGE DETECTION
+  and FORECASTING TRANSITIONS BEFORE THEY HAPPEN.
+
+THE STRATEGIC INSIGHT (why this is good news):
+  Detecting a regime change (calm -> turbulent, or turbulent -> calm) is a
+  NONLINEAR classification/timing problem — much more like MNIST than like
+  continuous RV forecasting. And NONLINEAR is exactly where our quantum
+  correlators win. So reframing Track 1 around regime change gives us a real
+  shot at showing a QUANTUM advantage on the FINANCE track, not just a
+  structural one. This is the most important direction for Track 1.
+
+TRACK 1 PLAN (step by step):
+  T1-Step 1. DEFINE the regime-change task precisely. Decide the label:
+             e.g. binary "next-month regime = turbulent vs calm" using a clear,
+             pre-registered rule (such as realized vol above/below a rolling
+             threshold), OR a "transition within horizon H" label. Write the
+             definition down before modelling (no moving goalposts).
+  T1-Step 2. BUILD baselines for regime detection: persistence ("tomorrow's
+             regime = today's"), a logistic/HAR-threshold classifier, and a
+             simple Markov-switching style baseline if feasible.
+  T1-Step 3. RUN the QRC regime-detector: quantum (correlator) vs classical
+             (surrogate) readout, paired, with ESP measured and an ESP-valid
+             operating point. Metrics: accuracy/F1, and crucially "lead time"
+             (how early we flag the transition) and false-alarm rate.
+  T1-Step 4. KEEP the continuous-forecast result as a secondary supporting
+             result (already locked). One bounded improvement option remains
+             if we want significance there: move to DAILY/WEEKLY RV (far more
+             test points -> tighter confidence intervals) OR add the rskew
+             channel (already ESP-cleared). Decide later; not the priority.
+  T1-Step 5. CROSS-CUTTING (Part 6D) on Track 1: qubit-count and noise-model
+             demonstrations.
+
+============================== 6B — TRACK 2 ==============================
+TRACK 2: WEATHER TIME-SERIES FORECASTING  (NOT STARTED — fresh build)
+
+WHERE WE ARE:
+  Planned only. This is a brand-new pipeline. We will MIRROR the Track 1
+  structure and reuse all shared infrastructure (reservoir engine, ESP tools,
+  evaluation, noise harness).
+
+TRACK 2 PLAN (step by step):
+  T2-Step 1. GET the data: real weather-station series from NOAA (e.g. GSOD).
+             Pick ONE station (or a small set) and ONE primary target to start:
+             temperature (most standard), with pressure/humidity as extensions.
+  T2-Step 2. BUILD baselines: persistence, climatology (day-of-year average),
+             and a simple autoregressive model. These are the weather analogue
+             of HAR — every QRC number is reported against them.
+  T2-Step 3. ENCODE + RESERVOIR: angle-encode the (normalised) series, run the
+             ESP-valid reservoir, all-timestep readout, ridge for continuous
+             forecasting. Forecast horizon: short-term (e.g. next 1-3 days),
+             matching the brief's "short-term weather prediction".
+  T2-Step 4. EVALUATE: RMSE/MAE vs baselines, multi-step horizons, and a
+             chaotic-systems angle (does the reservoir's memory help on a
+             chaotic series?). Optional nonlinear angle: predict EXTREME events
+             (heatwave / cold snap) as a regime-style classification — another
+             place correlators could win.
+  T2-Step 5. CROSS-CUTTING (Part 6D) on Track 2: qubit-count and noise-model
+             demonstrations.
+
+============================== 6C — MNIST ==============================
+MNIST COMMON BENCHMARK  (strong result; needs sharpening + the required demos)
+
+  M-Step 1. RE-STATE the advantage at an ESP-VALID field ratio (g=1.5 is valid;
+            the g=2.0 we previously used is ESP-invalid). The paired lift does
+            not depend on ESP, but reporting it at an ESP-valid point removes any
+            possible objection. One clean run.
+  M-Step 2. RICHER ENCODING to raise the accuracy ceiling — the single change
+            that could turn our negative SCALING result positive and reopen
+            quantum headroom at larger qubit counts.
+  M-Step 3. CROSS-CUTTING (Part 6D): qubit-count (5/10/15) and noise models.
+
+====================== 6D — CROSS-CUTTING REQUIREMENTS ======================
+These are REQUIRED by the brief and apply to T1, T2, and MNIST.
+
+  X1. QUBIT-COUNT DEMONSTRATION at 5, 10, 15 qubits.
+      - 5 and ~9-10 qubits: feasible on our local density-matrix engine.
+      - 15 qubits: BEYOND the local density-matrix wall -> needs the qBraid /
+        IBM statevector engine (credits pending). This is a hard dependency.
+      - Deliverable: a clean table/figure of metric vs qubit count per task.
+
+  X2. NOISE MODELS: depolarizing channel + amplitude damping.
+      - Build a noise harness that injects these channels into the reservoir
+        evolution (density-matrix engine can do this locally for small N; qBraid
+        for realistic device noise).
+      - Deliverable: metric vs noise strength per task, showing graceful (or not)
+        degradation. This is also a natural place to argue reservoir robustness.
+
+  X3. qBRAID / IBM STATEVECTOR PORT.
+      - Unblocks 15-qubit runs and realistic device noise.
+      - Currently blocked on credits. Carry forward all locked design rules
+        (low g, few memory qubits, high input share, all-timestep readout,
+        validation selection) so the port is a straight translation.
+
+-------------------------------------------------------------------------------
+PART 7 — FILE NAMING GOING FORWARD (T1_ / T2_ split)
+-------------------------------------------------------------------------------
+From now on, track-specific solution files get a clear prefix:
+
+  T1_*  = Track 1 (financial volatility / regime change) files
+  T2_*  = Track 2 (weather) files
+  MNIST stays as the common benchmark (existing experiment files).
+  SHARED infrastructure stays un-prefixed (reservoir engine, ESP/sweep tools,
+  config, evaluation libraries, noise harness) — these serve all tracks.
+
+  We keep the two-digit ordering prefix convention inside each track, e.g.:
+     T1_00_data.py, T1_01_baselines.py, T1_02_regime_labels.py, ...
+     T2_00_data.py, T2_01_baselines.py, ...
+  Every script keeps writing its companion *_xai.txt explainer.
+  Each track keeps its own "how to run" guide:
+     T1_how_to_run.txt, T2_how_to_run.txt.
+
+-------------------------------------------------------------------------------
+PART 8 — IMMEDIATE NEXT STEPS (we do these one at a time, on approval)
+-------------------------------------------------------------------------------
+Proposed order (you approve each before we build):
+
+  Step A. Agree this document. Adjust anything that doesn't match your intent.
+  Step B. Decide Track 1 direction: confirm we add the REGIME-CHANGE task
+          (T1-Step 1 label definition) as the primary Track-1 deliverable, with
+          the continuous-forecast result kept as locked secondary.
+  Step C. Set up the file skeleton with T1_/T2_ prefixes (no heavy code — just
+          the folder/naming structure and empty stubs + how_to_run files).
+  Step D. Track 1: write down the precise regime-change label definition and
+          baselines (T1-Step 1 and T1-Step 2), then build the detector.
+  Step E. In parallel-ready form, start Track 2 data + baselines (T2-Step 1/2).
+  Step F. Schedule the cross-cutting demos (qubit counts + noise) once the two
+          track pipelines exist; plan the qBraid port for 15-qubit + device
+          noise when credits arrive.
+
+We proceed step by step. Nothing is built until you say go.
+===============================================================================
+END
+===============================================================================

@@ -1,0 +1,33 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  research_rag.py (local retrieval index over the QRC repo)
+run at : 2026-06-23 09:59 UTC
+============================================================================================
+
+0. WHAT THIS IS
+   A local, offline search index over the WHOLE repo. `ask` returns the most relevant
+   source chunks with exact citations (file + page/line/section) -- retrieval only, no
+   generated prose, so every result is verifiable.
+
+1. CORPUS INDEXED
+   root            : C:\Users\milan\code\neuroagent_qrc
+   files indexed   : 178
+   chunks total    : 846
+   chunks by kind  : {'text': 100, 'code': 361, 'xai': 85, 'ledger': 7, 'pdf': 111, 'paper': 182}
+   embedding model : BAAI/bge-small-en-v1.5
+
+2. THIS BUILD
+   new/changed embedded : 178
+   reused (unchanged)   : 0
+   removed from index   : 0
+
+3. EXCLUDED (never embedded)
+   .git, __pycache__, runs/ and *.npz/*.npy checkpoints, raw data *.csv, the index
+   folder, and anything matching *key*/save_key/.env (no secrets are embedded).
+
+4. HOW TO USE
+   python tools/rag/research_rag.py ask "your question" [--k N] [--type ...] [--path ...]
+   Re-run `build` after writing new files; it re-embeds only what changed.
+
+5. CAVEATS
+   Retrieval quality depends on the local model; the index reflects the files at build
+   time -- rebuild to pick up edits. Citations point to the chunk's file+location.

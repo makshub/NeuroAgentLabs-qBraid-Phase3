@@ -1,0 +1,26 @@
+{
+  "d": 2,
+  "R": 8,
+  "Q": 6,
+  "D": 64,
+  "g": 1.5,
+  "tau": 0.3,
+  "K": 600,
+  "seed": 42,
+  "multiscale": false,
+  "observables": [
+    "Sz"
+  ],
+  "F": 168,
+  "col1": 0.2372834384627044,
+  "colE": 0.2866431405019029,
+  "colEB": 0.23882672330906426,
+  "colN": 0.2292264028442828,
+  "boost_real": false,
+  "best": 0.2372834384627044,
+  "verdict": "NO_UTILITY -- still ties the classical floor",
+  "floor": 0.2373,
+  "har": 0.3209,
+  "esn": 0.308,
+  "li": 0.2198
+}

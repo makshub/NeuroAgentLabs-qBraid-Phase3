@@ -1,0 +1,9 @@
+D,d,Q,F,q_har,q_res,q_har_res,winner,reservoir_helps,proj_min,status
+16,2,4,10,0.3187,0.4042,0.3176,har+res,True,0.2,ran
+64,2,6,21,0.3187,0.4413,0.315,har+res,True,0.9,ran
+64,4,3,12,0.3187,0.3381,0.3155,har+res,True,0.5,ran
+128,2,7,28,0.3187,0.39,0.3226,har,False,2.7,ran
+256,2,8,36,0.3187,0.3635,0.3224,har,False,6.7,ran
+256,4,4,18,0.3187,0.3456,0.315,har+res,True,4.5,ran
+512,2,9,45,0.3187,0.3615,0.3185,har+res,True,12.9,ran
+512,8,3,24,0.3187,0.3614,0.3184,har+res,True,5.7,ran

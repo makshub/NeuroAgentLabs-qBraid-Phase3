@@ -1,0 +1,44 @@
+timestamp,run_id,script,device,device_id,item,job_id,event,attempt,wall_s,shots,error
+2026-06-29T08:37:26+00:00,20260629T082548_ba32Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,d2Q6K256m814,,returned,1,694.1,256,
+2026-06-29T08:39:18+00:00,20260629T082548_ba32Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,d2Q6K256m815,,returned,1,111.2,256,
+2026-07-02T12:39:41+00:00,20260702T123912_5fe6Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,iqm_d2Q6L22K256m814,,submitted,1,,256,
+2026-07-02T23:22:03+00:00,20260702T232126_7933Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,iqm_d2Q6L22K256m814,,submitted,1,,256,
+2026-07-02T23:22:55+00:00,20260702T232126_7933Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,iqm_d2Q6L22K256m814,,returned,1,52.3,256,
+2026-07-02T23:22:58+00:00,20260702T232126_7933Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,iqm_d2Q6L22K256m815,,submitted,1,,256,
+2026-07-02T23:24:42+00:00,20260702T232126_7933Z,f_cost_probe,iqm,aws:iqm:qpu:emerald,iqm_d2Q6L22K256m815,,returned,1,104.7,256,
+2026-07-02T23:42:32+00:00,20260702T234052_202fZ,f_cost_probe,qpugarnet,aws:iqm:qpu:garnet,qpugarnet_d2Q6L22K256m814,,submitted,1,,256,
+2026-07-02T23:42:32+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,submitted,1,,256,
+2026-07-02T23:44:20+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,1,108.5,256,Counts data is not available.
+2026-07-02T23:44:26+00:00,20260702T234052_202fZ,f_cost_probe,qpugarnet,aws:iqm:qpu:garnet,qpugarnet_d2Q6L22K256m814,,returned,1,114.4,256,
+2026-07-02T23:44:30+00:00,20260702T234052_202fZ,f_cost_probe,qpugarnet,aws:iqm:qpu:garnet,qpugarnet_d2Q6L22K256m815,,submitted,1,,256,
+2026-07-02T23:46:17+00:00,20260702T234052_202fZ,f_cost_probe,qpugarnet,aws:iqm:qpu:garnet,qpugarnet_d2Q6L22K256m815,,returned,1,107.2,256,
+2026-07-02T23:46:20+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,2,227.8,256,Counts data is not available.
+2026-07-02T23:48:32+00:00,20260702T234736_0518Z,f_cost_probe,simsv1,aws:aws:sim:sv1,simsv1_d2Q6L22K256m814,,submitted,1,,256,
+2026-07-02T23:51:50+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,3,557.7,256,Counts data is not available.
+2026-07-02T23:52:20+00:00,20260702T234736_0518Z,f_cost_probe,simsv1,aws:aws:sim:sv1,simsv1_d2Q6L22K256m814,,returned,1,227.6,256,
+2026-07-02T23:52:24+00:00,20260702T234736_0518Z,f_cost_probe,simsv1,aws:aws:sim:sv1,simsv1_d2Q6L22K256m815,,submitted,1,,256,
+2026-07-02T23:53:24+00:00,20260702T234736_0518Z,f_cost_probe,simsv1,aws:aws:sim:sv1,simsv1_d2Q6L22K256m815,,returned,1,59.7,256,
+2026-07-02T23:53:40+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,4,668.1,256,Counts data is not available.
+2026-07-02T23:59:20+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,5,1008.3,256,Counts data is not available.
+2026-07-03T00:04:38+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m814,,failed,6,1325.7,256,Counts data is not available.
+2026-07-03T00:04:39+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,submitted,1,,256,
+2026-07-03T00:06:16+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,1,96.5,256,Counts data is not available.
+2026-07-03T00:17:40+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,2,781.2,256,Counts data is not available.
+2026-07-03T00:24:02+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,3,1163.2,256,Counts data is not available.
+2026-07-03T00:30:04+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,4,1524.3,256,Counts data is not available.
+2026-07-03T00:36:11+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,5,1891.3,256,Counts data is not available.
+2026-07-03T00:43:00+00:00,20260702T234110_5c3cZ,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q6L22K256m815,,failed,6,2300.4,256,Counts data is not available.
+2026-07-04T10:45:50+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,submitted,1,,256,
+2026-07-04T10:48:59+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,1,188.2,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T10:56:26+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,2,635.5,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T10:59:33+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,3,822.2,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:07:40+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,4,1310.0,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:15:30+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,5,1779.5,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:23:43+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m814,,failed,6,2272.8,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:23:49+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,submitted,1,,256,
+2026-07-04T11:31:48+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,1,478.6,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:39:32+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,2,942.7,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:47:40+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,3,1430.8,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T11:55:43+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,4,1913.4,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T12:03:42+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,5,2392.1,256,job FAILED on backend -> no counts (resubmit)
+2026-07-04T12:11:39+00:00,20260704T104356_3c42Z,f_cost_probe,rigetti,aws:rigetti:qpu:cepheus-1-108q,rigetti_d2Q10L22K256m815,,failed,6,2869.1,256,job FAILED on backend -> no counts (resubmit)

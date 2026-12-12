@@ -1,0 +1,146 @@
+================================================================================
+WORKSHOP — IMPROVING THE S&P 500 VOLATILITY FORECAST (QRC vs HAR-RV)
+NeuroAgent QRC   |   objective: beat HAR-RV by >= 10% on QLIKE
+================================================================================
+
+--------------------------------------------------------------------------------
+WHERE WE STAND RIGHT NOW  (read this first — the direction matters)
+--------------------------------------------------------------------------------
+QLIKE is a LOWER-IS-BETTER score. Our latest test result:
+
+    persistence (naive)      QLIKE = 0.3750
+    QRC-ridge (ours)         QLIKE = 0.3456     <- beats persistence by 7.8%
+    HAR-RV (classical)       QLIKE = 0.3209     <- BEST so far
+
+So today HAR-RV WINS. Our QRC is 7.7% WORSE than HAR (0.3456 is higher than
+0.3209). We are behind the benchmark, not ahead of it.
+
+The goal of this workshop is to FLIP that: push QRC QLIKE BELOW HAR, down to
+about 0.289 or lower. That would make QRC ~10% better than HAR — matching/beating
+the published Li et al. result (they beat HAR by ~8%).
+
+    SUCCESS TARGET:   QRC QLIKE <= 0.289   (>=10% better than HAR's 0.3209)
+
+--------------------------------------------------------------------------------
+WHY WE ARE BEHIND  (the one-sentence diagnosis)
+--------------------------------------------------------------------------------
+The recipe to beat HAR already exists — Li et al. did it. We are simply running a
+stripped-down version of their model. We are smaller and simpler on almost every
+setting they tuned:
+
+    SETTING            LI ET AL. (beats HAR)        US (behind HAR)
+    qubits             10                           6
+    input              3 lags (t-1, t-2, t-3)       1 value, repeated
+    reservoirs         ensemble of 2                1
+    features           SELECT the best subset       use all 300
+    hyperparameters    tuned by cross-validation    fixed by hand
+
+Each gap below is a lever we can close. They are ordered HIGHEST IMPACT FIRST.
+
+================================================================================
+IMPROVEMENTS, RANKED HIGHEST -> LOWEST IMPACT
+================================================================================
+
+#1  FEED 3 LAGS INTO THE RESERVOIR  (instead of 1 value)        [BIGGEST WIN]
+    What:   Give the reservoir last month, 2 months ago, and 3 months ago as
+            three separate inputs each step — not just one value.
+    Why:    This is exactly why HAR wins: it looks at multiple time lags. Right
+            now we hand the reservoir far less information than HAR uses. Give it
+            the same lags and it can match HAR and then add quantum nonlinearity
+            on top. Li et al. use precisely this (3 lags).
+    Effort: Medium (change the encoder + use 3 input qubits).
+    Expect: Large. This is the most likely single change to flip the sign.
+
+#2  USE MORE QUBITS: 6 -> 10  (match Li et al.)
+    What:   Grow the reservoir from 6 to 10 qubits.
+    Why:    More qubits = a bigger, richer quantum "memory" and more real
+            features (not padding). Li et al. used 10. Still fast to simulate.
+    Effort: Low (a config change; simulation stays quick at 10 qubits).
+    Expect: Large, and it compounds with #1.
+    CEILING: our density-matrix engine is feasible only up to ~12 qubits (16 needs
+            ~549 GB RAM -- impossible). Reaching 16-20 qubits requires a separate
+            quantum-trajectory engine (Phase 3), which also becomes our shot-noise/
+            hardware-faithful simulator. Do NOT plan 16Q on the current engine.
+
+#3  MEASURE QUANTUM CORRELATIONS  <Zi Zj>  (the "most quantum" lever)
+    What:   Read out two-qubit correlations directly from the quantum state,
+            instead of just multiplying single-qubit readings together.
+    Why:    The reservoir's whole advantage is the entanglement it builds.
+            <Zi Zj> captures that; the multiplied version <Zi>*<Zj> throws it
+            away. These are richer, genuinely quantum features.
+    Effort: Medium (add one measurement routine to the engine).
+    Expect: Medium-to-large; this is where a quantum edge over HAR should appear.
+
+#4  SELECT THE BEST FEATURES  (instead of using all of them)
+    What:   Automatically pick the most useful features (forward selection) and
+            drop the rest, rather than feeding all 300 into the readout.
+    Why:    With only ~569 training months, 300 features already risks
+            overfitting. Selecting ~20-40 strong ones improves out-of-sample
+            accuracy AND makes the model explainable. Li et al. do exactly this
+            (plus Shapley importance).
+    Effort: Medium (add selection to the readout step).
+    Expect: Medium. Often a clean, reliable gain; also reduces noise.
+
+#5  ENSEMBLE: RUN 2 RESERVOIRS AND COMBINE THEM  (their "QR2")
+    What:   Run two reservoirs with different settings and join their features.
+    Why:    Two different "views" of the data beat one. Li et al. show their
+            2-reservoir model (QR2) beats the single one (QR1).
+    Effort: Low-Medium (run twice with different seeds/params, concatenate).
+    Expect: Medium; a steady incremental boost on top of the above.
+
+#6  TRAIN THE READOUT ON QLIKE DIRECTLY  (align training with scoring)
+    What:   Optimize the readout for QLIKE — the metric we are judged on —
+            instead of plain squared error.
+    Why:    We currently train on one loss (squared error) but are scored on
+            another (QLIKE). A 2026 study (Schweikert) shows big gains from
+            aligning them. Fairness note: this also makes HAR stronger
+            ("qlikeHAR"), so if we do it for QRC we should offer it to HAR too.
+    Effort: Medium (swap the closed-form solver for a QLIKE optimizer).
+    Expect: Medium on the headline metric specifically.
+
+#7  TUNE THE RESERVOIR PHYSICS  (J, h, tau, washout, memory size)
+    What:   Search for the best coupling strength, field, evolution time, etc.,
+            using time-series cross-validation — instead of our hand-fixed values.
+    Why:    We fixed these to satisfy the echo-state property, not to maximize
+            forecast accuracy. There is a known memory-vs-nonlinearity trade-off;
+            the best forecasting point may differ from our defaults.
+    Effort: Medium-High (a parameter sweep with proper validation).
+    Expect: Small-to-medium; fine-tuning after the big levers are in.
+
+================================================================================
+WHAT NOT TO DO  (the tempting trap)
+================================================================================
+DO NOT just inflate features 300 -> 600 -> 900.
+  - We have ~569 training months. 600-900 features means MORE knobs than data,
+    which usually makes out-of-sample results WORSE, not better.
+  - The extra features are mostly redundant (products of already-correlated
+    readings). They add noise, not information.
+  - Li et al. went the OPPOSITE way: they SELECT fewer, better features (#4).
+  - Bottom line: more information (lags, qubits, correlators) beats more columns.
+
+================================================================================
+RECOMMENDED PLAN  (do them in this order)
+================================================================================
+STEP 1 is now a FORMAL SCALING STUDY (research-grade), specified in full in
+       scaling_study_design.txt. Rather than one ad-hoc run, we vary levers #1 and
+       #2 on a clean factorial grid and characterise each reservoir intrinsically:
+         1A  LAG SWEEP   : lags L in {1..5}, memory fixed (isolates input info)
+         1B  SIZE SWEEP  : memory M in {4,6,8}, lags fixed (isolates size)
+         1C  QUANTUM READOUT: best cell + correlators <Zi Zj>  (lever #3)
+       Why a grid not a diagonal (3+10 vs 4+12 vs 5+16): coupling lags and qubits
+       confounds the two effects, and 16Q is infeasible (see #2 CEILING). Varying
+       one factor at a time keeps every result attributable.
+       CAPACITY PROBE: each cell also gets an information-processing-capacity
+       measurement (linear memory capacity + degree-2 nonlinear capacity), so the
+       report explains WHY a config wins via the memory-nonlinearity trade-off,
+       not just THAT it wins. This is what makes it read like research.
+
+STEP 2 (quantum edge):  Fold #4 (feature selection) into the readout across cells.
+STEP 3 (polish):        Add #5 (ensemble), then #6 (QLIKE readout), then #7 (tune).
+
+SCORE:                  After each cell/step, re-run training/02_har_baseline.py and
+                        read the HEADLINE line in 02_har_baseline_xai.txt.
+                        Stop when QRC QLIKE <= 0.289 (>=10% better than HAR).
+
+Every run keeps auto-writing its *_xai.txt explanation, so the team can see at
+each step exactly what changed and whether we crossed the HAR line.

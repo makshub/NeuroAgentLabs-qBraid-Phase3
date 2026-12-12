@@ -1,0 +1,54 @@
+============================================================================================
+EXPLAINABLE-AI REPORT  --  ESN baseline -- Li et al. (2026) classical reservoir replication
+script : esn_baseline.py
+run at : 2026-06-29 01:23 UTC
+============================================================================================
+
+Auto-generated when the script finishes. Every result is reported like a
+blood-test panel: your value, the reference range it should fall in, a
+PASS/GOOD/COLLAPSED-style flag, and a plain-language meaning -- so the
+numbers are interpretable without reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: Faithful Li et al. (2026) RC replication: QLIKE mean=0.3080 +/- 0.0023, median=0.3081, +4.0% vs HAR (lit. RC: +2.8%). This is the classical-reservoir benchmark the QRC must beat (along with HAR). corr=0.75, MZ slope 1.82 (biased (mis-scaled)).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Faithful replication of the published classical reservoir (RC) benchmark on the same S&P realized-volatility task, so quantum advantage = QRC beating this RC and HAR.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+scaling_lib.load_task(); lags=3; seeds 42-49
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+Li et al. RC design (N=50, leak=0.6, sr=0.9, is=0.1), FIXED not tuned; robust ridge readout (scaling_lib.fit_score_readout); 8 seeds; ladder from config/baselines.py. Refs: Li et al. 2026 PRR 8 023028; Bucci 2020 JFE 18(3).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+esn_baseline_xai.txt
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+ESN baseline v1.2.1 (Li et al. 2026 RC: N=50, leak=0.6, sr=0.9, is=0.1, lags=3)
+  our QLIKE = 0.3080   (lower is better)
+  ---------------------------------------------------------------
+  baseline                  QLIKE        we are   verdict
+  train-mean               0.9034       +65.9%   BETTER
+  persistence              0.3750       +17.9%   BETTER
+  HAR-RV                   0.3209        +4.0%   BETTER
+  Li et al. target         0.2198       -40.1%   WORSE
+  median 0.3081 (IQR 0.3072-0.3089)  corr 0.750  MZ 1.822 (biased (mis-scaled))
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+Faithful Li et al. (2026) RC replication: QLIKE mean=0.3080 +/- 0.0023, median=0.3081, +4.0% vs HAR (lit. RC: +2.8%). This is the classical-reservoir benchmark the QRC must beat (along with HAR). corr=0.75, MZ slope 1.82 (biased (mis-scaled)).

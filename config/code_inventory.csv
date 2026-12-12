@@ -1,0 +1,39 @@
+filename,version,datetime,comments
+NeuroAgent_QRC_Finance_v1_14.docx,1.14,2026-06-28T08:45:27+00:00,research paper; current draft (weekly 8-seed + monthly QRC results)
+NeuroAgent_QRC_Finance_v1_15.docx,1.15,2026-06-28T09:43:34+00:00,"added Sec.6 local exact-engine qudit encoding study (interim, single-seed); 6 cells d2/3/4 x Q3/4/6/8"
+cloud_qrc.py,1.1.25,2026-06-28T02:17:57+00:00,"daily_qlike: faithful flag, async sliding-window (Lever B), shot sharding (Lever C), probe_n timing"
+config_baseline_db.py,1.2.18,2026-07-13T20:33:43+00:00,"single source of truth: results_registry, scaling_ladder, logs_summary + job ledger, code_inventory, device costs, REFIT_WINDOW / SCALING_LADDER / wall"
+d_ladder_run.py,1.1.4,2026-06-29T02:04:04+00:00,Track D local parallel exact ladder; +_xai.txt +per-run JSONL ledger
+f_api_probe.py,1.1.1,2026-07-03T13:12:23+00:00,API-submission diagnostic: can a cloud sim run our real Q20/25?
+f_block_probe.py,1.1.2,2026-07-06T00:40:32+00:00,Single-block cloud failure autopsy (full job metadata + reason)
+f_bootstrap.py,1.1.1,2026-06-29T00:07:23+00:00,Track F bootstrap CI over test months for the reset-free headline
+f_cloud_refit_check.py,1.1.5,2026-07-03T04:14:31+00:00,Full-cloud-refit verification gate (STAGE A decoder equivalence)
+f_cloud_sweep.py,1.1.2,2026-06-29T12:46:41+00:00,Track C multi-backend cloud noise/fidelity sweep
+f_connection_check.py,1.1.1,2026-07-05T04:28:26+00:00,Small pre-flight check: org/credits + one tiny real cloud job
+f_cost_probe.py,1.1.3,2026-07-02T12:38:47+00:00,Track C cost-gated real-device rel-err probe (rule-out)
+f_hybrid_prepare.py,1.1.1,2026-07-03T12:52:44+00:00,Hybrid-job prepare: input npz + package assembly + no-drift checks
+f_hybrid_submit.py,1.1.1,2026-07-03T12:53:41+00:00,Hybrid-job submit/fetch/score (Q20/25 via Braket Hybrid Jobs)
+f_ionqsim_check.py,1.1.1,2026-06-28T12:10:51+00:00,Track F fidelity wrapper (IonQ sim); reuses f_cloud_check engine
+f_modular_ladder.py,1.1.9,2026-07-15T01:02:08+00:00,"Modular QRC ladder: N independent blocks, concatenated features. v1.1.9: seed now forces fresh submission (was silently reusing seed-42 partials); added cost projection + --confirm gate before real spend."
+f_noise_mitigation.py,1.1.1,2026-06-29T11:12:22+00:00,"Track C noise + error-mitigation study (depth x noise, M3 + ZNE)"
+f_qbraidqir_check.py,1.1.1,2026-06-28T12:27:42+00:00,"Track F fidelity wrapper (qBraid qir-sv, 2000-shot cap); reuses f_cloud_check engine"
+f_qir_ladder.py,1.1.5,2026-07-02T06:31:24+00:00,Track C Exp2 qubit ladder + full-cloud refit (--full-cloud/--calibrate)
+f_qlike_vs_shots.py,1.1.3,2026-06-30T14:57:55+00:00,Track C Exp1 minimum-shots curve (cloud QLIKE vs exact)
+f_reservoir.py,1.1.2,2026-06-28T10:52:40+00:00,Track F reset-free reservoir; F1 sweep + --select-inj validation selection (no test leakage)
+f_split_probe.py,1.1.2,2026-07-04T08:03:03+00:00,Simple 2-block cloud split probe (seed for split-reservoir Option B)
+g_rydberg_run.py,1.1.1,2026-06-29T07:56:38+00:00,Track G analog Rydberg reservoir pipeline (emulator)
+hw_feature_agreement.py,1.1.1,2026-07-21T12:31:28+00:00,
+ionq_ladder_probe.py,1.1.1,2026-06-28T02:17:57+00:00,timing probe on a free sim; projects full-run wall per Q
+ladder_run.py,1.1.1,2026-06-28T02:17:57+00:00,one-rung cloud runner; --probe (time+project) or full QLIKE; writes registry/probe csv
+local_rigetti_discovery_frontier.py,1.1.1,2026-06-28T02:17:57+00:00,local transpile-only coupling x L x Q viability frontier
+qbraid_qubit_ladder.py,1.1.4,2026-06-28T02:17:57+00:00,qir-sv qubit ladder; Lever B+C wired; comma --q; resume+checkpoints
+qrc_circuit.py,1.1.2,2026-06-28T02:17:57+00:00,build_perforecast_circuit; sparse coupling (all/ring/nn/chain) wired
+reconstruct_q30_modular.py,1.0.2,2026-07-15T00:46:25+00:00,Reconstructs modular-ladder QLIKE from saved per-month checkpoints (recovery tool)
+rigetti_discovery_d0_probe.py,1.1.2,2026-06-28T02:17:57+00:00,Rigetti D0+D1 capability/depth/cost probe (free)
+rigetti_discovery_qcs_probe.py,1.1.2,2026-06-28T02:17:57+00:00,"QCS/Quil path probe: reset compiles, pricing 12000cr/min, ISA"
+rigetti_placement.py,1.1.2,2026-07-22T04:31:23+00:00,
+rigetti_qcs_forecast_pilot.py,3.0.1,2026-07-22T04:30:13+00:00,
+rydberg_reservoir.py,1.1.1,2026-06-29T07:56:39+00:00,Track G analog Rydberg engine (Kornjaca 2024 global-detuning encoding)
+track_c_common.py,1.1.23,2026-07-15T01:02:06+00:00,"Track C shared cloud engine (prep, exact+cloud features, score); local execution now bypasses QASM round-trip (Appendix G fix)"
+verify_wall.py,1.1.1,2026-06-29T02:18:46+00:00,audit gate: paper wall (DEFAULT_WALL) vs verified results_registry
+weekly_qrc_daily_v4.py,1.1.3,2026-06-28T02:17:57+00:00,weekly daily-stream QRC; --coupling + --trotter; 8-seed CI

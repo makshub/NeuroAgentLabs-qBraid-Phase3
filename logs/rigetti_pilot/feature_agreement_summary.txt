@@ -1,0 +1,8 @@
+HW-vs-EXACT FEATURE AGREEMENT run 20260722T043911_c310Z
+WHAT: for 532 paid-for hardware module-jobs (stages [0, 1, 2]), the identical circuits were recomputed exactly on local Aer and compared feature-by-feature.
+NUMBERS: mean Pearson agreement hw-vs-exact = 0.201; shot-noise-only bound at the same 100 shots = 0.946 (the gap +0.746 is DEVICE noise, separated from finite shots). Mean signal survival s = 0.109 -> effective depolarisation ~89.1%. Survival by type: single-qudit 0.097 vs pairwise 0.119 (pairwise traverses more CZ gates).
+stage 0 N=8: agreement hw=0.107 vs shot-only=0.944 (device gap +0.836) | survival s=0.056 (diag 0.017, pair 0.088) -> effective depolarisation ~94.4%
+stage 1 N=16: agreement hw=0.221 vs shot-only=0.940 (device gap +0.719) | survival s=0.118 (diag 0.133, pair 0.114) -> effective depolarisation ~88.2%
+stage 2 N=16: agreement hw=0.197 vs shot-only=0.946 (device gap +0.749) | survival s=0.103 (diag 0.096, pair 0.109) -> effective depolarisation ~89.7%
+stage 2 N=32: agreement hw=0.205 vs shot-only=0.947 (device gap +0.742) | survival s=0.115 (diag 0.098, pair 0.128) -> effective depolarisation ~88.5%
+INTERPRET: s>0 means real reservoir signal survives on hardware; the ridge readout is refit on hardware features (in-situ retraining, Ahmed et al.), which absorbs a uniform shrinkage s. If stage-2 QLIKE holds up despite s<1, that is the Antoncich et al. hardware-regularisation effect, measured in a financial task. Zero credits spent.

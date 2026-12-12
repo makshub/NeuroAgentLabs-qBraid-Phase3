@@ -1,0 +1,75 @@
+{
+  "blocks": 2,
+  "N_list": [
+    6,
+    7,
+    8
+  ],
+  "n_train": 2000,
+  "n_test": 1000,
+  "g": 2.0,
+  "tau": 0.2,
+  "majority_baseline": 0.113,
+  "rows": [
+    {
+      "N": 6,
+      "B": 2,
+      "M": 4,
+      "input_ratio": 0.3333333333333333,
+      "n_features": 588,
+      "acc_classical": 0.728,
+      "acc_quantum": 0.816,
+      "lift": 0.08799999999999997,
+      "lift_pct": 12.087912087912084,
+      "lift_ci95": [
+        0.06600000000000006,
+        0.11099999999999999
+      ],
+      "mcnemar_p": 3.664532162036496e-14,
+      "n01_qu_right": 110,
+      "n10_cl_right": 22,
+      "significant": true,
+      "seconds": 95.6
+    },
+    {
+      "N": 7,
+      "B": 2,
+      "M": 5,
+      "input_ratio": 0.2857142857142857,
+      "n_features": 784,
+      "acc_classical": 0.736,
+      "acc_quantum": 0.812,
+      "lift": 0.07600000000000007,
+      "lift_pct": 10.326086956521749,
+      "lift_ci95": [
+        0.05800000000000005,
+        0.09499999999999997
+      ],
+      "mcnemar_p": 1.9383122588976014e-14,
+      "n01_qu_right": 86,
+      "n10_cl_right": 10,
+      "significant": true,
+      "seconds": 271.6
+    },
+    {
+      "N": 8,
+      "B": 2,
+      "M": 6,
+      "input_ratio": 0.25,
+      "n_features": 1008,
+      "acc_classical": 0.737,
+      "acc_quantum": 0.819,
+      "lift": 0.08199999999999996,
+      "lift_pct": 11.126187245590225,
+      "lift_ci95": [
+        0.06299999999999994,
+        0.10100000000000009
+      ],
+      "mcnemar_p": 1.1358129262584858e-14,
+      "n01_qu_right": 96,
+      "n10_cl_right": 14,
+      "significant": true,
+      "seconds": 1966.9
+    }
+  ]
+}

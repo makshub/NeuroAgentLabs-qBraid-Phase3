@@ -1,0 +1,20 @@
+WEEKLY BASELINE WALL (v4 track)  --  2026-06-25 08:27 UTC
+data=data/processed/sp500_clean_v4.npz  target=rv_var  split=0.735  train=2570 test=927 weeks
+variance-QLIKE (lower=better); weekly QLIKE has its OWN scale -- NOT comparable to monthly 0.176 / Li 0.2198.
+
+  HAR_weekly     QLIKE 0.4540  (vs persistence -66.9%)
+  train_mean     QLIKE 1.1450  (vs persistence -16.4%)
+  persistence    QLIKE 1.3699
+
+METHODOLOGY + CITATIONS:
+  [HAR_weekly] Heterogeneous AutoRegressive model of realized volatility (Corsi 2009): RV regressed on a cascade of trailing-average RV at short/medium/long horizons. Corsi's original uses a DAILY base with daily/weekly/monthly (1/5/22-day) averages; we shift the same cascade up one frequency to a WEEKLY base with week/month/quarter (1/4/13-week) trailing averages. Fit by OLS on the training weeks; forecast variance floored positive. THE standard RV-forecasting benchmark and the benchmark in Li et al. (2026).
+      CITE: Corsi, F. (2009), A Simple Approximate Long-Memory Model of Realized Volatility, Journal of Financial Econometrics 7(2), 174-196
+  [train_mean] Unconditional training-set mean variance, predicted every week (a constant). The trivial floor.
+      CITE: no specific reference (naive constant forecast)
+  [persistence] Random-walk forecast h_t = RV_{t-1} (last week's realized variance). The minimum bar any real forecaster must beat.
+      CITE: naive random-walk benchmark (cf. Andersen, Bollerslev, Diebold & Labys 2003)
+  [loss] variance-QLIKE.  CITE: Patton, A. J. (2011), Volatility forecast comparison using imperfect volatility proxies, Journal of Econometrics 160(1), 246-256  [QLIKE is robust to RV being a noisy proxy for the latent variance]
+
+[ESN added 2026-06-25 08:27 UTC]  ESN_weekly QLIKE 0.4553 +/- 0.0042 (95% CI, n=8)  vs persistence -66.8%
+  METHOD: leaky ESN N=50, leak 0.6, spectral radius 0.9, input scaling 0.1; log-variance target, val-QLIKE ridge; variance-QLIKE eval.
+  CITE: Jaeger (2001) GMD Report 148 [echo state network]; Li et al. (2026) PRR 8 023028 [RC/QRC volatility baseline hyperparameters]

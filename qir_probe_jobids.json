@@ -1,0 +1,12 @@
+{
+  "device": "qbraid:qbraid:sim:qir-sv",
+  "N": 6,
+  "shots": 100,
+  "ids": [
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a2a9f54da38fbf83a724d6e",
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a2a9f57ca07ef838111afac",
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a2a9f59ca07ef838111afb5",
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a2a9f5d710d105bb7e04b59",
+    "qbraid:qbraid:sim:qir-sv-a4b6-qjob-6a2a9f60da38fbf83a724d84"
+  ]
+}

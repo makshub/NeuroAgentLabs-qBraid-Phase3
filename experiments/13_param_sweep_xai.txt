@@ -1,0 +1,80 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Parameter sweep (mnist): g
+script : 13_param_sweep.py
+run at : 2026-06-11 04:24 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+0. COMPETITION SUMMARY (read this first)
+------------------------------------------------------------------------------
+  BOTTOM LINE: mnist sweep of g: ESP map: 1/3 valid (<0.1); lowest ESP 0.074 at g=1.5 (N=7, input ratio 0.29). ESP worsens as g rises (slope +0.080).
+
+  PRACTICAL USE (why this matters in the real world):
+    Maps how performance depends on a reservoir control knob, with ESP overlaid so the FEASIBLE optimum is visible -- the design/tuning evidence behind the chosen operating point.
+
+  QUANTUM ADVANTAGE (is the quantum part doing real work here?):
+    CLAIM    : The operating point is chosen on physics+validation, not the test set.
+    EVIDENCE : mnist sweep of g: ESP map: 1/3 valid (<0.1); lowest ESP 0.074 at g=1.5 (N=7, input ratio 0.29). ESP worsens as g rises (slope +0.080).
+    VERDICT  : ESP map: 1/3 valid (<0.1); lowest ESP 0.074 at g=1.5 (N=7, input ratio 0.29). ESP worsens as g rises (slope +0.080).
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Sweep g for the mnist task; plot the test metric with ESP overlaid; select the operating point by validation among ESP-valid points.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  task                  : mnist
+  mode                  : 1d
+  swept                 : g
+  fixed base            : {'g': 1.5, 'tau': 0.25, 'L_rv': 3, 'L_ex': 1, 'M': 5, 'B': 2}
+  channels              : (none)
+  metric                : ESP max-diff (higher better)
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - At each parameter value: build the reservoir, measure ESP (zero vs max-mixed drive), evaluate the task metric on a validation split and on the frozen test.
+  - Select the operating point by VALIDATION among ESP-valid points (never by test).
+  - 1-D: metric-vs-param with ESP on a second axis and ESP-invalid region shaded. 2-D: heatmap with ESP-invalid cells masked.
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\processed\sweep_mnist_g.json: per-point metrics + ESP
+  C:\Users\milan\code\neuroagent_qrc\data\processed\figures\fig15_sweep_mnist_g.png: the sweep figure
+  13_param_sweep_xai.txt: this file
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+       g      test       val     ESP  valid   N    sec
+  ------------------------------------------------
+     1.5      +nan      +nan   0.074    yes   7    1.1
+     2.0      +nan      +nan   0.119     NO   7    1.2
+     2.5      +nan      +nan   0.153     NO   7    1.2
+
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - mnist sweep of g: ESP map: 1/3 valid (<0.1); lowest ESP 0.074 at g=1.5 (N=7, input ratio 0.29). ESP worsens as g rises (slope +0.080).
+  - ESP overlay is essential: a parameter value with a great test metric but invalid ESP is not a usable operating point (no reproducible fading memory).
+  - Selecting by validation avoids tuning the hyperparameter to the test set (no p-hacking).
+  - g is task-specific: volatility favors ~1.5, MNIST at high N favors ~2.0 -- expect different optima per task.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - ESP max-diff = max state divergence between zero and max-mixed initialisation after washout (<0.05 clean, <0.1 ok); metric_val selects, metric_test reports.
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Density-matrix cost grows with N; MNIST sweeps use modest image counts. Single subsample/split. 2-D grids are O(n*m) runs -- use --append to build up.

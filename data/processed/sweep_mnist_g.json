@@ -1,0 +1,52 @@
+{
+  "task": "mnist",
+  "mode": "1d",
+  "param": "g",
+  "param2": null,
+  "base": {
+    "g": 1.5,
+    "tau": 0.25,
+    "L_rv": 3,
+    "L_ex": 1,
+    "M": 5,
+    "B": 2
+  },
+  "channels": [],
+  "exog_npz": "",
+  "lower_better": false,
+  "rows": [
+    {
+      "metric_test": NaN,
+      "metric_val": NaN,
+      "har": NaN,
+      "esp": 0.07373359938264085,
+      "esp_valid": true,
+      "N": 7,
+      "L": 2,
+      "g": 1.5,
+      "seconds": 1.1
+    },
+    {
+      "metric_test": NaN,
+      "metric_val": NaN,
+      "har": NaN,
+      "esp": 0.11859233410528447,
+      "esp_valid": false,
+      "N": 7,
+      "L": 2,
+      "g": 2.0,
+      "seconds": 1.2
+    },
+    {
+      "metric_test": NaN,
+      "metric_val": NaN,
+      "har": NaN,
+      "esp": 0.15332665901607023,
+      "esp_valid": false,
+      "N": 7,
+      "L": 2,
+      "g": 2.5,
+      "seconds": 1.2
+    }
+  ]
+}

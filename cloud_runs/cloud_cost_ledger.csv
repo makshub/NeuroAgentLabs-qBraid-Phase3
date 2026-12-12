@@ -1,0 +1,4 @@
+date,device_id,num_qubits,n_forecasts,shots,n_tasks,perShot,perTask,proj_minimal_usd,actual_minimal_usd,measured_usd_per_shot,full_inspect_usd,full_campaign_usd,feature_agreement,wall_s,status,notes
+2026-06-24,aws:rigetti:qpu:cepheus-1-108q,107,3,150,1,0.0425,30.0,49.12,,,3552.0,45288.0,,,projected_only,no submission; re-run with --confirm-spend to actually spend
+2026-06-24,aws:rigetti:qpu:cepheus-1-108q,107,3,150,1,0.0425,30.0,49.12,,,3552.0,45288.0,,139.0,ran_minimal,minimal evidence run complete; feature-agreement + wall-time in console/cloud_qrc checkpoint. Provide the invoiced cost via record-cost.
+2026-06-24,aws:rigetti:qpu:cepheus-1-108q,107,3,150,1,0.0425,30.0,49.12,109.13,0.042511,3552.0,45293.0,0.711,139.0,cost_recorded,"MEASURED $109.13 for 450 shots (3 task(s) x $30 = $90.00 fixed; marginal $0.04251/shot). Full inspect ~$3552, full 8-seed campaign ~$362348 -- NOT run (cost). "

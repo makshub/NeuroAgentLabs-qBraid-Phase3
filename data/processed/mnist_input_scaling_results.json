@@ -1,0 +1,96 @@
+{
+  "M": 4,
+  "B_list": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_train": 2000,
+  "n_test": 1000,
+  "g": 2.0,
+  "tau": 0.2,
+  "majority_baseline": 0.113,
+  "rows": [
+    {
+      "B": 1,
+      "M": 4,
+      "N": 5,
+      "input_ratio": 0.2,
+      "n_features": 420,
+      "acc_classical": 0.688,
+      "acc_quantum": 0.713,
+      "lift": 0.025000000000000022,
+      "lift_pct": 3.6337209302325615,
+      "lift_ci95": [
+        0.009000000000000008,
+        0.041999999999999926
+      ],
+      "mcnemar_p": 0.0043956787911030555,
+      "n01_qu_right": 48,
+      "n10_cl_right": 23,
+      "significant": true,
+      "seconds": 62.9
+    },
+    {
+      "B": 2,
+      "M": 4,
+      "N": 6,
+      "input_ratio": 0.3333333333333333,
+      "n_features": 588,
+      "acc_classical": 0.728,
+      "acc_quantum": 0.816,
+      "lift": 0.08799999999999997,
+      "lift_pct": 12.087912087912084,
+      "lift_ci95": [
+        0.06600000000000006,
+        0.11099999999999999
+      ],
+      "mcnemar_p": 3.664532162036496e-14,
+      "n01_qu_right": 110,
+      "n10_cl_right": 22,
+      "significant": true,
+      "seconds": 98.3
+    },
+    {
+      "B": 3,
+      "M": 4,
+      "N": 7,
+      "input_ratio": 0.42857142857142855,
+      "n_features": 784,
+      "acc_classical": 0.753,
+      "acc_quantum": 0.822,
+      "lift": 0.06899999999999995,
+      "lift_pct": 9.16334661354581,
+      "lift_ci95": [
+        0.04999999999999993,
+        0.08899999999999997
+      ],
+      "mcnemar_p": 3.220466103134793e-11,
+      "n01_qu_right": 87,
+      "n10_cl_right": 18,
+      "significant": true,
+      "seconds": 290.2
+    },
+    {
+      "B": 4,
+      "M": 4,
+      "N": 8,
+      "input_ratio": 0.5,
+      "n_features": 1008,
+      "acc_classical": 0.735,
+      "acc_quantum": 0.794,
+      "lift": 0.05900000000000005,
+      "lift_pct": 8.02721088435375,
+      "lift_ci95": [
+        0.039000000000000035,
+        0.07900000000000007
+      ],
+      "mcnemar_p": 2.0577850513667142e-08,
+      "n01_qu_right": 83,
+      "n10_cl_right": 24,
+      "significant": true,
+      "seconds": 1949.3
+    }
+  ]
+}

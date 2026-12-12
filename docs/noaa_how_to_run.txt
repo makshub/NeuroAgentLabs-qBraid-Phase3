@@ -1,0 +1,55 @@
+================================================================================
+HOW TO RUN — TRACK A (WEATHER): NOAA GSOD Daily Temperature Forecast
+NeuroAgent QRC pipeline
+================================================================================
+Run from repo root; conda activate qnn_env.
+
+WHAT THIS TRACK DOES
+  Forecasts daily temperature 7 days ahead for three stations (Singapore Changi,
+  London Heathrow, Chicago O'Hare), train 2000-2018 / test 2019-2023, using the
+  same Ising reservoir + ridge readout as the finance track. Targets are
+  deseasonalised (train climatology) so the model predicts the anomaly, not the
+  obvious seasonal cycle.
+
+--------------------------------------------------------------------------------
+PIPELINE (run in this order)
+--------------------------------------------------------------------------------
+1. FETCH (keyless GSOD bulk endpoint, no token)
+   python data\02_fetch_noaa.py
+   -> data\noaa_temp.npz
+
+2. PREPROCESS (same script handles sp500 + noaa)
+   python data\05_preprocess_ts.py
+   -> data\processed\noaa_processed.npz
+
+3. VALIDATE
+   python data\07_validate_data.py
+
+4. ENCODE
+   python encoding\01_angle_encode.py
+   -> data\processed\encoded_circuits.npz   (noaa_<station>_angles)
+
+5. RESERVOIR  (run once PER STATION)
+   python reservoir\01_ising_reservoir.py --dataset noaa --station singapore
+   python reservoir\01_ising_reservoir.py --dataset noaa --station london
+   python reservoir\01_ising_reservoir.py --dataset noaa --station chicago
+   -> data\processed\reservoir_features_noaa_<station>.npz
+   (optional multiscale: reservoir\05_multiscale.py --dataset noaa --station <st>)
+
+6. POLY EXPAND (per station)
+   python reservoir\06_poly_expand.py --in reservoir_features_noaa_singapore.npz
+   (repeat for london, chicago)
+
+7. READOUT (per station)  -- note the --dataset noaa flag
+   python training\01_ridge_readout.py --in reservoir_features_noaa_singapore_poly.npz --dataset noaa
+   -> readout_*.npz + .json + training\01_ridge_readout_xai.txt
+
+--------------------------------------------------------------------------------
+HOW TO READ THE RESULTS
+--------------------------------------------------------------------------------
+  R2 / RMSE / corr as in the finance guide (normalised, deseasonalised units).
+  QLIKE is NOT reported here (it is a volatility metric; temperature is not vol).
+  Baselines: train-mean and persistence (yesterday's anomaly). Beating persistence
+  on a 7-day horizon is the goal; persistence is hard to beat at 1 day, easier at 7.
+  Compare stations: Singapore (low variance, tropical) vs Chicago (high variance,
+  continental) probe the reservoir across different dynamics.

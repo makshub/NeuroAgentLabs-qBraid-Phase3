@@ -1,0 +1,23 @@
+device_id,name,type,num_qubits,status,queue_depth,provider,perTask,perShot,perMinute,free,target_program_type
+aws:aqt:qpu:ibex-q1,IBEX Q1,,12,DeviceStatus.UNAVAILABLE,0,aqt,30,2.35,0,,"ProgramSpec(str, qasm3)"
+aws:quera:qpu:aquila,Aquila,,256,DeviceStatus.ONLINE,0,quera,30,1,0,,
+aws:aws:sim:tn1,TN1,,50,DeviceStatus.ONLINE,0,aws,0,0,27.5,,"ProgramSpec(str, qasm3)"
+aws:aws:sim:dm1,DM1,,17,DeviceStatus.ONLINE,0,aws,0,0,7.5,,"ProgramSpec(str, qasm3)"
+azure:quantinuum:sim:h2-1e,H2-1 Emulator,,56,DeviceStatus.OFFLINE,0,quantinuum,0,0,0,,"ProgramSpec(str, qasm2)"
+azure:pasqal:qpu:fresnel,Fresnel,,100,DeviceStatus.OFFLINE,0,pasqal,0,0,500,,
+azure:pasqal:sim:emu-tn,Emulator,,100,DeviceStatus.OFFLINE,0,pasqal,0,0,25,,
+aws:iqm:qpu:emerald,Emerald,,54,DeviceStatus.UNAVAILABLE,1,iqm,30,0.16,0,,"ProgramSpec(str, qasm3)"
+azure:ionq:qpu:forte-1,Forte 1 (Azure),,36,DeviceStatus.OFFLINE,0,ionq,,,,,"ProgramSpec(str, qasm3)"
+aws:aws:sim:sv1,SV1,,34,DeviceStatus.ONLINE,0,aws,0,0,7.5,,"ProgramSpec(str, qasm3)"
+aws:ionq:qpu:forte-1,Forte 1 (AWS),,36,DeviceStatus.OFFLINE,0,ionq,30,8,0,,"ProgramSpec(str, qasm3)"
+ionq:ionq:sim:simulator,Simulator,,29,DeviceStatus.ONLINE,0,ionq,0,0,0,,"ProgramSpec(str, qasm3)"
+aws:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (AWS),,36,DeviceStatus.OFFLINE,1,ionq,30,8,0,,"ProgramSpec(str, qasm3)"
+qbraid:qbraid:sim:qir-sv,QIR Simulator,,30,DeviceStatus.ONLINE,0,qbraid,0,0,0,,"[<ProgramSpec('builtins.str', 'qasm3')>, <ProgramSpec('builtins.Module', 'pyqir')>]"
+aws:iqm:qpu:garnet,Garnet,,20,DeviceStatus.ONLINE,0,iqm,30,0.145,0,,"ProgramSpec(str, qasm3)"
+azure:quantinuum:sim:h2-1sc,H2-1 Syntax Checker,,56,DeviceStatus.OFFLINE,0,quantinuum,0,0,0,,"ProgramSpec(str, qasm2)"
+azure:rigetti:sim:qvm,QVM Simulator,,,DeviceStatus.OFFLINE,0,rigetti,0,0,0,,
+azure:rigetti:qpu:cepheus-1-36q,Cepheus-1-36Q,,36,DeviceStatus.OFFLINE,0,rigetti,0,0,12000,,
+azure:ionq:sim:simulator,Simulator (Azure),,29,DeviceStatus.OFFLINE,0,ionq,0,0,0,,"ProgramSpec(str, qasm3)"
+azure:ionq:qpu:forte-enterprise-1,Forte Enterprise 1 (Azure),,36,DeviceStatus.OFFLINE,0,ionq,,,,,"ProgramSpec(str, qasm3)"
+rigetti:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q,,107,DeviceStatus.ONLINE,0,rigetti,0,0,12000,,"[<ProgramSpec('builtins.str', 'qasm2')>, <ProgramSpec('builtins.str', 'qasm3')>]"
+aws:rigetti:qpu:cepheus-1-108q,Cepheus-1-108Q (AWS),,107,DeviceStatus.ONLINE,0,rigetti,30,0.0425,0,,"ProgramSpec(str, qasm3)"

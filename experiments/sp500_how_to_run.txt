@@ -1,0 +1,127 @@
+==============================================================================
+ sp500_how_to_run.txt   --   S&P 500 monthly realized-volatility track
+ NeuroAgent QRC (qBraid x MITRE x JonesTrading GIC 2026, Phase 3)
+ Last updated: 2026-06-22   (matches perforecast_calibrate.py v1.1.4)
+==============================================================================
+
+WHAT THIS TRACK DOES
+  Forecast the MONTHLY realized volatility of the S&P 500 (1950-2017, 815 months),
+  one step ahead, on a FIXED chronological split (609 train / 207 test). Loss = the
+  variance-QLIKE of Patton (2011) on realized VARIANCE (lower is better). Every model
+  is scored on the SAME split and the SAME loss so comparisons are apples-to-apples.
+
+  Run everything from the repo root with the qnn_env conda env active:
+      conda activate qnn_env
+
+------------------------------------------------------------------------------
+ THE BASELINE LADDER (locked -- this is the wall the QRC must beat)
+------------------------------------------------------------------------------
+  QLIKE (lower=better)         role
+    train-mean    0.9034       trivial floor
+    GARCH(1,1)    0.6323       classical floor (returns-based)
+    persistence   0.3750       naive
+    LSTM (fixed)  0.3694       trained net (fixed split)
+    HAR-RV        0.3209       BENCHMARK
+    ESN / Li-RC   0.3080       best classical baseline (-4.0% vs HAR)
+    QRC target  <=0.2198       our job (Li et al. QR2, ~31.5% better than HAR)
+
+  Read any QRC number against this ladder: to be a real result it must at minimum
+  beat persistence (0.3750), then HAR (0.3209), then the ESN (0.3080).
+  A QRC number that loses to persistence is NOT a result -- it is a signal to debug.
+
+------------------------------------------------------------------------------
+ STAGE 0 -- classical baselines (already LOCKED; re-run only to reproduce)
+------------------------------------------------------------------------------
+  Each baseline script carries its own one-line run command + changelog in its file
+  header; run them from the repo root. They write a companion *_xai.txt explaining the
+  numbers. The locked 8-seed (42-49) results are the ladder above.
+      experiments/esn_baseline.py     (v1.2.0)  Li et al. classical RC -> 0.3080
+      experiments/garch_baseline.py   (v1.1.2)  GARCH(1,1) via `arch`   -> 0.6323
+      experiments/lstm_baseline.py    (v1.2.0)  Li et al. LSTM spec     -> 0.3694 (fixed)
+      training/02_har_baseline.py               HAR-RV benchmark        -> 0.3209
+  (persistence + train-mean are computed inside the ladder/baselines config.)
+
+  PREREQUISITE for the QRC stages below: the encoding stage must have written
+      data/processed/encoded_circuits.npz
+  (the QRC scripts load the encoded RV angles + the fixed split from there). If the
+  QRC runner says "task data not found", run the encoding stage first.
+
+------------------------------------------------------------------------------
+ STAGE 1 -- QRC per-forecast 3-lag CALIBRATION  (experiments/perforecast_calibrate.py)
+------------------------------------------------------------------------------
+  This is discovery-first and will NOT auto-launch any multi-hour job. The default run
+  is calibration-only (timing + cost projections) and stays in the minutes range; every
+  expensive option prints its projected wall-time first and only runs when you ask.
+
+  Engines:  density = exact d=2 wall (deterministic) | qudit = d-general trajectory
+            (the d=2-vs-d=4 headline) | sv = B2 statevector. d=2 Q=12 and d=4 Q=6 share
+            Hilbert dimension D=4096, so a QLIKE gap between them is a pure shape effect.
+
+  1a) CALIBRATE + PROJECT (minutes; runs nothing long). Pick K from the projections:
+        python experiments/perforecast_calibrate.py --engine qudit --d 4 --cells 6 --kvals 100,300,600,1000
+      -> prints per-forecast time, cost-vs-K timing (linear in K), and the projected cost
+         of the convergence curve / sanity / full campaign. STOPS. (~10-12 min on the
+         reference machine, dominated by the K=1000 timing probe.)
+
+  1b) CHEAP CONVERGENCE CURVE (minutes; QLIKE-vs-K on a small fixed window -> pick K):
+        python experiments/perforecast_calibrate.py --engine qudit --d 4 --cells 6 --kvals 100,300,600 --converge --qlike-window 48
+      -> ~6 min on the reference machine (v1.1.4 computes ONLY the 48-month window, not all
+         816 forecasts). Read the SHAPE: choose the smallest K where win-QLIKE stops dropping
+         (delta < ~0.005). The absolute value is a window proxy, not the full-series number.
+      NOTE: if the curve is still dropping at your top K, add a higher K (one more cheap
+            point) rather than guessing.
+
+  1c) FULL-SERIES QLIKE SANITY (OPT-IN; longer -- prints its ETA first). Single (g,tau):
+        python experiments/perforecast_calibrate.py --engine qudit --d 4 --cells 6 --run-qlike --sanity-cell 6 --K 300
+      add --tune to also sweep the (g,tau) grid (several full passes -- see the printed ETA):
+        python experiments/perforecast_calibrate.py --engine qudit --d 4 --cells 6 --run-qlike --sanity-cell 6 --K 300 --tune
+      -> ~30 min per full pass at K=300 on the reference machine; the grid is ~4x that.
+         Only run when you have chosen K and want the test-split number.
+
+  1d) THE d=2-vs-d=4 HEADLINE (once K is chosen): run the sanity at both iso-D=4096 cells
+      and compare their TEST QLIKE (same K, same footing):
+        python experiments/perforecast_calibrate.py --engine qudit --d 2 --cells 12 --run-qlike --sanity-cell 12 --K <chosen>
+        python experiments/perforecast_calibrate.py --engine qudit --d 4 --cells 6  --run-qlike --sanity-cell 6  --K <chosen>
+
+  Other flags: --tau, --g (operating point) | --seeds (campaign seeds, default 8) |
+               --qlike-window (convergence window) | --selftest (mechanics, no data) |
+               --engine density --cells 6,8,10 (the exact d=2 wall + Q=12 projection).
+  Every run writes experiments/perforecast_calibrate_xai.txt (plain-language report).
+
+------------------------------------------------------------------------------
+ STAGE 2 -- PRODUCTION CAMPAIGN  (only AFTER the design + K are confirmed)
+------------------------------------------------------------------------------
+  The full 8-seed (42-49) campaign at the chosen cell/K is a LONG job (multi-hour; the
+  runner prints the projected wall-time). Per standing policy it is launched MANUALLY,
+  announced, and only when we agree the design is production-ready -- never mid-design.
+
+------------------------------------------------------------------------------
+ HOW TO READ THE NUMBERS
+------------------------------------------------------------------------------
+  QLIKE  : lower is better; penalises UNDER-prediction of variance harder (the risk-correct
+           asymmetry). Compare to the ladder above.
+  corr   : Pearson corr of forecast vs realised (signal strength; ESN ~0.750).
+  MZ slope (b): >1 means systematic UNDER-prediction of volatility spikes (a known issue on
+           this series; it inflates QLIKE even when corr is good).
+  val vs test gap: if validation QLIKE is much better than test QLIKE, the (g,tau) chosen on
+           the calmer early window is NOT generalising to the crisis-laden test period --
+           treat the test number as the real one.
+
+------------------------------------------------------------------------------
+ LATEST QRC FINDINGS (2026-06-22, reference machine; preliminary -- NOT in the paper yet)
+------------------------------------------------------------------------------
+  Engine qudit d=4, Q=6 (D=4096), per-forecast 3-lag:
+    - Timing: per-forecast ~ linear in K (K=100 ~0.8-1.5s, K=300 ~2.3-2.8s, K=600 ~4.7s,
+      K=1000 ~7-12s depending on machine load). Full 816-pass ~30-40 min at K=300.
+    - Convergence (48-month window proxy, g=1.5 tau=0.35): win-QLIKE 0.40 (K=100) ->
+      0.36 (K=300) -> 0.32 (K=600); STILL dropping at K=600 -> K not converged at this point.
+    - Full-series sanity, (g,tau) chosen by validation over {1.5,2.0}x{0.30,0.40}, K=300:
+      val QLIKE ~0.21 but TEST QLIKE 0.3827 (corr 0.726, r2 0.509). 0.3827 LOSES to HAR
+      (0.3209) and persistence (0.3750). Large val-test gap = selection on calm months did
+      not transfer to the crisis test period.
+    VERDICT: real signal (corr ~ ESN), but NOT yet beating the wall under honest selection.
+    Blockers to tackle next: (1) the val-test selection gap; (2) K convergence (curve still
+    dropping); (3) the QR2 ensemble (tau + tau/2) -- the literature's actual winning trick;
+    (4) the d=2 Q=12 vs d=4 Q=6 head-to-head. The paper QRC section stays "approach/target"
+    until a converged, honestly-selected number is in hand.
+==============================================================================

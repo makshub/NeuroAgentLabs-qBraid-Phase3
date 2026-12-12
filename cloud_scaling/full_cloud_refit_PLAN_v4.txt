@@ -1,0 +1,199 @@
+================================================================================================
+FULL-CLOUD-REFIT — DETAILED DESIGN DOCUMENT  v4   (for execution)
+Serves: Cloud Objective 1 (qubit ladder 5/10/15/20/25/30). Feeds the new paper subsection covering
+Cloud Objectives 1 (ladder), 2 (cloud hardware noise), 3 (error mitigation).
+NeuroAgent QRC — qBraid x MITRE x JonesTrading GIC 2026, Phase 3
+Owner: Hilmax — Neuro Agent Labs.   Date: 2026-06-30.   Status: APPROVED (a); BUILDING.
+Supersedes: full_cloud_refit_PLAN_v3.txt. v4 records the approved scope (a now / b next phase), the
+build status (step 1 built + verified), and the paper-deliverable mapping for all three objectives.
+================================================================================================
+
+--------------------------------------------------------------------------------
+0. WHAT CHANGED FROM v3
+--------------------------------------------------------------------------------
+  E1  APPROVED SCOPE: (a) the 5-30 ladder via the shot-correlator decoder is committed and being built
+      NOW; (b) a BEYOND-30 scaling arm via isolated chains / analog is MANDATORY but a SEPARATE NEXT
+      PHASE (Section 18).
+  E2  BUILD STATUS section (Section 17): step 1 (shot decoder + STAGE-A verification) is BUILT and
+      VERIFIED (decoder equivalence 0.00, linearity ~7e-18).
+  E3  PAPER DELIVERABLE (Section 16): all three Cloud Objectives land as ONE new paper subsection with
+      explicit tables + figures, each registry-sourced.
+
+--------------------------------------------------------------------------------
+1. THE PROBLEM (why the ladder dies at Q>=20) + 2. WHAT WE BORROW / DON'T  (unchanged from v3)
+--------------------------------------------------------------------------------
+Exact path materializes 2^Q objects locally: WALL A statevector (Q30 ~16 GB/month); WALL B FV @ probs,
+FV shape (F, 2^Q) (~1.64 GiB at Q20 = the observed crash; ~840 GB at Q30). Borrow the sister project's
+orchestration/verification/wall-monitoring scaffolding (probe->smoke->scale, sigma verdicts, coverage-
+verified partials, lockstep, probe-with-abort, concurrency sizing, heartbeat + detached inspector). Do
+NOT borrow its physics (circuit cutting + MPS) — those need LOW cross-cut entanglement; our reservoir is
+DELIBERATELY highly entangling (that entanglement IS the feature mechanism). Our entanglement-correct
+analog of "never materialize the giant object" is the SHOT-BASED CORRELATOR DECODER.
+
+--------------------------------------------------------------------------------
+3. CORE IDEA #1 — SHOT-BASED CORRELATOR DECODER  (BUILT + VERIFIED)
+--------------------------------------------------------------------------------
+Feature contract (confirmed in OUR repo, reservoir/qrc_circuit.build_feature_value_matrix +
+qudit_ops.level_diag): features = <Sz_q^k> for k=1..d-1 (q outer, k inner) then all-pairs <Sz_i Sz_j>;
+level value lev[l]=(s-l)/s, s=(d-1)/2 (d=2 -> {+1,-1}; d=4 -> {+1,+1/3,-1/3,-1}); F = Q(d-1)+Q(Q-1)/2.
+The FV decoder is feature = (1/K) sum_shots FV[:,b]; FV[:,b] is built purely from each qudit's level
+extracted from the bits. So shot_correlators() computes the SAME thing per shot WITHOUT 2^Q:
+  <Z_i> = mean_shots (1-2 b_i);  <Z_i Z_j> = mean_shots (1-2 b_i)(1-2 b_j)  (generalised to qudit levels).
+Cost O(n_keys * F). Literature-standard high-N readout (Kornjaca 2024: <n_i>+<n_i n_j> at 108 atoms).
+VERIFIED (sandbox, classical logic): shot == FV decoder to 0.00 over d in {2,4}, Q up to 15, all 4
+bit-order conventions; runs in ~0.01-0.02 s at Q=20/25/30 where FV needs 1.6/52/840+ GiB.
+
+--------------------------------------------------------------------------------
+4. CORE IDEA #2 — FIT *AND* SCORE ON CLOUD FEATURES ; 5. REDUCED WINDOW  (unchanged from v3)
+--------------------------------------------------------------------------------
+At high Q both train and test features come from qir-sv sampling; readout = scaling_lib.fit_score_readout
+(validation-selected alpha; never hand-roll). Fit/score on the most recent N_WINDOW months (train/val/
+test); N_WINDOW set/limited by the probe-with-abort (Section 7). Bit-order: detected ONCE at a low Q
+(exact available) and reused at high Q via fixed_order (the high-Q decoder cannot self-detect — no exact
+reference there; this is why detect-once-low-Q-reuse is mandatory).
+
+--------------------------------------------------------------------------------
+6. VERIFICATION — PROBE -> SMOKE -> SCALE  (STAGE A BUILT; STAGE B/C next)  (from v3)
+--------------------------------------------------------------------------------
+STAGE A PROBE (BUILT, offline): CHECK 1 shot==FV < 1e-9 (got 0.00); CHECK 1b shot-linearity (got ~7e-18).
+STAGE B SMOKE (next increment): Q6 then Q10 on the real window, refit-vs-exact within a SEED-RESAMPLED
+  sigma (draw cloud features under seeds 42..49 -> QLIKE spread); PASS<3sigma / MARGINAL<5sigma / REVIEW.
+STAGE C SCALE: only after A+B PASS. Any decoder/fit change re-triggers A+B.
+SANITY GATE every rung vs persistence 0.3750 / train-mean 0.9034 / HAR 0.3209 / ESN 0.3080.
+
+--------------------------------------------------------------------------------
+7. TWO-PHASE PREP->COMPUTE + PROBE-WITH-ABORT + CONCURRENCY SIZING ; 8. COVERAGE-VERIFIED PARTIALS
+   (unchanged from v3 — the wall-discipline + robustness spine)
+--------------------------------------------------------------------------------
+PHASE 1 caches prep + meta.json + a timing probe; PROBE-WITH-ABORT projects window wall and REFUSES to
+launch (recommends a smaller N_WINDOW) if it won't fit BUDGET_S; prints a concurrency table over
+max_inflight. PHASE 2 samples months (resume-safe), writes per-month PARTIALS (atomic), emits [hb].
+assemble_window_features verifies COVERAGE (every month exactly once) + CONSISTENCY + LOCKSTEP before
+fit_score_readout -- structurally blocks the "few months failed -> silently wrong QLIKE" bug class.
+
+--------------------------------------------------------------------------------
+9-11. DATA FLOW / BACKEND / WALL / RISKS  (unchanged from v3)
+--------------------------------------------------------------------------------
+Ladder on qir-sv (FREE, noiseless, 30q cap). Gate QPUs NOT used for the ladder (both decohere: Emerald
+~1.0, Rigetti ~1.02). Probe-with-abort guards Q30 wall; R5 systematically-failing month is BLOCKED by the
+coverage gate, never faked.
+
+--------------------------------------------------------------------------------
+12. FILES — BUILD STATUS  ([DONE] / [NEXT])
+--------------------------------------------------------------------------------
+ [DONE] cloud_scaling/track_c_common.py  v1.1.5
+          + shot_correlators(counts,d,Q,rs,ri)  -- shot decoder, == FV bit-for-bit (verified 0.00).
+          + decode_features(...) router (shot vs FV).
+          + build_cloud_rows(decoder="auto"): shot at Q>=HIGH_Q_THRESHOLD(16); SKIPS the (F,2^Q) FV build
+            AND per-month exact features when the bit-order is pinned -> Q20/25/30 memory wall removed.
+ [DONE] cloud_scaling/f_cloud_refit_check.py  v1.1.1
+          STAGE A PROBE: CHECK 1 (equivalence) + CHECK 1b (linearity); live echo + _xai + JSONL +
+          run_summary + CB.register; exit code = verdict. Offline (no cloud/creds). RAN = PASS.
+ [NEXT] cloud_scaling/track_c_common.py (further):
+          + per-month PARTIAL write (atomic) + assemble_window_features (coverage/consistency/lockstep).
+          + cloud_refit_qlike(...) -> build window -> assemble -> fit_score_readout.
+          + PHASE-1 prep cache + meta.json + [hb] heartbeats.
+ [NEXT] cloud_scaling/f_cloud_refit_check.py (further): STAGE B SMOKE (Q6/Q10 refit-vs-exact, seed sigma).
+ [NEXT] cloud_scaling/f_qir_ladder.py: --full-cloud mode + --calibrate PROBE-WITH-ABORT + concurrency table.
+ [NEXT] cloud_scaling/f_refit_inspect.py: detached progress inspector (months-done/ETA/[hb], next-Q sizing).
+ [NEXT] config/config_baseline_db.py: REFIT_WINDOW block (N_WINDOW, splits, HIGH_Q_THRESHOLD, K, sigma
+          multipliers, BUDGET_S, max_inflight cap). Single source of truth; moves HIGH_Q_THRESHOLD here.
+ [NEXT] cloud_scaling/cloud_refit_how_to.txt: probe->smoke->calibrate->scale->inspect->report guide.
+ AUTO   config/code_inventory.csv -- self-updates via CB.register at runtime.
+
+--------------------------------------------------------------------------------
+13. RUN SEQUENCE (one-line each; qir-sv = FREE)
+--------------------------------------------------------------------------------
+ (a) PROBE (BUILT; offline, safe anywhere):
+       python cloud_scaling/f_cloud_refit_check.py --stage probe --d 2 --q 4,6,10,15 --K 4000
+ (b) SMOKE (next):  python cloud_scaling/f_cloud_refit_check.py --stage smoke --q 6,10 --K 2000 --seeds 8
+ (c) CALIBRATE/abort-gate (next): python cloud_scaling/f_qir_ladder.py --full-cloud --q 30 --calibrate
+ (d) SCALE (next): python cloud_scaling/f_qir_ladder.py --full-cloud --q 15,20 --K 2000
+                   python cloud_scaling/f_qir_ladder.py --full-cloud --q 25,30 --K 2000
+ (e) INSPECT (next): python cloud_scaling/f_refit_inspect.py
+ (f) REPORT (next): python cloud_scaling/f_ladder_report.py
+
+--------------------------------------------------------------------------------
+14. WHAT "DONE" LOOKS LIKE (Objective 1)  ;  15. OPEN ITEMS  (unchanged from v3)
+--------------------------------------------------------------------------------
+scaling_ladder.csv with Q=5..30 (full_cloud_refit high rungs, exact low), QLIKE-vs-qubits figure with
+HAR/ESN bars (registry-sourced), STAGE A/B PASS recorded. OPEN: (1) N_WINDOW + train/val/test split;
+(2) BUDGET_S + qir-sv max_inflight cap; (3) optional sister gpc PHASE-1/2 production scripts + resume/
+retry-missing-units + atomic-write helper.
+
+--------------------------------------------------------------------------------
+16. PAPER DELIVERABLE — NEW SUBSECTION "Cloud Scaling, Noise, and Mitigation" (all three objectives)
+--------------------------------------------------------------------------------
+The three Cloud Objectives become ONE new subsection in the next paper version, every number sourced from
+the registry (memory #17), with the following tables + figures:
+
+ OBJECTIVE 1 — QUBIT LADDER (this build):
+   Table L1: QLIKE per Q in {5,10,15,20,25,30}: d, qubits, K, N_train/N_test, F, colDSB, CI, vs-HAR%,
+             vs-ESN%, provenance (exact / full_cloud_refit). 
+   Figure L1: QLIKE vs qubits, with HAR (0.3209) and ESN (0.3080) reference lines + CIs; annotate the
+             exact->refit handoff and the F-vs-N_train note (readout-limited vs reservoir-limited).
+
+ OBJECTIVE 2 — CLOUD HARDWARE NOISE:
+   Table N1: rel-err-vs-exact per backend (qir-sv, ionq-sim, IQM Emerald, Rigetti Cepheus) at matched
+             shallow depth + the 1/sqrt(K) shot floor; verdict (clean / decohered).
+   Figure N1: rel-err vs circuit depth (L) and/or noise scale, showing gate-QPU decoherence vs the clean
+             noiseless sim. Citations: Antoncich 2026 (hardware-induced regularisation), Ahmed 2025.
+
+ OBJECTIVE 3 — ERROR MITIGATION:
+   Table M1: raw vs M3 vs ZNE rel-err across depth x noise-scale; recovery %.
+   Figure M1: mitigation recovery curve (raw / M3 / ZNE) vs depth, marking the shallow regime where ZNE
+             helps and the deep regime where it cannot. Citations: Temme 2017 + Li&Benjamin 2017 (ZNE),
+             Nation 2021 (M3/mthree), LaRose 2022 (Mitiq).
+
+ Narrative spine: simulator-first is the design point (competition-encouraged); the ladder shows scaling
+ to 30 qubits (Obj 1); the hardware-noise study shows current gate QPUs decohere our deep reservoir
+ (Obj 2); mitigation recovers only the shallow regime (Obj 3); the analog/chains path (Section 18) is the
+ forward route to >30 qubits. Do NOT ship the paper version until the registry confirms classical numbers
+ + splits (memory #18) AND STAGE A/B verification is recorded.
+
+--------------------------------------------------------------------------------
+17. BUILD STATUS (live)
+--------------------------------------------------------------------------------
+ [DONE]  step 1 — shot_correlators + decode router + high-Q-safe build_cloud_rows (track_c_common v1.1.5);
+         STAGE-A verification harness (f_cloud_refit_check v1.1.1). VERIFIED: equivalence 0.00, linearity
+         ~7e-18, exit 0. Memory wall removed (runs at Q30 in ms).
+ [NEXT]  step 2 — per-month partials + assemble_window_features (coverage/consistency/lockstep) + a
+         synthetic coverage unit-test (inject a missing month -> assert RAISES).
+ [NEXT]  step 3 — cloud_refit_qlike + STAGE-B smoke (Q6/Q10 refit-vs-exact, seed-resampled sigma) = PASS.
+ [NEXT]  step 4 — --full-cloud + --calibrate PROBE-WITH-ABORT (concurrency table) in f_qir_ladder.
+ [NEXT]  step 5 — f_refit_inspect (detached monitor) + config REFIT_WINDOW + how-to.
+ Each step shipped only after its verification passes; Hilmax launches heavy Q25/Q30 after the abort-gate
+ says GO and approves the projected wall.
+
+--------------------------------------------------------------------------------
+18. BEYOND-30 SCALING ARM — (b), MANDATORY, NEXT PHASE (separate from this build)
+--------------------------------------------------------------------------------
+Goal: a "we can go big" demonstration past the 30-qubit qir-sv statevector cap, the entanglement-correct
+way — NOT by cutting one entangled reservoir (impossible for us) but by COMPOSING many small INDEPENDENT
+reservoirs and/or ANALOG hardware:
+  * ISOLATED CHAINS (Track G): an ensemble of small reservoirs (e.g. 16 x 8-qubit chains = 128 atoms),
+    each trivially simulable, features CONCATENATED. Entangled WITHIN a chain, NOT across -> linear cost,
+    zero QPD/stitching overhead, seeded per-chain disorder for a diverse reservoir (rydberg_reservoir.py
+    ChainedRydberg, already prototyped). This is the benign "split + aggregate" — pieces are independent.
+  * ANALOG NEUTRAL-ATOM (QuEra Aquila, Braket AHS): physical reservoir evolution at 100+ atoms with no
+    gate-depth decoherence; Antoncich 2026 even reports analog noise HELPING (hardware regularisation).
+ Citations: Kornjaca 2024 (108-atom analog QRC), Antoncich 2026, Cindrak 2026. Deliverable: a separate
+ figure/table (effective-N vs QLIKE for the chain ensemble; an Aquila validation point). DESIGN DOC FOR
+ (b) to be written next phase; this build (a) stays the committed near-term path.
+
+--------------------------------------------------------------------------------
+19. CITATIONS  (unchanged from v3)
+--------------------------------------------------------------------------------
+ [1] Kornjaca 2024 arXiv:2407.02553 — 108-qubit QRC; correlator readout at scale.
+ [2] Li 2025 arXiv:2505.13933 — RV-forecasting task, baselines, QR2 target.
+ [3] Cindrak 2026 arXiv:2603.21371 — memory-nonlinearity trade-off.
+ [4] Antoncich 2026 arXiv:2602.14641 — hardware-induced regularisation vs noiseless emulation.
+ [5] Lukosevicius & Jaeger 2009 — frozen reservoir + linear readout.
+ [6] Jaeger & Haas 2004 Science 304,78 — echo-state foundations.
+ [7] Hoerl & Kennard 1970 Technometrics 12,55 — ridge regression.
+ [8] Patton 2011 J.Econometrics 160,246; Hansen & Lunde 2005 — QLIKE on realized variance.
+ [9] Corsi 2009 J.Fin.Econometrics 7,174 — HAR-RV benchmark.
+ [10] Temme, Bravyi & Gambetta 2017 PRL; Li & Benjamin 2017 PRX — ZNE.
+ [11] Nation et al. 2021 arXiv:2108.12518 — M3 / mthree readout mitigation.
+ [12] LaRose et al. 2022 — Mitiq. [13] Ahmed 2025 arXiv:2506.22335 — robust QRC / noise.
+================================================================================================

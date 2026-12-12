@@ -1,0 +1,54 @@
+==============================================================================
+EXPLAINABLE-AI REPORT  --  Richer MNIST encoding (B=2 column blocks -> 2 input qubits)
+script : 02_mnist_richer.py
+run at : 2026-06-10 04:50 UTC
+==============================================================================
+
+This file is auto-generated when the script finishes. It explains what the
+code did and what the numbers mean, so results are interpretable without
+reading the source.
+
+
+------------------------------------------------------------------------------
+1. WHAT THIS SCRIPT DOES
+------------------------------------------------------------------------------
+Raise the MNIST accuracy ceiling by preserving horizontal structure, so the quantum-correlator advantage has room to grow with reservoir size.
+
+------------------------------------------------------------------------------
+2. INPUTS (data + parameters consumed)
+------------------------------------------------------------------------------
+  raw IDX               : C:\Users\milan\code\neuroagent_qrc\data\raw\mnist
+  blocks B              : 2
+
+------------------------------------------------------------------------------
+3. METHOD (how it works, step by step)
+------------------------------------------------------------------------------
+  - Each 28-pixel row split into B=2 contiguous column blocks; each block's normalised sum is one scalar in [0,pi]; image -> (28, B) sequence.
+  - B scalars per step are fed to B input qubits (vs 1 input qubit for row-sum).
+
+------------------------------------------------------------------------------
+4. OUTPUTS (files written)
+------------------------------------------------------------------------------
+  C:\Users\milan\code\neuroagent_qrc\data\mnist_seq_rich.npz: X_train_rich (N,28,2), X_test_rich, labels, blocks
+
+------------------------------------------------------------------------------
+5. RESULTS (actual numbers from THIS run)
+------------------------------------------------------------------------------
+  blocks B = 2  ->  2 input qubits, 2 scalars/step
+  train (60000, 28, 2)  test (10000, 28, 2)
+
+------------------------------------------------------------------------------
+6. INTERPRETATION (what the results mean vs baselines)
+------------------------------------------------------------------------------
+  - B=2 preserves more image structure than the single row-sum, raising the achievable accuracy. Use experiments/11_mnist_richer.py to test whether the quantum advantage now grows with N.
+  - ESP note: input qubits compete with memory for the qubit budget; keep B/N <= ~0.5 (e.g. B=2 with N>=6) or raise g toward 2.0.
+
+------------------------------------------------------------------------------
+7. METRIC GLOSSARY
+------------------------------------------------------------------------------
+  - block sum normalised by (255 * block width) -> [0,1] -> x pi -> [0,pi].
+
+------------------------------------------------------------------------------
+8. CAVEATS & ASSUMPTIONS
+------------------------------------------------------------------------------
+  - Higher B widens the input but leaves fewer memory qubits at fixed N; very high input ratios degrade the echo-state property.
